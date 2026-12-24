@@ -514,7 +514,7 @@ var s1=V.sos;V.sos=function(){testing=false;s1();
   S.tests.unshift({t:new Date().toLocaleString("fa-IR"),city:S.city});S.tests=S.tests.slice(0,20);save()}};
 var p1=V.prof;V.prof=function(){p1();
  if(S.prov&&S.prov.st=="رد شد"){var b=m.querySelector("button[onclick*='ok=1']");if(b)b.remove()}
- m.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin-top:10px" onclick="go(\'admin\')">🛠 صفحه‌ی ادمین (نمایشی)</button>')};
+ m.insertAdjacentHTML("beforeend",'')};
 function box(x){return '<div class="box">'+x+'</div>'}
 function title(x){return '<h4 style="color:var(--gold)">'+x+'</h4>'}
 function none(x){return '<p class="mut">'+x+'</p>'}
@@ -570,7 +570,7 @@ function up(){var el=cur;if(!el)return;cur=null;setTimeout(function(){el.classLi
 addEventListener("pointerup",up,true);addEventListener("pointercancel",up,true);
 /* مکث کوتاه تا فرو رفتن دکمه قبل از عوض شدن صفحه دیده شود */
 var pass=false;
-addEventListener("click",function(e){var el=e.target.closest&&e.target.closest(".cat,nav button");if(!el||pass)return;
+addEventListener("click",function(e){var el=e.target.closest&&e.target.closest(".cat");if(!el||pass)return;
  e.stopPropagation();e.preventDefault();setTimeout(function(){if(!el.isConnected)return;pass=true;try{el.click()}finally{pass=false}},170)},true);
 })();
 </script>
@@ -762,7 +762,7 @@ window.tripSos=function(id,role){var r=find(id);if(!r)return;var u=S.user||{},
  a={t:new Date().toLocaleString("fa-IR"),who:role,name:u.name||"",phone:u.phone||"",trip:r.title,city:r.city,loc:"موقعیت GPS دریافت نشد"};
  S.alerts.unshift(a);S.alerts=S.alerts.slice(0,30);save();
  var o=modal('<h3 style="color:#ff8a8a;margin:0;text-align:center">🚨 احساس خطر می‌کنی؟</h3><a class="call" href="tel:110">📞 تماس با پلیس ۱۱۰</a>'+
-  (S.mgr?'<a class="call" data-sms style="background:#2b3050">✉️ پیامک موقعیت به مدیر</a>':'<div class="note">شماره‌ی مدیر هنوز در صفحه‌ی ادمین ثبت نشده.</div>')+
+  (S.mgr?'<a class="call" data-sms style="background:#2b3050">✉️ پیامک موقعیت به مدیر</a>':'<div class="note">پیامک به مدیر فعلاً در دسترس نیست.</div>')+
   '<div class="mut" data-loc style="margin-top:10px">در حال گرفتن موقعیت…</div><div class="note">هیچ چیز خودکار برای پلیس یا مدیر ارسال نمی‌شود؛ خودت تماس بگیر و پیامک را بفرست.</div>');
  function link(){var s=o.querySelector("[data-sms]");if(s)s.href="sms:"+S.mgr+"?&body="+encodeURIComponent("🚨 SOS بزن بریم\n"+a.who+": "+a.name+" "+a.phone+"\nسفر: "+a.trip+" ("+a.city+")\n"+a.loc)}
  function show(t){o.querySelector("[data-loc]").textContent=t;link();save()}
@@ -797,5 +797,15 @@ window.mgrSave=function(b){var v=D($("mg").value).replace(/[\s-]/g,"");if(!/^09\
 })();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+<style>nav{transform:none!important;transform-style:flat!important}
+nav button,nav button b{transform-style:flat!important}
+nav button.dn{transform:translateY(3px) scale(.93)!important}
+nav button.on b{transform:translateY(-4px) scale(1.25)!important}
+nav button *{pointer-events:none}
+#h{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
+<script>(function(){var t,h=document.getElementById("h");
+function stop(){clearTimeout(t)}
+h.addEventListener("pointerdown",function(){stop();t=setTimeout(function(){go("admin")},4000)});
+["pointerup","pointerleave","pointercancel"].forEach(function(n){h.addEventListener(n,stop)})})();</script>
 </body>
 </html>
