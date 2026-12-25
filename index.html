@@ -338,11 +338,15 @@ var ORD=["اول","دوم","سوم","چهارم","پنجم","ششم","هفتم",
 var MAPK=["car0","fn","job","hm","ms","mvc","evt","ad","edu","re","fd"],PLG=null,TX=null,SO={t:"",other:0,city:"",addr:"",cons:0,rep:null};
 S.wk=S.wk||[];
 function pt(c,l,k,g){var o={kind:k,label:l||KL[k],city:c,ap:1},b=CC[c]||[32.4,53.7],h=0,i;
+  var key=l&&l!==KL[k]&&l!=="مبدأ"&&l!=="مقصد"&&l!=="محل انجام کار"?c+"|"+l.trim():"",sv=key&&S.loc&&S.loc[key];
+  if(sv){o.lat=sv[0];o.lng=sv[1];o.ap=0;o.key=key;return o}
+  if(!g)o.key=key;
  if(g){o.lat=g[0];o.lng=g[1];o.ap=0;return o}
  if(l){for(i=0;i<l.length;i++)h=(h*31+l.charCodeAt(i))%997;o.lat=b[0]+((h%21)-10)*.0016;o.lng=b[1]+(((h>>3)%21)-10)*.0016}else{o.lat=b[0];o.lng=b[1]}
  return o}
 function sp(s,k){return pt(s.city,s.label,k,s.gps)}
 function km(a,b){var r=Math.PI/180,x=(b.lat-a.lat)*r,y=(b.lng-a.lng)*r,q=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(y/2)*Math.sin(y/2);return 12742*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
+function cityLL(c){return CC[c]||[32.4,53.7]}
 function mapHTML(P){if(!P.length)return"";
  var W=340,H=210,pd=42,la=P.map(function(p){return p.lat}),ln=P.map(function(p){return p.lng}),
  a0=Math.min.apply(0,la),a1=Math.max.apply(0,la),n0=Math.min.apply(0,ln),n1=Math.max.apply(0,ln),
@@ -353,7 +357,7 @@ function mapHTML(P){if(!P.length)return"";
  var pins=P.map(function(p,i){var x=X(p),y=Y(p),ty=i%2?y+25:y-15,tx=Math.max(50,Math.min(W-50,x)),l=p.label.length>22?p.label.slice(0,21)+"…":p.label;
   return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="'+KC[p.kind]+'" opacity=".25"/><circle cx="'+x+'" cy="'+y+'" r="7" fill="'+KC[p.kind]+'" stroke="#fff" stroke-width="2"/><text x="'+tx+'" y="'+ty+'" text-anchor="middle" font-size="11" fill="#f6ecd8" stroke="#0b0d16" stroke-width="3" paint-order="stroke" font-family="Vazirmatn,Tahoma,sans-serif">'+esc(l)+"</text>"}).join("");
  var ks=[],lg="";P.forEach(function(p){if(ks.indexOf(p.kind)<0)ks.push(p.kind)});ks.forEach(function(k){lg+='<span><i style="background:'+KC[k]+'"></i>'+KL[k]+"</span>"});
- return '<div class="box"><div class="nm" data-p="'+encodeURIComponent(JSON.stringify(P.map(function(p){return[p.lat,p.lng,p.label,KC[p.kind]]})))+'"><svg viewBox="0 0 '+W+" "+H+'" style="width:100%;display:block;border-radius:10px;background:#0b0d16"><g stroke="#f2b84b" stroke-opacity=".1">'+g+"</g>"+pl+pins+'</svg></div><div class="lg">'+lg+"</div>"+(P.some(function(p){return p.ap})?'<div class="mut" style="font-size:11px;margin-top:4px">نقشه‌ی شماتیک و تقریبی است؛ برای مکان دقیق از GPS استفاده کن.</div>':"")+"</div>"}
+ return '<div class="box"><div class="nm" data-p="'+encodeURIComponent(JSON.stringify(P.map(function(p){return[p.lat,p.lng,p.label,KC[p.kind],p.key||"",p.ap,cityLL(p.city)]})))+'"><svg viewBox="0 0 '+W+" "+H+'" style="width:100%;display:block;border-radius:10px;background:#0b0d16"><g stroke="#f2b84b" stroke-opacity=".1">'+g+"</g>"+pl+pins+'</svg></div><div class="lg">'+lg+"</div>"+(P.some(function(p){return p.ap})?'<div class="mut" style="font-size:11px;margin-top:4px">مکان تقریبی است؛ پین را بکش و روی نقطه‌ی دقیق بگذار.</div>':"")+"</div>"}
 function dist(P){var h="";for(var i=1;i<P.length;i++)h+='<div class="mut">'+esc(P[i-1].label)+" ← "+esc(P[i].label)+": حدود "+fa(Math.round(km(P[i-1],P[i])))+" کیلومتر (خط مستقیم)</div>";return h}
 function ext(p){return '<a class="btn o s" style="display:inline-block;text-decoration:none;margin-top:8px" target="_blank" rel="noopener" href="'+(p.ap?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.label+" "+p.city):"https://www.google.com/maps/dir/?api=1&destination="+p.lat+","+p.lng)+'">باز کردن در نقشه‌ی واقعی ↗</a>'}
 function gps(cb){if(!navigator.geolocation)return cb(0);navigator.geolocation.getCurrentPosition(function(p){S.gps=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];save();cb(1)},function(){cb(0)},{enableHighAccuracy:true,timeout:9000})}
@@ -810,7 +814,8 @@ h.addEventListener("pointerdown",function(){stop();t=setTimeout(function(){go("a
 <style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}</style>
 <script>
 /* Neshan WEB key only (public by design, restrict by domain). Never put a service key here. */
-(function(){var KEY="web.d1be740fdb344927b74216e69c725fb4",B="https://static.neshan.org/sdk/leaflet/1.4.0/leaflet.",st=0,maps=[];
+(function(){var SEARCH_URL=""; /* Supabase function URL (never the service key) */
+var KEY="web.d1be740fdb344927b74216e69c725fb4",B="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.",st=0,maps=[];
 function load(){if(st)return;st=1;var c=document.createElement("link");c.rel="stylesheet";c.href=B+"css";document.head.appendChild(c);
 var j=document.createElement("script");j.src=B+"js";j.onload=function(){st=2;draw()};j.onerror=function(){st=0;j.remove();c.remove()};document.head.appendChild(j)}
 function draw(){maps=maps.filter(function(m){if(document.body.contains(m.getContainer()))return true;m.remove();return false});
@@ -818,9 +823,15 @@ var els=document.querySelectorAll(".nm:not(.leaflet-container)");if(!els.length)
 [].forEach.call(els,function(el){var old=el.innerHTML;try{var P=JSON.parse(decodeURIComponent(el.getAttribute("data-p"))),ll=P.map(function(p){return[p[0],p[1]]});
 el.innerHTML="";el.classList.add("leaflet-container");
 var m=new L.Map(el,{key:KEY,maptype:"standard-night",poi:true,traffic:false,center:ll[0],zoom:15});
-P.forEach(function(p){var t=document.createElement("span");t.textContent=p[2];L.circleMarker([p[0],p[1]],{radius:8,color:"#fff",weight:2,fillColor:p[3],fillOpacity:1}).addTo(m).bindTooltip(t)});
+var line;P.forEach(function(p,i){var t=document.createElement("span");t.textContent=p[2];
+var mk=L.marker([p[0],p[1]],{draggable:!!p[4],icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:'+p[3]+'"></i>'})}).addTo(m).bindTooltip(t);
+mk.on("dragend",function(){var g=mk.getLatLng();setLoc(p[4],g.lat,g.lng)});
+if(p[4]&&p[5])find(p[4],p[2],p[6])});
 if(ll.length>1){L.polyline(ll,{color:"#f2b84b",dashArray:"6 5",weight:2}).addTo(m);m.fitBounds(ll,{padding:[30,30]})}
 maps.push(m)}catch(e){el.classList.remove("leaflet-container");el.innerHTML=old}})}
+function setLoc(k,a,b){S.loc=S.loc||{};S.loc[k]=[+a.toFixed(6),+b.toFixed(6)];save();if($("fm"))window.fmU();if($("txm"))window.txU()}
+var asked={};function find(k,term,c){if(!SEARCH_URL||asked[k])return;asked[k]=1;
+fetch(SEARCH_URL+"?term="+encodeURIComponent(term)+"&lat="+c[0]+"&lng="+c[1]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var x=d.items&&d.items[0];if(x&&!(S.loc&&S.loc[k]))setLoc(k,x.location.y,x.location.x)}).catch(function(){delete asked[k]})}
 var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(draw,700)}).observe(document.body,{childList:true,subtree:true});draw()})();
 </script>
 </body>
