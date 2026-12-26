@@ -849,7 +849,7 @@ const pf0=V.prof;V.prof=function(){pf0.apply(this,arguments);m.insertAdjacentHTM
 const sv0=V.sos;V.sos=function(){sv0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<div class="note">🛡️ دکمه‌ی قرمز SOS سفر، پایین سمت چپ صفحه است (برای تست). در سفر واقعی هم همان‌جا پیدا است.</div><button class="btn o" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
 if(S.user&&!(S.safe&&S.safe.c3)){SF={n:0,st:"hold",c1:"",c2:"",c3:""};go("safe")}else fab();
 </script>
-<style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}.nm.full{position:fixed;inset:0;z-index:2000;height:auto!important;width:auto;border-radius:0!important}.nmb{position:absolute;z-index:1000;border:0;border-radius:12px;background:#f2b84b;color:#1b1406;font:700 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;direction:rtl}.nmo{top:8px;right:8px;padding:8px 12px}.nmc{display:none;left:12px;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));padding:14px;font-size:16px}.nmh{display:none;position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;padding:10px;border-radius:12px;background:#0b0d16e6;color:#f6ecd8;text-align:center;direction:rtl;font:13px Vazirmatn,Tahoma,sans-serif}.nm.full .nmo{display:none}.nm.full .nmc,.nm.full .nmh{display:block}.nm.full .leaflet-top{top:70px}</style>
+<style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}.nm.full{position:fixed;inset:0;z-index:2000;height:auto!important;width:auto;border-radius:0!important}.nmb{position:absolute;z-index:1000;border:0;border-radius:12px;background:#f2b84b;color:#1b1406;font:700 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;direction:rtl}.nmo{top:8px;right:8px;padding:8px 12px}.nmc{display:none;left:12px;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));padding:14px;font-size:16px}.nmh{display:none;position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;padding:10px;border-radius:12px;background:#0b0d16e6;color:#f6ecd8;text-align:center;direction:rtl;font:13px Vazirmatn,Tahoma,sans-serif}.nm.full .nmo{display:none}.nm.full .nmc,.nm.full .nmh{display:block}.nm.full .leaflet-top{top:130px}.nms{display:none;position:absolute;z-index:1001;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top))}.nm.full .nms{display:block}.nme{position:absolute;z-index:999;bottom:8px;right:8px;padding:4px 10px;border-radius:8px;background:#0b0d16e6;color:#f6ecd8;direction:rtl;font:12px Vazirmatn,Tahoma,sans-serif}.nm.full .nme{bottom:calc(90px + env(safe-area-inset-bottom))}</style>
 <script>
 /* Neshan WEB key only (public by design, restrict by domain). Never put a service key here. */
 (function(){var SEARCH_URL=""; /* Supabase function URL (never the service key) */
@@ -861,29 +861,178 @@ var els=document.querySelectorAll(".nm:not(.leaflet-container)");if(!els.length)
 [].forEach.call(els,function(el){var old=el.innerHTML;try{var P=JSON.parse(decodeURIComponent(el.getAttribute("data-p"))),ll=P.map(function(p){return[p[0],p[1]]});
 el.innerHTML="";el.classList.add("leaflet-container");
 var m=new L.Map(el,{key:KEY,maptype:"standard-night",poi:true,traffic:false,center:ll[0],zoom:15});
-var line,pins=[],pick=null;P.forEach(function(p,i){var t=document.createElement("span");t.textContent=p[2];
+var line,pins=[],pick=null,live=window.BB&&window.BB.ready();P.forEach(function(p,i){var t=document.createElement("span");t.textContent=p[2];
 var mk=L.marker([p[0],p[1]],{draggable:!!p[4],icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:'+p[3]+'"></i>'})}).addTo(m).bindTooltip(t);
 if(p[4]){pick={mk:mk,k:p[4],name:p[2],i:i};pins.push(pick);(function(me){mk.on("click",function(){pick=me;hint()});mk.on("dragend",function(){pick=me;put(mk.getLatLng());hint()})})(pick)}
 if(p[4]&&p[5])find(p[4],p[2],p[6])});
 if(ll.length>1){line=L.polyline(ll,{color:"#f2b84b",dashArray:"6 5",weight:2}).addTo(m);m.fitBounds(ll,{padding:[30,30]})}
+var real=null,eta=null;function road(){if(!live||ll.length!==2)return;window.BB.route(ll[0],ll[1]).then(function(t){if(real)m.removeLayer(real);real=L.polyline(t.pts,{color:"#f2b84b",weight:4}).addTo(m);if(line)line.setStyle({opacity:0});
+ if(!eta){eta=document.createElement("div");eta.className="nme";el.appendChild(eta)}eta.textContent=window.BB.info(t)}).catch(function(){})}road();
 var hole=null,dirty=false;
 function mk2(tag,cls,text){var x=document.createElement(tag);x.className=cls;x.textContent=text;el.appendChild(x);L.DomEvent.disableClickPropagation(x);return x}
 var open=mk2("button","nmb nmo","⛶ تمام‌صفحه"),top=mk2("div","nmh",""),done=mk2("button","nmb nmc","✓ تأیید و کوچک کردن نقشه");open.type=done.type="button";
 function hint(){top.textContent=pick?"روی نقشه بزن تا پین «"+pick.name+"» آن‌جا برود"+(pins.length>1?"؛ برای انتخاب پین دیگر رویش بزن":""):"برای تعیین نقطه، اول آدرس را در فرم بنویس"}
 function put(g){pick.mk.setLatLng(g);ll[pick.i]=[g.lat,g.lng];if(line)line.setLatLngs(ll);S.loc=S.loc||{};S.loc[pick.k]=[+g.lat.toFixed(6),+g.lng.toFixed(6)];save();
- if(hole)dirty=true;else refresh()}
+ if(hole){dirty=true;road();if(live)window.BB.fn({action:"reverse",lat:g.lat,lng:g.lng}).then(function(d){if(d.address)top.textContent=d.address}).catch(function(){})}else refresh()}
 m.on("click",function(e){if(hole&&pick)put(e.latlng)});
 open.onclick=function(){hole=document.createElement("div");hole.style.height=el.offsetHeight+"px";el.parentNode.insertBefore(hole,el);document.body.appendChild(el);el.classList.add("full");document.body.style.overflow="hidden";hint();m.invalidateSize();
  window.nmClose=function(){done.onclick();return true}};
 done.onclick=function(){el.classList.remove("full");document.body.style.overflow="";window.nmClose=null;
  if(hole&&hole.parentNode){hole.parentNode.replaceChild(el,hole);m.invalidateSize()}else{el.remove()}
  hole=null;if(dirty){dirty=false;refresh()}};
+if(live){var sb=window.BB.searchBox(el,function(){var c=m.getCenter();return[c.lat,c.lng]},function(p){if(!pick)return;var g=L.latLng(p[0],p[1]);put(g);m.setView(g,16)});sb.classList.add("nms");L.DomEvent.disableClickPropagation(sb);L.DomEvent.disableScrollPropagation(sb)}
 maps.push(m)}catch(e){el.classList.remove("leaflet-container");el.innerHTML=old}})}
 function refresh(){if($("fm"))window.fmU();if($("txm"))window.txU()}
 function setLoc(k,a,b){S.loc=S.loc||{};S.loc[k]=[+a.toFixed(6),+b.toFixed(6)];save();refresh()}
 var asked={};function find(k,term,c){if(!SEARCH_URL||asked[k])return;asked[k]=1;
 fetch(SEARCH_URL+"?term="+encodeURIComponent(term)+"&lat="+c[0]+"&lng="+c[1]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var x=d.items&&d.items[0];if(x&&!(S.loc&&S.loc[k]))setLoc(k,x.location.y,x.location.x)}).catch(function(){delete asked[k]})}
+window.nmKey=KEY;var waiting=[];window.nmLoad=function(cb){if(st===2)return cb();waiting.push(cb);load()};
+var t0=setInterval(function(){if(st===2&&waiting.length)waiting.splice(0).forEach(function(f){f()})},300);
 var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(draw,700)}).observe(document.body,{childList:true,subtree:true});draw()})();
+</script>
+<script>
+/* ---------- تاکسی آنلاین: سرور Supabase ---------- */
+(function(){
+const SB="https://fvzzxnywdycamjspkbpu.supabase.co";
+const SBKEY="sb_publishable_PqjV5AzgWhn74KPFZ1UhQw_kMAkLOlR"; /* فقط کلید publishable / anon */
+const ready=()=>SBKEY.indexOf("__")!==0;
+let ses=null,auth=null;
+try{ses=JSON.parse(localStorage.getItem("bbsb")||"null")}catch(e){}
+async function post(path,body,token){
+ const h={apikey:SBKEY,"Content-Type":"application/json"};if(token)h.Authorization="Bearer "+token;
+ const r=await fetch(SB+path,{method:"POST",headers:h,body:JSON.stringify(body||{})});
+ const t=await r.text();let d=null;try{d=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok){const er=new Error((d&&(d.message||d.msg||d.error))||r.status);er.status=r.status;throw er}
+ return d}
+function keep(d){ses={a:d.access_token,r:d.refresh_token,x:Date.now()+(d.expires_in-60)*1000};try{localStorage.setItem("bbsb",JSON.stringify(ses))}catch(e){}return ses.a}
+function token(){
+ if(ses&&Date.now()<ses.x)return Promise.resolve(ses.a);
+ if(!auth)auth=(async()=>{
+  if(ses){try{return keep(await post("/auth/v1/token?grant_type=refresh_token",{refresh_token:ses.r}))}catch(e){if(e.status!==400&&e.status!==401)throw e}}
+  return keep(await post("/auth/v1/signup",{}))})().finally(()=>auth=null);
+ return auth}
+const rpc=async(n,b)=>post("/rest/v1/rpc/"+n,b,await token());
+const fn=async b=>post("/functions/v1/neshan",b,await token());
+function line(s){let i=0,a=0,o=0,out=[];while(i<s.length){for(const k of[0,1]){let b,sh=0,v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<sh;sh+=5}while(b>=32);const d=v&1?~(v>>1):v>>1;k?o+=d:a+=d}out.push([a/1e5,o/1e5])}return out}
+const info=r=>fa(Math.round(r.distance/100)/10)+" کیلومتر · حدود "+fa(Math.max(1,Math.round(r.duration/60)))+" دقیقه";
+const routes={};
+function route(f,t){const k=[f,t].map(p=>p[0].toFixed(4)+","+p[1].toFixed(4)).join("|");
+ if(!routes[k])routes[k]=fn({action:"route",from:f,to:t}).then(r=>({distance:r.distance,duration:r.duration,pts:line(r.line)}));
+ routes[k].catch(()=>delete routes[k]);return routes[k]}
+function searchBox(parent,center,pick){
+ const w=document.createElement("div");w.className="bbs";
+ w.innerHTML='<div class="bbsr"><input placeholder="جست‌وجوی آدرس..."><button type="button">🔍</button></div><div class="bbsl"></div>';
+ parent.appendChild(w);const i=w.querySelector("input"),l=w.querySelector(".bbsl");
+ const run=async()=>{const q=i.value.trim();if(q.length<2)return;l.textContent="در حال جست‌وجو...";
+  try{const c=center(),d=await fn({action:"search",term:q,lat:c[0],lng:c[1]});l.textContent=d.items.length?"":"چیزی پیدا نشد";
+   d.items.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x.title+" — "+(x.address||"");b.onclick=()=>{l.textContent="";i.value=x.title;i.blur();pick([x.lat,x.lng],x.title)};l.appendChild(b)})}
+  catch(e){l.textContent="جست‌وجو انجام نشد ("+e.message+")"}};
+ w.querySelector("button").onclick=run;i.onkeydown=e=>{if(e.key=="Enter")run()};
+ return w}
+window.BB={ready,fn,route,line,info,searchBox};
+
+const st=document.createElement("style");
+st.textContent=".bbmap{height:340px;border-radius:12px;background:#0b0d16;direction:ltr;position:relative;z-index:0;isolation:isolate;margin:8px 0}.bbs{direction:rtl;margin:6px 0}.bbsr{display:flex;gap:6px}.bbsr input{flex:1;margin:0}.bbsr button{border:0;border-radius:10px;background:#f2b84b;padding:0 14px}.bbsl{max-height:38vh;overflow:auto;background:#0b0d16f2;color:#f6ecd8;border-radius:10px}.bbsl button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #ffffff1a;color:inherit;font:13px Vazirmatn,Tahoma,sans-serif;padding:10px}";
+document.head.appendChild(st);
+const gps=()=>new Promise(res=>{if(!navigator.geolocation)return res(null);let done=0;const end=v=>{if(!done){done=1;res(v)}};setTimeout(()=>end(null),12000);
+ navigator.geolocation.getCurrentPosition(p=>end([+p.coords.latitude.toFixed(6),+p.coords.longitude.toFixed(6)]),()=>end(null),{enableHighAccuracy:true,timeout:10000})});
+const center=()=>({"تهران":[35.6892,51.389],"شیراز":[29.5918,52.5837],"یزد":[31.8974,54.3569],"مشهد":[36.2605,59.6168],"اصفهان":[32.6546,51.668]}[S.city]||[27.1865,56.2808]);
+function makeMap(el,click){return new Promise(res=>{if(!window.nmLoad)return;window.nmLoad(()=>{if(!document.body.contains(el))return;
+ const map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:center(),zoom:14}),layer=L.layerGroup().addTo(map);
+ if(click)map.on("click",e=>click([e.latlng.lat,e.latlng.lng]));res({map,layer})})})}
+const dot=(M,p,color,label)=>L.circleMarker(p,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(esc(label)).addTo(M.layer);
+const big=(el,M,b)=>{b.onclick=()=>{const on=el.classList.toggle("bbfull");el.style.height=on?"72vh":"340px";b.textContent=on?"✓ کوچک کردن نقشه":"⛶ نقشه‌ی بزرگ";M&&M.map.invalidateSize();el.scrollIntoView({block:"center"})}};
+const back='<button class="back" onclick="go(\'home\')">→ بازگشت</button>';
+const note=(t,bad)=>'<div class="note"'+(bad?' style="color:#ff8a8a"':"")+">"+t+"</div>";
+const btn=(id,t,o)=>'<button class="btn'+(o?" o":"")+'" id="'+id+'" style="margin-top:8px">'+t+"</button>";
+const tel=p=>'<a class="btn o" style="display:block;text-decoration:none;text-align:center;margin-top:8px" href="tel:'+esc(p)+'">📞 تماس</a>';
+const setup=()=>{if(!ready()){m.innerHTML=back+note("سرور هنوز تنظیم نشده است.");return false}return true};
+const fail=(el,e)=>{if(el)el.innerHTML=note("ارتباط با سرور برقرار نشد: "+esc(e.message),1)};
+
+/* مسافر */
+let run=0;
+V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my=++run;
+ let from=null,to=null,ft="مبدأ",tt="مقصد",mode="from",ride=null,M=null,trip=null,eta="",etaAt=0,busy=false,shown="";
+ m.innerHTML=back+'<div id="ls"></div><div id="lp"><div class="row"><button class="btn s" id="mf">📍 مبدأ</button><button class="btn o s" id="mt">🏁 مقصد</button><button class="btn o s" id="lg">موقعیت من</button></div><div id="sb"></div></div><div class="bbmap" id="lm"></div>'+btn("lf","⛶ نقشه‌ی بزرگ",1)+'<div id="lx"></div>';
+ const el=$("lm"),ls=$("ls"),lx=$("lx");
+ const alive=()=>my===run&&tab==="live"&&document.body.contains(el);
+ const setMode=v=>{mode=v;$("mf").className="btn s"+(v=="from"?"":" o");$("mt").className="btn s"+(v=="to"?"":" o")};
+ const draw=()=>{if(!M)return;M.layer.clearLayers();
+  const f=ride?[ride.from_lat,ride.from_lng]:from,t=ride?[ride.to_lat,ride.to_lng]:to;
+  if(f)dot(M,f,"#5aa9ff","مبدأ");if(t)dot(M,t,"#f2b84b","مقصد");
+  if(trip)L.polyline(trip.pts,{color:"#f2b84b",weight:4}).addTo(M.layer);
+  if(ride&&ride.driver_lat)dot(M,[ride.driver_lat,ride.driver_lng],"#4cd98a","راننده")};
+ async function quote(){trip=null;draw();if(!from||!to){lx.innerHTML=note("مبدأ و مقصد را روی نقشه یا با جست‌وجو انتخاب کن.");return}
+  lx.innerHTML=note("در حال محاسبه‌ی مسیر...");const f=from,t=to;
+  try{trip=await route(f,t)}catch(e){trip=null}
+  if(!alive()||f!==from||t!==to||ride)return;draw();
+  const dist=trip?trip.distance:0;
+  lx.innerHTML=note((trip?info(trip)+"<br>کرایه‌ی تقریبی: "+fa(Math.round((50000+dist/1000*9000)/1000)*1000)+" تومان":"مسیر واقعی در دسترس نیست؛ کرایه بعد از ثبت محاسبه می‌شود."))+btn("lr","ثبت درخواست تاکسی");
+  $("lr").onclick=async function(){this.disabled=true;
+   if(!S.user){go("reg");return}
+   try{await rpc("bb_request",{p_name:S.user.name,p_phone:D(S.user.phone),p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:tt,p_distance:dist});tick()}
+   catch(e){this.disabled=false;fail(ls,e)}}}
+ const set=(p,label)=>{if(ride)return;if(mode=="from"){from=p;ft=label||"مبدأ";setMode("to")}else{to=p;tt=label||"مقصد"}if(M)M.map.panTo(p);quote()};
+ $("mf").onclick=()=>setMode("from");$("mt").onclick=()=>setMode("to");
+ $("lg").onclick=async()=>{const p=await gps();if(!alive())return;if(!p){ls.innerHTML=note("دسترسی به موقعیت ممکن نشد.",1);return}setMode("from");set(p,"موقعیت من");M&&M.map.setView(p,16)};
+ searchBox($("sb"),()=>M?[M.map.getCenter().lat,M.map.getCenter().lng]:center(),set);
+ makeMap(el,set).then(x=>{M=x;draw();big(el,M,$("lf"))});
+ const T={waiting:"در جست‌وجوی راننده تا شعاع ",accepted:"راننده قبول کرد و در راه است",arrived:"راننده به مبدأ رسید",started:"سفر شروع شد",done:"سفر تمام شد ✓"};
+ let n=0;
+ async function tick(){if(!alive()||busy)return;busy=true;
+  try{const had=ride&&ride.id,r=await rpc("bb_my_ride");if(!alive())return;ride=r;ls.innerHTML="";$("lp").style.display=ride&&ride.status!="done"?"none":"";
+   if(ride){
+    if(ride.id!==shown){shown=ride.id;route([ride.from_lat,ride.from_lng],[ride.to_lat,ride.to_lng]).then(x=>{trip=x;draw()}).catch(()=>{});M&&M.map.setView([ride.from_lat,ride.from_lng],14)}
+    if(ride.status=="accepted"&&ride.driver_lat&&Date.now()-etaAt>30000){etaAt=Date.now();route([ride.driver_lat,ride.driver_lng],[ride.from_lat,ride.from_lng]).then(x=>eta="رسیدن راننده: "+info(x)).catch(()=>{})}
+    lx.innerHTML='<div class="box"><b>'+T[ride.status]+(ride.status=="waiting"?fa(ride.radius)+" کیلومتر":"")+"</b>"+(ride.status=="accepted"&&eta?'<div class="mut">'+eta+"</div>":"")+
+     (ride.driver_name?'<div class="mut">'+esc(ride.driver_name)+" · پلاک "+esc(ride.plate)+"</div>":"")+'<div class="mut">کرایه: '+fa(ride.price)+" تومان</div></div>"+
+     (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"");
+    const c=$("lc");if(c)c.onclick=async()=>{if(!confirm("سفر لغو شود؟"))return;try{await rpc("bb_cancel",{p_ride:ride.id});ride=null;from=to=trip=null;tick()}catch(e){fail(ls,e)}};
+    draw();
+   }else{if(had){from=to=trip=null;setMode("from");quote()}
+    const c=M?M.map.getCenter():null,p=from||(c?[c.lat,c.lng]:center());
+    if(n++%3==0){const cars=await rpc("bb_nearby",{p_lat:p[0],p_lng:p[1]});if(!alive()||!M)return;draw();cars.forEach(x=>L.circleMarker(x,{radius:5,color:"#4cd98a",fillOpacity:.8}).bindTooltip("تاکسی آزاد").addTo(M.layer))}}
+  }catch(e){fail(ls,e)}finally{busy=false}}
+ quote();tick();const iv=setInterval(()=>{if(!alive())return clearInterval(iv);tick()},4000)};
+
+/* راننده */
+let online=false,pos=null,data=null,loop=null,err="";
+async function beat(){const p=online?await gps():null;if(p)pos=p;
+ try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});err=online&&!p?"موقعیت GPS در دسترس نیست؛ دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
+ if(tab==="drive")paint()}
+function schedule(){clearTimeout(loop);if(!online&&tab!=="drive")return;loop=setTimeout(async()=>{await beat();schedule()},5000)}
+let DM=null,sig="";
+function paint(){const x=$("dx");if(!x)return;
+ if(!data){x.innerHTML=note(err||"در حال اتصال...",err);return}
+ if(!data.registered){if($("dn"))return;const u=S.user||{};
+  x.innerHTML='<div class="box"><b>ثبت‌نام راننده</b><label>نام و نام خانوادگی</label><input id="dn" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="dp" inputmode="tel" value="'+esc(u.phone||"")+'"><label>پلاک خودرو</label><input id="dl">'+btn("ds","ارسال برای تأیید")+'<div id="de"></div></div>';
+  $("ds").onclick=async()=>{try{await rpc("bb_driver_register",{p_name:$("dn").value,p_phone:D($("dp").value.trim()),p_plate:$("dl").value});data=null;beat()}catch(e){fail($("de"),e)}};return}
+ if(!data.approved){x.innerHTML=note("ثبت‌نام شد. منتظر تأیید مدیر بمان.");return}
+ const r=data.ride,key=JSON.stringify([online,r&&[r.id,r.status],(data.requests||[]).map(q=>q.id),err]);
+ if(x.dataset.k!==key){x.dataset.k=key;
+  let h=(err?note(esc(err),1):"")+btn("on",online?"● آنلاین هستی — خاموش کن":"آنلاین شو",online);
+  if(r){const next={accepted:["arrived","رسیدم به مبدأ"],arrived:["started","شروع سفر"],started:["done","پایان سفر"]}[r.status];
+   h+='<div class="box"><b>'+esc(r.rider_name)+'</b><div class="mut">'+esc(r.from_text)+" ← "+esc(r.to_text)+" · "+fa(r.price)+' تومان</div><div class="mut" id="de"></div></div>'+tel(r.rider_phone)+btn("nx",next[1])+(r.status!="started"?btn("rl","انصراف از سفر",1):"")}
+  else if(online){h+=(data.requests||[]).length?data.requests.map(q=>'<div class="box"><b>'+esc(q.from_text)+" ← "+esc(q.to_text)+'</b><div class="mut">فاصله تا مسافر: '+fa(q.away)+" کیلومتر · "+fa(q.price)+' تومان</div><button class="btn s" data-a="'+esc(q.id)+'">قبول سفر</button></div>').join(""):note("در انتظار درخواست... اپ را روی همین صفحه باز نگه دار.")}
+  x.innerHTML=h;
+  $("on").onclick=()=>{online=!online;x.dataset.k="";beat().then(schedule)};
+  const act=async(n,b)=>{try{const ok=await rpc(n,b);if(ok===false)alert("این سفر دیگر در دسترس نیست.")}catch(e){alert(e.message)}x.dataset.k="";beat()};
+  x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{b.disabled=true;act("bb_accept",{p_ride:b.dataset.a})});
+  if($("nx"))$("nx").onclick=()=>act("bb_advance",{p_ride:r.id,p_status:{accepted:"arrived",arrived:"started",started:"done"}[r.status]});
+  if($("rl"))$("rl").onclick=()=>{if(confirm("انصراف می‌دهی؟"))act("bb_advance",{p_ride:r.id,p_status:"release"})};sig=""}
+ if(!DM||!pos)return;DM.layer.clearLayers();dot(DM,pos,"#4cd98a","من");
+ if(r){const a=[r.from_lat,r.from_lng],b=[r.to_lat,r.to_lng],goal=r.status=="started"?b:a;dot(DM,a,"#5aa9ff","مسافر");dot(DM,b,"#f2b84b","مقصد");
+  route(pos,goal).then(t=>{if(!DM)return;L.polyline(t.pts,{color:"#f2b84b",weight:4}).addTo(DM.layer);if($("de"))$("de").textContent=info(t)}).catch(()=>{})}
+ else (data.requests||[]).forEach(q=>dot(DM,[q.from_lat,q.from_lng],"#5aa9ff","مسافر"));
+ const k=r?r.id+r.status:"free";if(sig!==k){sig=k;DM.map.setView(pos,15)}}
+V.drive=function(){hd("🚖 پنل راننده");if(!setup())return;DM=null;sig="";
+ m.innerHTML=back+'<div id="dx"></div><div class="bbmap" id="dm"></div>'+btn("df","⛶ نقشه‌ی بزرگ",1);
+ const el=$("dm");makeMap(el).then(x=>{DM=x;big(el,x,$("df"));paint()});paint();beat().then(schedule)};
+
+const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home")return;
+ m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="go(\'drive\')">🚖 راننده‌ام</button></div>')};
+if(tab==="home"&&S.user)go("home");
+})();
 </script>
 </body>
 </html>
