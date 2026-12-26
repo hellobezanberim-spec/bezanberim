@@ -811,7 +811,45 @@ nav button *{pointer-events:none}
 function stop(){clearTimeout(t)}
 h.addEventListener("pointerdown",function(){stop();t=setTimeout(function(){go("admin")},4000)});
 ["pointerup","pointerleave","pointercancel"].forEach(function(n){h.addEventListener(n,stop)})})();</script>
-<style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}</style>
+<script>
+const SENS=new Set(["راننده تاکسی","پیک","پزشک","دامپزشک","وکیل"]);
+let SF={n:0,st:"hold",c1:"",c2:"",c3:""},CDI=null,REC=null;
+const BR='<button class="back" onclick="SF.n=0;go(\'home\')">→ بازگشت</button>';
+V.safe=function(){nav.style.display="none";hd("🛡️ ایمنی من");const n=SF.n;let h="";
+if(n==0)h='<div class="box"><b>🆘 دکمه‌ی SOS</b><p>در هر سفر تاکسی یک دکمه‌ی قرمز SOS پیدا است، هم برای مسافر و هم برای راننده. وقتی یکی بزند، از همان لحظه:</p><p>📍 موقعیت ثبت می‌شود<br>🎙️ صدا ضبط می‌شود<br>🚨 به پشتیبانی هشدار می‌رسد<br>📞 تماس با ۱۱۰ فقط با یک لمس<br>💬 موقعیت برای آشنایانت پیامک می‌شود</p></div><button class="btn" onclick="sfN(1)">ادامه</button>';
+if(n==1)h='<div class="box"><b>روش زدن دکمه</b><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="hold"?"checked":"")+' onchange="SF.st=\'hold\'"> نگه داشتن ۳ ثانیه</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="dbl"?"checked":"")+' onchange="SF.st=\'dbl\'"> دو بار لمس سریع</label><div class="mut">بعد از زدن، ۵ ثانیه وقت داری لغوش کنی تا اشتباهی نباشد.</div></div><div class="box"><b>آشنایان من (حداقل ۳ نفر)</b><div class="mut">در خطر، موقعیت برایشان پیامک می‌شود.</div><input inputmode="numeric" placeholder="موبایل آشنای اول" value="'+esc(SF.c1)+'" oninput="SF.c1=this.value"><input inputmode="numeric" placeholder="موبایل آشنای دوم" value="'+esc(SF.c2)+'" oninput="SF.c2=this.value"><input inputmode="numeric" placeholder="موبایل آشنای سوم" value="'+esc(SF.c3)+'" oninput="SF.c3=this.value"></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(2)">ادامه</button>';
+if(n==2)h='<div class="box"><b>قبول ضبط صدا و موقعیت</b><p>فقط در حالت اضطراری، یعنی وقتی SOS زده شود، صدا و موقعیت ضبط می‌شود. این برای ایمنی مسافر و راننده است و فقط پشتیبانی بزن بریم و مراجع قانونی به آن دسترسی دارند.</p><label style="display:block"><input type="checkbox" id="sck"> قبول دارم که در حالت اضطراری، صدا و موقعیت گوشی من ضبط شود.</label></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(3)">قبول می‌کنم</button>';
+if(n==3)h='<div class="box"><b>یک بار تمرین کن</b><div class="mut">'+(S.safe.style=="hold"?"دکمه را ۳ ثانیه نگه دار.":"دو بار سریع لمس کن.")+' فقط تمرین است و چیزی ارسال نمی‌شود.</div><button id="sfp" style="width:100%;height:100px;border-radius:50px;border:0;background:#c33;color:#fff;font-size:22px;font-weight:700;margin-top:10px">🆘 SOS</button></div><button class="btn" onclick="SF.n=0;go(\'home\')">پایان و ورود به برنامه</button>';
+m.innerHTML=(S.safe?BR:"")+h;if(n==3)bindSos($("sfp"),1)};
+window.sfN=function(n){if(n==1&&S.safe&&!SF.c1){SF.st=S.safe.style;SF.c1=S.safe.c1||"";SF.c2=S.safe.c2||"";SF.c3=S.safe.c3||""}const e=$("sfe"),bad=t=>{e.textContent=t;e.style.display="block"};
+if(n==2){const c=[SF.c1,SF.c2,SF.c3].map(x=>D(x||"").trim());SF.c1=c[0];SF.c2=c[1];SF.c3=c[2];if(c.some(x=>!x))return bad("شماره‌ی هر سه آشنا را وارد کن");if(new Set(c).size<3)return bad("سه شماره باید با هم فرق داشته باشند");for(const x of c)if(x&&!/^09\d{9}$/.test(x))return bad("شماره‌ی آشنا باید مثل 09121234567 باشد")}
+if(n==3){if(!$("sck").checked)return bad("برای ادامه باید قبول کنی");S.safe={style:SF.st,c1:SF.c1,c2:SF.c2,c3:SF.c3,ts:Date.now()};save()}
+SF.n=n;V.safe()};
+function bindSos(b,demo){const st=(S.safe||{}).style||SF.st;let tm=null,last=0;b.onpointerdown=b.onpointerup=b.onpointerleave=b.onpointercancel=b.onclick=null;
+if(st=="hold"){b.onpointerdown=()=>{b.dataset.t=b.dataset.t||b.textContent;b.textContent="…";tm=setTimeout(()=>sosGo(demo),3000)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{clearTimeout(tm);if(b.dataset.t)b.textContent=b.dataset.t}}
+else b.onclick=()=>{const t=Date.now();if(t-last<600){last=0;sosGo(demo)}else last=t}}
+function ov(h){let o=$("sosov");if(!o){o=document.createElement("div");o.id="sosov";o.style.cssText="position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o)}o.innerHTML='<div class="box" style="max-width:420px;width:100%">'+h+'</div>'}
+window.sosX=function(){clearInterval(CDI);if(REC){try{REC.stop();REC.stream.getTracks().forEach(t=>t.stop())}catch(e){}REC=null}const o=$("sosov");if(o)o.remove()};
+function sosGo(demo){if($("sosov"))return;let n=5;ov('<div id="sc" style="font-size:44px;text-align:center">'+fa(5)+'</div><b>هشدار تا چند ثانیه‌ی دیگر فرستاده می‌شود</b><button class="btn o" style="margin-top:10px" onclick="sosX()">لغو کن، اشتباه بود</button>');
+CDI=setInterval(()=>{n--;if(n>0){$("sc").textContent=fa(n);return}clearInterval(CDI);sosDone(demo)},1000)}
+function sosDone(demo){const sf=S.safe||{},cs=[sf.c1,sf.c2,sf.c3].filter(Boolean);
+ov('<b style="color:#ff8a8a">🚨 '+(demo?"در حالت واقعی این اتفاق‌ها می‌افتاد:":"هشدار فعال شد")+'</b><div id="sst" class="mut" style="margin:8px 0;line-height:2">'+(demo?"📍 ثبت موقعیت<br>🎙️ شروع ضبط صدا<br>🚨 هشدار به پشتیبانی"+(cs.length?"<br>💬 پیامک موقعیت به آشنایان":""):"📍 در حال گرفتن موقعیت…")+'</div><a href="tel:110" style="display:block;text-align:center;background:#c33;color:#fff;padding:12px;border-radius:12px;font-weight:700;text-decoration:none">📞 تماس با ۱۱۰</a><div id="ssm"></div><button class="btn o" style="margin-top:10px" onclick="sosX()">'+(demo?"بستن":"پایان هشدار")+'</button>');
+if(demo)return;const lg={ts:Date.now()};S.sosLog=(S.sosLog||[]).concat([lg]);save();const add=t=>$("sst")&&$("sst").insertAdjacentHTML("beforeend","<br>"+t);
+const sms=g=>{const u=g?"https://maps.google.com/?q="+g.join(","):"",tx=encodeURIComponent("کمک! در سفر بزن بریم در خطرم. "+(u?"موقعیت من: "+u:"موقعیتم را نمی‌توانم بفرستم."));$("ssm").innerHTML=cs.map((c,i)=>'<a href="sms:'+c+'?&body='+tx+'" style="display:block;text-align:center;border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:8px;text-decoration:none;color:inherit">💬 پیامک به آشنای '+fa(i+1)+'</a>').join("")};
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lg.g=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];save();add("✅ موقعیت ثبت شد");sms(lg.g)},()=>{add("⚠️ موقعیت گرفته نشد، اجازه‌ی مکان را بده");sms(0)},{enableHighAccuracy:true,timeout:10000});else sms(0);
+if(navigator.mediaDevices&&window.MediaRecorder)navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{REC=new MediaRecorder(s);REC.ch=[];REC.ondataavailable=e=>REC.ch.push(e.data);REC.start(5000);add("✅ ضبط صدا شروع شد (تا وقتی برنامه باز است)")}).catch(()=>add("⚠️ اجازه‌ی میکروفون داده نشد"));else add("⚠️ این مرورگر ضبط صدا ندارد");
+add("🚨 هشدار پشتیبانی: بعد از وصل شدن سرور فعال می‌شود")}
+function tripOn(){return(S.reqs||[]).some(r=>r.tpl=="f"&&r.st=="قبول شد")}
+function fab(){let b=$("sosfab");const on=S.user&&S.safe&&(tripOn()||tab=="sos");if(!on){if(b)b.style.display="none";return}
+if(!b){b=document.createElement("button");b.id="sosfab";b.textContent="🆘";b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:50;width:64px;height:64px;border-radius:50%;border:0;background:#c33;color:#fff;font-size:26px;box-shadow:0 4px 14px #000a;touch-action:manipulation;user-select:none";document.body.appendChild(b)}
+b.style.display="block";bindSos(b,0)}
+const g0=go;go=function(){g0.apply(this,arguments);fab()};
+const r0=reg;reg=function(){r0();if(S.user&&!(S.safe&&S.safe.c3)){SF={n:0,st:"hold",c1:"",c2:"",c3:""};go("safe")}};
+const pf0=V.prof;V.prof=function(){pf0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin-top:10px" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
+const sv0=V.sos;V.sos=function(){sv0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<div class="note">🛡️ دکمه‌ی قرمز SOS سفر، پایین سمت چپ صفحه است (برای تست). در سفر واقعی هم همان‌جا پیدا است.</div><button class="btn o" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
+if(S.user&&!(S.safe&&S.safe.c3)){SF={n:0,st:"hold",c1:"",c2:"",c3:""};go("safe")}else fab();
+</script>
+<style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}.nm.full{position:fixed;inset:0;z-index:2000;height:auto!important;width:auto;border-radius:0!important}.nmb{position:absolute;z-index:1000;border:0;border-radius:12px;background:#f2b84b;color:#1b1406;font:700 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;direction:rtl}.nmo{top:8px;right:8px;padding:8px 12px}.nmc{display:none;left:12px;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));padding:14px;font-size:16px}.nmh{display:none;position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;padding:10px;border-radius:12px;background:#0b0d16e6;color:#f6ecd8;text-align:center;direction:rtl;font:13px Vazirmatn,Tahoma,sans-serif}.nm.full .nmo{display:none}.nm.full .nmc,.nm.full .nmh{display:block}.nm.full .leaflet-top{top:70px}</style>
 <script>
 /* Neshan WEB key only (public by design, restrict by domain). Never put a service key here. */
 (function(){var SEARCH_URL=""; /* Supabase function URL (never the service key) */
@@ -823,13 +861,26 @@ var els=document.querySelectorAll(".nm:not(.leaflet-container)");if(!els.length)
 [].forEach.call(els,function(el){var old=el.innerHTML;try{var P=JSON.parse(decodeURIComponent(el.getAttribute("data-p"))),ll=P.map(function(p){return[p[0],p[1]]});
 el.innerHTML="";el.classList.add("leaflet-container");
 var m=new L.Map(el,{key:KEY,maptype:"standard-night",poi:true,traffic:false,center:ll[0],zoom:15});
-var line;P.forEach(function(p,i){var t=document.createElement("span");t.textContent=p[2];
+var line,pins=[],pick=null;P.forEach(function(p,i){var t=document.createElement("span");t.textContent=p[2];
 var mk=L.marker([p[0],p[1]],{draggable:!!p[4],icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:'+p[3]+'"></i>'})}).addTo(m).bindTooltip(t);
-mk.on("dragend",function(){var g=mk.getLatLng();setLoc(p[4],g.lat,g.lng)});
+if(p[4]){pick={mk:mk,k:p[4],name:p[2],i:i};pins.push(pick);(function(me){mk.on("click",function(){pick=me;hint()});mk.on("dragend",function(){pick=me;put(mk.getLatLng());hint()})})(pick)}
 if(p[4]&&p[5])find(p[4],p[2],p[6])});
-if(ll.length>1){L.polyline(ll,{color:"#f2b84b",dashArray:"6 5",weight:2}).addTo(m);m.fitBounds(ll,{padding:[30,30]})}
+if(ll.length>1){line=L.polyline(ll,{color:"#f2b84b",dashArray:"6 5",weight:2}).addTo(m);m.fitBounds(ll,{padding:[30,30]})}
+var hole=null,dirty=false;
+function mk2(tag,cls,text){var x=document.createElement(tag);x.className=cls;x.textContent=text;el.appendChild(x);L.DomEvent.disableClickPropagation(x);return x}
+var open=mk2("button","nmb nmo","⛶ تمام‌صفحه"),top=mk2("div","nmh",""),done=mk2("button","nmb nmc","✓ تأیید و کوچک کردن نقشه");open.type=done.type="button";
+function hint(){top.textContent=pick?"روی نقشه بزن تا پین «"+pick.name+"» آن‌جا برود"+(pins.length>1?"؛ برای انتخاب پین دیگر رویش بزن":""):"برای تعیین نقطه، اول آدرس را در فرم بنویس"}
+function put(g){pick.mk.setLatLng(g);ll[pick.i]=[g.lat,g.lng];if(line)line.setLatLngs(ll);S.loc=S.loc||{};S.loc[pick.k]=[+g.lat.toFixed(6),+g.lng.toFixed(6)];save();
+ if(hole)dirty=true;else refresh()}
+m.on("click",function(e){if(hole&&pick)put(e.latlng)});
+open.onclick=function(){hole=document.createElement("div");hole.style.height=el.offsetHeight+"px";el.parentNode.insertBefore(hole,el);document.body.appendChild(el);el.classList.add("full");document.body.style.overflow="hidden";hint();m.invalidateSize();
+ window.nmClose=function(){done.onclick();return true}};
+done.onclick=function(){el.classList.remove("full");document.body.style.overflow="";window.nmClose=null;
+ if(hole&&hole.parentNode){hole.parentNode.replaceChild(el,hole);m.invalidateSize()}else{el.remove()}
+ hole=null;if(dirty){dirty=false;refresh()}};
 maps.push(m)}catch(e){el.classList.remove("leaflet-container");el.innerHTML=old}})}
-function setLoc(k,a,b){S.loc=S.loc||{};S.loc[k]=[+a.toFixed(6),+b.toFixed(6)];save();if($("fm"))window.fmU();if($("txm"))window.txU()}
+function refresh(){if($("fm"))window.fmU();if($("txm"))window.txU()}
+function setLoc(k,a,b){S.loc=S.loc||{};S.loc[k]=[+a.toFixed(6),+b.toFixed(6)];save();refresh()}
 var asked={};function find(k,term,c){if(!SEARCH_URL||asked[k])return;asked[k]=1;
 fetch(SEARCH_URL+"?term="+encodeURIComponent(term)+"&lat="+c[0]+"&lng="+c[1]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var x=d.items&&d.items[0];if(x&&!(S.loc&&S.loc[k]))setLoc(k,x.location.y,x.location.x)}).catch(function(){delete asked[k]})}
 var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(draw,700)}).observe(document.body,{childList:true,subtree:true});draw()})();

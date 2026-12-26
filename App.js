@@ -12,7 +12,8 @@ const html = source
   .replace('url(vazirmatn.woff2)', () => `url(data:font/woff2;base64,${font})`)
   .replace('<script src="three.min.js"></script>', () => `<script>${three}</script>`);
 
-const BASE = 'https://localhost/';
+// همان دامنه‌ای که برای کلید نقشه‌ی نشان ثبت شده
+const BASE = 'https://hellobezanberim-spec.github.io/bezanberim/';
 
 // GPS وب را به GPS واقعی گوشی وصل می‌کند
 const BRIDGE = `
@@ -37,7 +38,7 @@ export default function App() {
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
       web.current?.injectJavaScript(
-        "if(typeof tab!=='undefined'&&tab!=='home'){go('home')}else{window.ReactNativeWebView.postMessage(JSON.stringify({type:'exit'}))};true;"
+        "if(window.nmClose){window.nmClose()}else if(typeof tab!=='undefined'&&tab!=='home'){go('home')}else{window.ReactNativeWebView.postMessage(JSON.stringify({type:'exit'}))};true;"
       );
       return true;
     });
