@@ -940,7 +940,8 @@ const center=()=>({"تهران":[35.6892,51.389],"شیراز":[29.5918,52.5837],
 function makeMap(el,click){return new Promise(res=>{if(!window.nmLoad)return;window.nmLoad(()=>{if(!document.body.contains(el))return;
  const map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:center(),zoom:14}),layer=L.layerGroup().addTo(map);
  if(click)map.on("click",e=>click([e.latlng.lat,e.latlng.lng]));res({map,layer})})})}
-const dot=(M,p,color,label)=>L.circleMarker(p,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(esc(label)).addTo(M.layer);
+const flag=(M,p,text,bg)=>L.marker(p,{icon:L.divIcon({className:"",iconSize:[84,46],iconAnchor:[2,46],html:'<div style="direction:ltr;width:84px;height:46px;border-left:3px solid #fff;box-sizing:border-box"><span style="display:inline-block;direction:rtl;background:'+bg+';color:#111;font:700 12px/24px Vazirmatn,Tahoma,sans-serif;padding:0 8px;border-radius:0 6px 6px 0;white-space:nowrap">'+text+'</span></div>'})}).addTo(M.layer);
+ const dot=(M,p,color,label)=>label==="مبدأ"||label==="مسافر"?flag(M,p,"بزن بریم","#f2b84b"):label==="مقصد"?flag(M,p,"مقصد","#4cd98a"):L.circleMarker(p,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(esc(label)).addTo(M.layer);
 const big=(el,M,b)=>{b.onclick=()=>{const on=el.classList.toggle("bbfull");el.style.height=on?"72vh":"340px";b.textContent=on?"✓ کوچک کردن نقشه":"⛶ نقشه‌ی بزرگ";M&&M.map.invalidateSize();el.scrollIntoView({block:"center"})}};
 const back='<button class="back" onclick="go(\'home\')">→ بازگشت</button>';
 const note=(t,bad)=>'<div class="note"'+(bad?' style="color:#ff8a8a"':"")+">"+t+"</div>";
