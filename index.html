@@ -234,7 +234,7 @@ const lb=document.createElement("button");lb.className="loc";lb.onclick=()=>go("
 go=function(t,a,b,c){tab=t;nav.style.display=t=="reg"?"none":"flex";lb.style.display=t=="reg"?"none":"block";lb.textContent="📍 "+S.city;
 const act=["cat","grp","form","rules","loc"].includes(t)?(t=="rules"?"prof":"home"):t=="chat"?"msgs":t;
 nav.innerHTML=TABS.map(x=>`<button class="${x[0]==act?"on":""}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}${x[0]=="msgs"&&unread()?`<i class="dot">${fa(unread())}</i>`:""}</button>`).join("");V[t](a,b,c);m.scrollTop=0};
-V.loc=function(){hd("انتخاب شهر");m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="box">${LS()}<button class="btn" onclick="S.ostan=$('po').value;S.city=$('ct').value.trim()||S.city;save();go('home')">تأیید</button></div><div class="note">هر جا سفر کردی، شهر را عوض کن؛ راننده، تعمیرکار یا نظافتچی همان‌جا درخواست می‌گیرد. برای نوبت پزشک در شهر دیگر، شهر پزشک را داخل فرم نوبت انتخاب کن.</div>`;fillC(S.city)};
+V.loc=function(){hd("انتخاب شهر");m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="box">${LS()}<button class="btn" onclick="S.ostan=$('po').value;S.city=$('ct').value.replace(/[^\u0600-\u06FFa-zA-Z0-9 \u200c-]/g,'').trim()||S.city;save();go('home')">تأیید</button></div><div class="note">هر جا سفر کردی، شهر را عوض کن؛ راننده، تعمیرکار یا نظافتچی همان‌جا درخواست می‌گیرد. برای نوبت پزشک در شهر دیگر، شهر پزشک را داخل فرم نوبت انتخاب کن.</div>`;fillC(S.city)};
 V.cat=function(i){const c=C[i];hd(c[1]);m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="grid g2">${c[2].map((s,j)=>`<button class="cat" onclick="go('${s[1][0]=="g"?"grp":"form"}',${i},${j})">${s[0]}<small>${TN[s[1]]}</small></button>`).join("")}</div>`};
 V.grp=function(i,j){const c=C[i],s=c[2][j];hd(s[0]);m.innerHTML=`<button class="back" onclick="go('cat',${i})">→ ${esc(c[1])}</button><div class="grid g2">${s[2].split("~").map((x,k)=>`<button class="cat" onclick="go('form',${i},${j},${k})">${x}</button>`).join("")}</div>`};
 V.form=function(i,j,k){const c=C[i],sb=c[2][j];let s=sb[0],t=sb[1];const g=t[0]=="g";if(g){const it=sb[2].split("~")[k];s=c[3]=="ms"?sb[0]+" · "+it:it;t=t[1]}
@@ -246,7 +246,7 @@ m.innerHTML=bk+`<div class="box"><div class="mut">${key=="doc"?"":"شهر: "+esc
 if(key=="doc")fillC(S.city);if(t=="e")calcE(s)};
 function sub(i,j,k){const c=C[i],sb=c[2][j];let s=sb[0],t=sb[1];if(t[0]=="g"){const it=sb[2].split("~")[k];s=c[3]=="ms"?sb[0]+" · "+it:it;t=t[1]}
 const key=spec(c,s,t),fl=FS[key],v=id=>$(id)?D($(id).value.trim()):"",er=x=>{m.insertAdjacentHTML("afterbegin",`<div class="note" style="color:#ff8a8a">${x}</div>`)};
-for(const f of fl){if(f.m||f.f.includes("o"))continue;const x=v(f.id);if(!x)return er("«"+f.l+"» را پر کن");if(f.id=="nid"&&!/^\d{10}$/.test(x))return er("کد ملی باید ۱۰ رقم باشد");if(f.f.includes("n")&&f.id!="nid"&&!(+x>0))return er("«"+f.l+"» باید عدد باشد")}
+for(const f of fl){if(f.m||f.f.includes("o"))continue;const x=v(f.id);if(!x)return er("«"+f.l+"» را پر کن");if(f.id=="nid"&&!/^\d{10}$/.test(x))return er("کد ملی باید ۱۰ رقم باشد");if(f.f.includes("n")&&f.id!="nid"&&!(f.id=="km"?+x>=0:+x>0))return er("«"+f.l+"» باید عدد باشد")}
 if(key=="doc"){const e=dchk(v("dt"),s);if(e)return er(e)}
 const priv={};fl.forEach(f=>{if(!f.m&&!["a","b","p"].includes(f.id))priv[f.id]=v(f.id)});
 let title=v("a")||(v("fl")?s+" · "+v("fl"):s),city=key=="doc"?(v("ct")||S.city):S.city,p;
@@ -411,12 +411,34 @@ var h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm)return;var g=m.
  var bx=m.querySelectorAll("h4 ~ .box");S.reqs.forEach(function(r,i){if(bx[i]&&r.map){var okc=(r.st=="قبول شد"||r.st=="انجام شد")&&r.tpl!="f",tx=/^[qbe]$/.test(r.tpl)&&!r.map.from;bx[i].insertAdjacentHTML("beforeend",'<div class="row" style="flex-wrap:wrap;margin-top:8px"><button class="btn o s" onclick="go(\'map\',\''+r.id+'\',\'c\')">📍 نقشه و مکان‌ها</button>'+(tx?'<button class="btn s" '+(okc&&!r.taxi?"":"disabled")+' onclick="txFrom(\''+r.id+'\')">🚕 '+(r.taxi?"تاکسی درخواست شد ✓":"تاکسی می‌خوام")+"</button>":"")+"</div>"+(tx&&!okc&&!r.taxi?'<div class="mut" style="font-size:11px">بعد از قبول شدن درخواست، «تاکسی می‌خوام» فعال می‌شود.</div>':""))}});
  if(S.wk.length)m.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin:8px 0" onclick="go(\'wk\')">👷 سفارش‌های کارگر من ('+fa(S.wk.length)+")</button>")};
 /* ---------- امداد فوری ---------- */
-function ana(t){t=D(t);var T=[[/بیهوش|غش کرد|نفس نمی|تنفس ندار|ایست|غرق/,"بی‌هوشی یا اختلال تنفس","m",1],[/سکته|درد قفسه|درد سینه/,"درد قفسه‌ی سینه (مشکوک به سکته)","m",1],[/خونریزی/,"خونریزی","m",1],[/شکست/,"شکستگی","m"],[/تصادف/,"تصادف","m"],[/مسموم/,"مسمومیت","m"],[/سوختگی/,"سوختگی","m"],[/تشنج|صرع/,"تشنج","m"],[/آتش|حریق|دود/,"آتش‌سوزی","f"],[/سرقت|دزد|درگیری|تهدید|مزاحم|ضرب|اسلحه|چاقو/,"مورد انتظامی","p"]],
- CD=[[/دیابت/,"دیابت"],[/فشار ?خون/,"فشار خون"],[/بیماری قلبی|مشکل قلبی|قلبی دار/,"بیماری قلبی"],[/آسم/,"آسم"],[/صرع/,"صرع"],[/باردار|حامله/,"بارداری"],[/آلرژی|حساسیت/,"آلرژی"]],
- o={types:[],cond:[],crit:0,svc:{},age:"",oth:/همکار|دوست|مادر|پدر|همسر|بچه|پسر|دختر|رهگذر|یه نفر|یک نفر|آقایی|خانمی|برادر|خواهر/.test(t)};
- T.forEach(function(x){if(x[0].test(t)){o.types.push(x[1]);o.svc[x[2]]=1;if(x[3])o.crit=1}});
- CD.forEach(function(x){if(x[0].test(t))o.cond.push(x[1])});
- var a=t.match(/(\d{1,3})\s*(ساله|سال)/);if(a)o.age=a[1];
+/* تحلیل متن امداد. قانون: هیچ‌وقت کسی را «غیرخطرناک» اعلام نکن؛ در شک، هشدار بده. */
+function norm(t){return " "+D(t).replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[آأإ]/g,"ا").replace(/[\u064B-\u065F\u0640]/g,"").replace(/\u200c/g," ").replace(/[.,،؛;:!?؟()«»"'\-\n]/g," ").replace(/\s+/g," ")+" "}
+function ana(t){t=norm(t);
+ const T=[
+ [/بی ?هوش|از هوش|غش کرد|از حال رفت|هوشیار نیست|هوشیاری ندار|بیدار نمی ?شه|جواب نمی ?ده|واکنش ندار|واکنش نشون نمی/,"بی‌هوشی","m",1],
+ [/نفس ?(ش )?(نمی|ندار)|نفس(ش)? (بالا )?نمی|تنفس ?ندار|تنگی نفس|نفس تنگی|نفسش? (تنگ|بند)|به سختی نفس|سخت نفس|خفه |خفگی|داره خفه|گیر کرده تو گلو|تو گلوش گیر|کبود شده/,"اختلال تنفس","m",1],
+ [/ ایست (قلبی|تنفسی)|قلبش (وایساد|ایستاد|نمی ?زن)|نبض ندار/,"ایست قلبی","m",1],
+ [/ غرق /,"غرق‌شدگی","m",1],[/ غرق شد| داره غرق/,"غرق‌شدگی","m",1],
+ [/سکته|(قفسه|سینه)( [^ ]+){0,3}? (درد|تیر می|می ?سوز|سنگین)|درد (در |تو )?(قفسه|سینه)|فشار (روی|تو) (قفسه|سینه)|صورتش کج|دهنش کج/,"مشکوک به سکته یا مشکل قلبی","m",1],
+ [/خونریزی|خون ریزی|خون (زیادی )?(میاد|می ?اد|می ?ره|میره|بند نمی)|غرق (در )?خون/,"خونریزی","m",1],
+ [/خودکشی|خود کشی|می ?خوا(م|د) خودم(و| را)? بکش|رگ(ش|م)? (رو )?زد|قرص (زیاد )?خورد|دار زد/,"خطر آسیب به خود","m",1],
+ [/برق گرفت|برق گرفتگی/,"برق‌گرفتگی","m",1],
+ [/تشنج|صرع/,"تشنج","m",1],
+ [/مسموم|سم خورد|وایتکس خورد|گاز گرفتگی|مونوکسید/,"مسمومیت","m",1],
+ [/چاقو (خورد|زد)|تیر خورد|گلوله خورد/,"جراحت نافذ","m",1],
+ [/شکست|شکسته|دررفت|در رفت/,"شکستگی یا دررفتگی","m"],
+ [/تصادف|ماشین (بهش )?زد|زیر ماشین/,"تصادف","m",1],
+ [/سوختگی|سوخته|سوخت /,"سوختگی","m"],
+ [/زمین خورد|از (بلندی|پله|پشت بام|نردبان) (افتاد|پرت)|ضربه (به|خورده به) سر|سرش (ضربه|خورد)/,"سقوط یا ضربه","m",1],
+ [/اتش|اتیش|حریق| دود |دود (گرفت|کرد|میاد|همه)|انفجار|منفجر|اتش سوزی/,"آتش‌سوزی یا انفجار","f"],
+ [/بوی گاز|نشت گاز|گاز نشت/,"نشت گاز","f"],
+ [/گیر (افتاد|کرد)\S* (تو|توی|زیر|داخل)|زیر اوار|ریزش/,"حادثه‌ی گیرافتادن","f",1],
+ [/سرقت|دزد|زورگیر|درگیری|دعوا|تهدید|مزاحم|کتک|ضرب و شتم|اسلحه|چاقو|ادم ربا|دزدیدن/,"مورد انتظامی","p"]];
+ const CD=[[/دیابت|قند خون/,"دیابت"],[/فشار ?خون/,"فشار خون"],[/بیماری قلبی|مشکل قلبی|قلبی دار|ناراحتی قلبی/,"بیماری قلبی"],[/اسم دار|تنگی ریه| اسم(ه)? /,"آسم"],[/صرع/,"صرع"],[/باردار|حامله/,"بارداری"],[/الرژی|حساسیت/,"آلرژی"]];
+ const o={types:[],cond:[],crit:0,svc:{},age:"",oth:/همکار|دوست|مادر|پدر|همسر|بچه|پسر|دختر|رهگذر|یه نفر|یک نفر|اقایی|خانمی|برادر|خواهر/.test(t)};
+ T.forEach(x=>{if(x[0].test(t)){if(!o.types.includes(x[1]))o.types.push(x[1]);o.svc[x[2]]=1;if(x[3])o.crit=1}});
+ CD.forEach(x=>{if(x[0].test(t))o.cond.push(x[1])});
+ const a=t.match(/(\d{1,3}) ?(ساله|سالش)/);if(a)o.age=a[1];
  o.num=o.svc.m?"115":o.svc.f?"125":o.svc.p?"110":"115";return o}
 V.sos=function(){hd("امداد فوری");
  m.innerHTML='<button class="back" onclick="go(\'home\')">→ بازگشت</button><div class="box redc"><b>در خطر جانی هستی؟ همین حالا تماس بگیر</b><div class="callg"><a class="call" href="tel:115">🚑<b>'+fa(115)+'</b>آمبولانس</a><a class="call" href="tel:125">🚒<b>'+fa(125)+'</b>آتش‌نشانی</a><a class="call" href="tel:110">👮<b>'+fa(110)+'</b>پلیس</a></div><div style="font-size:12px">تماس تلفنی بدون اینترنت هم کار می‌کند. لمس اشتباهی چیزی را اعزام نمی‌کند؛ فقط با زدن این دکمه‌ها شماره‌گیر باز می‌شود.</div></div>'+
@@ -426,13 +448,14 @@ window.sosMic=function(b){var R=window.SpeechRecognition||window.webkitSpeechRec
 window.sosA=function(){var t=$("st").value.trim();if(!t){$("sr").innerHTML='<div class="note" style="color:#ff8a8a">اول توضیح بده چه اتفاقی افتاده</div>';return}
  SO.t=t;SO.rep=ana(t);SO.other=SO.rep.oth?1:0;SO.cons=0;sosR()};
 window.sosSet=function(k,v){SO[k]=v;sosR()};
+window.sosDanger=function(){const r=SO.rep;r.crit=1;r.svc.m=1;r.num="115";sosR();$("sr").scrollIntoView()};
 function sosR(){var r=SO.rep,el=$("sr");if(!el||!r)return;var cty=SO.other?(SO.city||S.city):S.city,g=!SO.other&&S.gps?S.gps:null,
  loc=g?"GPS: "+g[0]+"، "+g[1]+" — https://maps.google.com/?q="+g[0]+","+g[1]:cty+(SO.addr?" - "+SO.addr:"")+" (بدون GPS)",
  L=["🚨 گزارش امداد (بزن بریم)","نوع حادثه: "+(r.types.join("، ")||"نامشخص")];
  if(SO.cons){if(r.age)L.push("سن: "+r.age+" سال");if(r.cond.length)L.push("سابقه‌ی بیماری: "+r.cond.join("، "))}
  L.push("موقعیت: "+loc,"توضیح: "+SO.t);SO.txt=L.join("\n");
  var nm={115:"آمبولانس ۱۱۵",125:"آتش‌نشانی ۱۲۵",110:"پلیس ۱۱۰"}[r.num],P=[pt(cty,SO.addr||"محل حادثه","inc",g)];
- el.innerHTML=(r.crit?'<div class="box redc"><b>وضعیت بحرانی؛ همین الان با ۱۱۵ تماس بگیر</b><div style="font-size:13px">سؤال بیشتر نمی‌پرسم. اگر نفس نمی‌کشد یا بیهوش است، کمک تلفنی اورژانس را دنبال کن.</div></div>':'<div class="bub">دستیار: «متوجه شدم. آیا فرد هوشیار است و تنفس طبیعی دارد؟ اگر نه، فوراً تماس بگیر.»</div>')+
+ el.innerHTML=(r.crit?'<div class="box redc"><b>وضعیت خطرناک؛ همین الان با '+fa(r.num)+' تماس بگیر</b><div style="font-size:13px">سؤال بیشتر نمی‌پرسم. اگر نفس نمی‌کشد یا بیهوش است، کمک تلفنی اورژانس را دنبال کن.</div></div>':'<div class="box redc"><b>'+(r.types.length?"هر کدام از این‌ها هست؟":"از متن تو نتوانستم نوع حادثه را تشخیص بدهم.")+'</b><div style="font-size:13px;margin:6px 0">بی‌هوش است · طبیعی نفس نمی‌کشد · خونریزی شدید یا درد سینه دارد</div><button class="btn s" onclick="sosDanger()">بله، یکی از این‌ها هست</button><div style="font-size:13px;margin-top:8px">حتی اگر «نه»، در صورت شک تماس بگیر. این دستیار ممکن است متوجه خطر نشود.</div></div>')+
  '<div class="box"><b>اطلاعات آماده‌ی ارسال</b><div class="mut">نوع حادثه: '+esc(r.types.join("، ")||"نامشخص")+"</div>"+(SO.cons?'<div class="mut">سن: '+esc(r.age||"نامشخص")+" · سابقه‌ی بیماری: "+esc(r.cond.join("، ")||"نامشخص")+"</div>":'<div class="mut">اطلاعات پزشکی (سن و بیماری) فقط با اجازه‌ی تو در گزارش می‌آید.</div>')+'<label><input type="checkbox" '+(SO.cons?"checked":"")+' onchange="sosSet(\'cons\',this.checked?1:0)">اجازه می‌دهم اطلاعات پزشکی در گزارش بیاید</label><div class="mut" style="margin-top:6px">مرکز پیشنهادی: '+nm+"</div></div>"+
  '<div class="box"><b>محل حادثه</b><div style="margin:8px 0"><label><input type="checkbox" '+(SO.other?"checked":"")+' onchange="sosSet(\'other\',this.checked?1:0)">حادثه برای فرد دیگری است / جای دیگری است</label></div>'+
  (SO.other?'<label>شهر</label><select onchange="sosSet(\'city\',this.value)">'+CITIES.map(function(c){return"<option "+(c==cty?"selected":"")+">"+c+"</option>"}).join("")+'</select><label>نشانی یا نشانه</label><input value="'+esc(SO.addr)+'" onchange="sosSet(\'addr\',this.value)">':'<button class="btn o s" onclick="getG(\'sosR\')">📍 دریافت موقعیت GPS (با اجازه‌ی تو)</button> <span id="gn" class="mut"></span>')+"</div>"+mapHTML(P)+
@@ -613,7 +636,7 @@ V.reg=function(){h.innerHTML="";
  '<div class="rs"><div class="rc">'+sl+'<div class="fc"></div><div class="in"><div class="pq">✦ ورود به بزن بریم ✦</div>'+
  field("👤","rn","نام و نام خانوادگی",'autocomplete="name"')+
  field("📱","rp","شماره موبایل",'inputmode="tel" autocomplete="tel" placeholder="09123456789"')+
- '<div id="err" class="note" style="display:none;color:#ff8a8a"></div><button class="btn" onclick="reg()">ثبت نام</button><button class="btn o" onclick="reg();if(S.user)go(\'prof\')">متخصص هستم، می‌خوام کار بگیرم</button></div></div></div>';
+ '<div id="err" class="note" style="display:none;color:#ff8a8a"></div><button class="btn" onclick="reg()">ثبت نام</button><button class="btn o" onclick="reg(true)">راننده هستم / متخصصم</button></div></div></div>';
  var c=m.querySelector(".rc");
  c.addEventListener("focusin",function(e){if(e.target.tagName=="INPUT")c.classList.add("flat")});
  c.addEventListener("pointermove",function(e){if(c.classList.contains("flat")||e.target.closest("input,button,.fd"))return;var r=c.getBoundingClientRect();
@@ -761,18 +784,6 @@ S.alerts=S.alerts||[];S.mgr=S.mgr||"";
 function find(id){return S.reqs.find(function(r){return r.id==id})}
 function modal(html){var o=document.createElement("div");o.className="md";o.innerHTML="<div>"+html+'<button class="btn o" data-x>بستن</button></div>';
  o.addEventListener("click",function(e){if(e.target===o||e.target.hasAttribute("data-x"))o.remove()});document.body.appendChild(o);return o}
-/* SOS سفر */
-window.tripSos=function(id,role){var r=find(id);if(!r)return;var u=S.user||{},
- a={t:new Date().toLocaleString("fa-IR"),who:role,name:u.name||"",phone:u.phone||"",trip:r.title,city:r.city,loc:"موقعیت GPS دریافت نشد"};
- S.alerts.unshift(a);S.alerts=S.alerts.slice(0,30);save();
- var o=modal('<h3 style="color:#ff8a8a;margin:0;text-align:center">🚨 احساس خطر می‌کنی؟</h3><a class="call" href="tel:110">📞 تماس با پلیس ۱۱۰</a>'+
-  (S.mgr?'<a class="call" data-sms style="background:#2b3050">✉️ پیامک موقعیت به مدیر</a>':'<div class="note">پیامک به مدیر فعلاً در دسترس نیست.</div>')+
-  '<div class="mut" data-loc style="margin-top:10px">در حال گرفتن موقعیت…</div><div class="note">هیچ چیز خودکار برای پلیس یا مدیر ارسال نمی‌شود؛ خودت تماس بگیر و پیامک را بفرست.</div>');
- function link(){var s=o.querySelector("[data-sms]");if(s)s.href="sms:"+S.mgr+"?&body="+encodeURIComponent("🚨 SOS بزن بریم\n"+a.who+": "+a.name+" "+a.phone+"\nسفر: "+a.trip+" ("+a.city+")\n"+a.loc)}
- function show(t){o.querySelector("[data-loc]").textContent=t;link();save()}
- link();
- if(!navigator.geolocation)return show(a.loc);
- navigator.geolocation.getCurrentPosition(function(p){a.loc="https://maps.google.com/?q="+p.coords.latitude.toFixed(5)+","+p.coords.longitude.toFixed(5);show("موقعیت آماده شد ✓")},function(){show(a.loc)},{enableHighAccuracy:true,timeout:9000})};
 /* لغو */
 window.cancelReq=function(id){var o=modal('<h3 style="color:var(--gold);margin:0">لغو درخواست</h3><label>دلیل لغو</label><select id="cw"><option>منصرف شدم</option><option>تأخیر زیاد</option><option>اشتباه ثبت کردم</option><option>دلیل دیگر</option></select><button class="btn" data-ok>بله، لغو شود</button>');
  o.querySelector("[data-ok]").onclick=function(){var r=find(id);if(r&&(r.st=="جدید"||r.st=="قبول شد")){r.st="لغو شد";r.why=$("cw").value;
@@ -784,14 +795,10 @@ window.rateReq=function(id){var n=0,o=modal('<h3 style="color:var(--gold);margin
  o.querySelector("[data-ok]").onclick=function(){if(!n){o.querySelector("[data-e]").textContent="اول تعداد ستاره را انتخاب کن";return}var r=find(id);r.rate=n;r.review=$("rv").value.trim();save();o.remove();go("home")}};
 var home0=V.home;V.home=function(){home0();if(S.pm)return;var bx=m.querySelectorAll("h4 ~ .box");
  S.reqs.forEach(function(r,i){var b=bx[i];if(!b||r.tpl=="a")return;var q="'"+r.id+"'",h="";
-  if(r.st=="قبول شد")h+='<button class="btn s tsos" onclick="tripSos('+q+",'مسافر / مشتری')\">🚨 SOS</button>";
   if(r.st=="جدید"||r.st=="قبول شد")h+='<button class="btn o s" onclick="cancelReq('+q+')">✖ لغو درخواست</button>';
   if(r.st=="انجام شد")h+=r.rate?'<span style="color:var(--gold)">'+"★".repeat(r.rate)+"☆".repeat(5-r.rate)+"</span>":'<button class="btn s" onclick="rateReq('+q+')">⭐ امتیاز بده</button>';
   if(r.st=="لغو شد")b.querySelectorAll('button[onclick^="txFrom"],.mut[style]').forEach(function(x){x.remove()});
   if(h)b.insertAdjacentHTML("beforeend",'<div class="row" style="flex-wrap:wrap;margin-top:8px">'+h+"</div>")})};
-var pm0=V.pmode;V.pmode=function(){pm0.apply(this,arguments);
- m.querySelectorAll('button[onclick^="fin("]').forEach(function(f){var id=(f.getAttribute("onclick").match(/'(.+?)'/)||[])[1];
-  f.insertAdjacentHTML("afterend",' <button class="btn s tsos" onclick="tripSos(\''+id+"','راننده / متخصص')\">🚨 SOS</button>");f.parentNode.style.flexWrap="wrap"})};
 var adm=V.admin;V.admin=function(){adm();var out=m.querySelector('button[onclick="admOut()"]');if(!out)return;
  var rated=S.reqs.filter(function(r){return r.rate});
  out.insertAdjacentHTML("beforebegin",'<h4 style="color:var(--gold)">هشدارهای SOS سفر</h4>'+(S.alerts.map(function(a){return'<div class="box" style="border-color:#ff5a5a"><b>'+esc(a.who)+": "+esc(a.name)+" "+esc(a.phone)+'</b><div class="mut">'+esc(a.trip)+" · "+esc(a.city)+" · "+esc(a.t)+'</div><div class="mut" style="word-break:break-all">'+esc(a.loc)+"</div></div>"}).join("")||'<p class="mut">هشداری نیست.</p>')+
@@ -811,44 +818,6 @@ nav button *{pointer-events:none}
 function stop(){clearTimeout(t)}
 h.addEventListener("pointerdown",function(){stop();t=setTimeout(function(){go("admin")},4000)});
 ["pointerup","pointerleave","pointercancel"].forEach(function(n){h.addEventListener(n,stop)})})();</script>
-<script>
-const SENS=new Set(["راننده تاکسی","پیک","پزشک","دامپزشک","وکیل"]);
-let SF={n:0,st:"hold",c1:"",c2:"",c3:""},CDI=null,REC=null;
-const BR='<button class="back" onclick="SF.n=0;go(\'home\')">→ بازگشت</button>';
-V.safe=function(){nav.style.display="none";hd("🛡️ ایمنی من");const n=SF.n;let h="";
-if(n==0)h='<div class="box"><b>🆘 دکمه‌ی SOS</b><p>در هر سفر تاکسی یک دکمه‌ی قرمز SOS پیدا است، هم برای مسافر و هم برای راننده. وقتی یکی بزند، از همان لحظه:</p><p>📍 موقعیت ثبت می‌شود<br>🎙️ صدا ضبط می‌شود<br>🚨 به پشتیبانی هشدار می‌رسد<br>📞 تماس با ۱۱۰ فقط با یک لمس<br>💬 موقعیت برای آشنایانت پیامک می‌شود</p></div><button class="btn" onclick="sfN(1)">ادامه</button>';
-if(n==1)h='<div class="box"><b>روش زدن دکمه</b><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="hold"?"checked":"")+' onchange="SF.st=\'hold\'"> نگه داشتن ۳ ثانیه</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="dbl"?"checked":"")+' onchange="SF.st=\'dbl\'"> دو بار لمس سریع</label><div class="mut">بعد از زدن، ۵ ثانیه وقت داری لغوش کنی تا اشتباهی نباشد.</div></div><div class="box"><b>آشنایان من (حداقل ۳ نفر)</b><div class="mut">در خطر، موقعیت برایشان پیامک می‌شود.</div><input inputmode="numeric" placeholder="موبایل آشنای اول" value="'+esc(SF.c1)+'" oninput="SF.c1=this.value"><input inputmode="numeric" placeholder="موبایل آشنای دوم" value="'+esc(SF.c2)+'" oninput="SF.c2=this.value"><input inputmode="numeric" placeholder="موبایل آشنای سوم" value="'+esc(SF.c3)+'" oninput="SF.c3=this.value"></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(2)">ادامه</button>';
-if(n==2)h='<div class="box"><b>قبول ضبط صدا و موقعیت</b><p>فقط در حالت اضطراری، یعنی وقتی SOS زده شود، صدا و موقعیت ضبط می‌شود. این برای ایمنی مسافر و راننده است و فقط پشتیبانی بزن بریم و مراجع قانونی به آن دسترسی دارند.</p><label style="display:block"><input type="checkbox" id="sck"> قبول دارم که در حالت اضطراری، صدا و موقعیت گوشی من ضبط شود.</label></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(3)">قبول می‌کنم</button>';
-if(n==3)h='<div class="box"><b>یک بار تمرین کن</b><div class="mut">'+(S.safe.style=="hold"?"دکمه را ۳ ثانیه نگه دار.":"دو بار سریع لمس کن.")+' فقط تمرین است و چیزی ارسال نمی‌شود.</div><button id="sfp" style="width:100%;height:100px;border-radius:50px;border:0;background:#c33;color:#fff;font-size:22px;font-weight:700;margin-top:10px">🆘 SOS</button></div><button class="btn" onclick="SF.n=0;go(\'home\')">پایان و ورود به برنامه</button>';
-m.innerHTML=(S.safe?BR:"")+h;if(n==3)bindSos($("sfp"),1)};
-window.sfN=function(n){if(n==1&&S.safe&&!SF.c1){SF.st=S.safe.style;SF.c1=S.safe.c1||"";SF.c2=S.safe.c2||"";SF.c3=S.safe.c3||""}const e=$("sfe"),bad=t=>{e.textContent=t;e.style.display="block"};
-if(n==2){const c=[SF.c1,SF.c2,SF.c3].map(x=>D(x||"").trim());SF.c1=c[0];SF.c2=c[1];SF.c3=c[2];if(c.some(x=>!x))return bad("شماره‌ی هر سه آشنا را وارد کن");if(new Set(c).size<3)return bad("سه شماره باید با هم فرق داشته باشند");for(const x of c)if(x&&!/^09\d{9}$/.test(x))return bad("شماره‌ی آشنا باید مثل 09121234567 باشد")}
-if(n==3){if(!$("sck").checked)return bad("برای ادامه باید قبول کنی");S.safe={style:SF.st,c1:SF.c1,c2:SF.c2,c3:SF.c3,ts:Date.now()};save()}
-SF.n=n;V.safe()};
-function bindSos(b,demo){const st=(S.safe||{}).style||SF.st;let tm=null,last=0;b.onpointerdown=b.onpointerup=b.onpointerleave=b.onpointercancel=b.onclick=null;
-if(st=="hold"){b.onpointerdown=()=>{b.dataset.t=b.dataset.t||b.textContent;b.textContent="…";tm=setTimeout(()=>sosGo(demo),3000)};b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{clearTimeout(tm);if(b.dataset.t)b.textContent=b.dataset.t}}
-else b.onclick=()=>{const t=Date.now();if(t-last<600){last=0;sosGo(demo)}else last=t}}
-function ov(h){let o=$("sosov");if(!o){o=document.createElement("div");o.id="sosov";o.style.cssText="position:fixed;inset:0;z-index:99;background:#000d;display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o)}o.innerHTML='<div class="box" style="max-width:420px;width:100%">'+h+'</div>'}
-window.sosX=function(){clearInterval(CDI);if(REC){try{REC.stop();REC.stream.getTracks().forEach(t=>t.stop())}catch(e){}REC=null}const o=$("sosov");if(o)o.remove()};
-function sosGo(demo){if($("sosov"))return;let n=5;ov('<div id="sc" style="font-size:44px;text-align:center">'+fa(5)+'</div><b>هشدار تا چند ثانیه‌ی دیگر فرستاده می‌شود</b><button class="btn o" style="margin-top:10px" onclick="sosX()">لغو کن، اشتباه بود</button>');
-CDI=setInterval(()=>{n--;if(n>0){$("sc").textContent=fa(n);return}clearInterval(CDI);sosDone(demo)},1000)}
-function sosDone(demo){const sf=S.safe||{},cs=[sf.c1,sf.c2,sf.c3].filter(Boolean);
-ov('<b style="color:#ff8a8a">🚨 '+(demo?"در حالت واقعی این اتفاق‌ها می‌افتاد:":"هشدار فعال شد")+'</b><div id="sst" class="mut" style="margin:8px 0;line-height:2">'+(demo?"📍 ثبت موقعیت<br>🎙️ شروع ضبط صدا<br>🚨 هشدار به پشتیبانی"+(cs.length?"<br>💬 پیامک موقعیت به آشنایان":""):"📍 در حال گرفتن موقعیت…")+'</div><a href="tel:110" style="display:block;text-align:center;background:#c33;color:#fff;padding:12px;border-radius:12px;font-weight:700;text-decoration:none">📞 تماس با ۱۱۰</a><div id="ssm"></div><button class="btn o" style="margin-top:10px" onclick="sosX()">'+(demo?"بستن":"پایان هشدار")+'</button>');
-if(demo)return;const lg={ts:Date.now()};S.sosLog=(S.sosLog||[]).concat([lg]);save();const add=t=>$("sst")&&$("sst").insertAdjacentHTML("beforeend","<br>"+t);
-const sms=g=>{const u=g?"https://maps.google.com/?q="+g.join(","):"",tx=encodeURIComponent("کمک! در سفر بزن بریم در خطرم. "+(u?"موقعیت من: "+u:"موقعیتم را نمی‌توانم بفرستم."));$("ssm").innerHTML=cs.map((c,i)=>'<a href="sms:'+c+'?&body='+tx+'" style="display:block;text-align:center;border:1px solid var(--line);padding:10px;border-radius:12px;margin-top:8px;text-decoration:none;color:inherit">💬 پیامک به آشنای '+fa(i+1)+'</a>').join("")};
-if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{lg.g=[+p.coords.latitude.toFixed(5),+p.coords.longitude.toFixed(5)];save();add("✅ موقعیت ثبت شد");sms(lg.g)},()=>{add("⚠️ موقعیت گرفته نشد، اجازه‌ی مکان را بده");sms(0)},{enableHighAccuracy:true,timeout:10000});else sms(0);
-if(navigator.mediaDevices&&window.MediaRecorder)navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{REC=new MediaRecorder(s);REC.ch=[];REC.ondataavailable=e=>REC.ch.push(e.data);REC.start(5000);add("✅ ضبط صدا شروع شد (تا وقتی برنامه باز است)")}).catch(()=>add("⚠️ اجازه‌ی میکروفون داده نشد"));else add("⚠️ این مرورگر ضبط صدا ندارد");
-add("🚨 هشدار پشتیبانی: بعد از وصل شدن سرور فعال می‌شود")}
-function tripOn(){return(S.reqs||[]).some(r=>r.tpl=="f"&&r.st=="قبول شد")}
-function fab(){let b=$("sosfab");const on=S.user&&S.safe&&(tripOn()||tab=="sos");if(!on){if(b)b.style.display="none";return}
-if(!b){b=document.createElement("button");b.id="sosfab";b.textContent="🆘";b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:50;width:64px;height:64px;border-radius:50%;border:0;background:#c33;color:#fff;font-size:26px;box-shadow:0 4px 14px #000a;touch-action:manipulation;user-select:none";document.body.appendChild(b)}
-b.style.display="block";bindSos(b,0)}
-const g0=go;go=function(){g0.apply(this,arguments);fab()};
-const r0=reg;reg=function(){r0();if(S.user&&!(S.safe&&S.safe.c3)){SF={n:0,st:"hold",c1:"",c2:"",c3:""};go("safe")}};
-const pf0=V.prof;V.prof=function(){pf0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin-top:10px" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
-const sv0=V.sos;V.sos=function(){sv0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<div class="note">🛡️ دکمه‌ی قرمز SOS سفر، پایین سمت چپ صفحه است (برای تست). در سفر واقعی هم همان‌جا پیدا است.</div><button class="btn o" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
-if(S.user&&!(S.safe&&S.safe.c3)){SF={n:0,st:"hold",c1:"",c2:"",c3:""};go("safe")}else fab();
-</script>
 <style>.nm{position:relative;z-index:0;isolation:isolate}.nm.leaflet-container{height:240px;border-radius:10px;background:#0b0d16;direction:ltr}.nm.full{position:fixed;inset:0;z-index:2000;height:auto!important;width:auto;border-radius:0!important}.nmb{position:absolute;z-index:1000;border:0;border-radius:12px;background:#f2b84b;color:#1b1406;font:700 14px Vazirmatn,Tahoma,sans-serif;cursor:pointer;direction:rtl}.nmo{top:8px;right:8px;padding:8px 12px}.nmc{display:none;left:12px;right:12px;bottom:calc(28px + env(safe-area-inset-bottom));padding:14px;font-size:16px}.nmh{display:none;position:absolute;z-index:1000;top:calc(10px + env(safe-area-inset-top));left:12px;right:12px;padding:10px;border-radius:12px;background:#0b0d16e6;color:#f6ecd8;text-align:center;direction:rtl;font:13px Vazirmatn,Tahoma,sans-serif}.nm.full .nmo{display:none}.nm.full .nmc,.nm.full .nmh{display:block}.nm.full .leaflet-top{top:130px}.nms{display:none;position:absolute;z-index:1001;left:12px;right:12px;top:calc(62px + env(safe-area-inset-top))}.nm.full .nms{display:block}.nme{position:absolute;z-index:999;bottom:8px;right:8px;padding:4px 10px;border-radius:8px;background:#0b0d16e6;color:#f6ecd8;direction:rtl;font:12px Vazirmatn,Tahoma,sans-serif}.nm.full .nme{bottom:calc(90px + env(safe-area-inset-bottom))}</style>
 <script>
 /* Neshan WEB key only (public by design, restrict by domain). Never put a service key here. */
@@ -913,6 +882,9 @@ function token(){
  return auth}
 const rpc=async(n,b)=>post("/rest/v1/rpc/"+n,b,await token());
 const fn=async b=>post("/functions/v1/neshan",b,await token());
+async function upload(alert,name,blob,type){const t=await token(),uid=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub;
+ const r=await fetch(SB+"/storage/v1/object/sos-audio/"+uid+"/"+alert+"/"+name,{method:"POST",headers:{apikey:SBKEY,Authorization:"Bearer "+t,"Content-Type":type},body:blob});
+ if(!r.ok&&r.status!==409){const x=await r.text();if(!/Duplicate|already exists/i.test(x))throw new Error("upload "+r.status)}}
 function line(s){let i=0,a=0,o=0,out=[];while(i<s.length){for(const k of[0,1]){let b,sh=0,v=0;do{b=s.charCodeAt(i++)-63;v|=(b&31)<<sh;sh+=5}while(b>=32);const d=v&1?~(v>>1):v>>1;k?o+=d:a+=d}out.push([a/1e5,o/1e5])}return out}
 const info=r=>fa(Math.round(r.distance/100)/10)+" کیلومتر · حدود "+fa(Math.max(1,Math.round(r.duration/60)))+" دقیقه";
 const routes={};
@@ -929,7 +901,7 @@ function searchBox(parent,center,pick){
   catch(e){l.textContent="جست‌وجو انجام نشد ("+e.message+")"}};
  w.querySelector("button").onclick=run;i.onkeydown=e=>{if(e.key=="Enter")run()};
  return w}
-window.BB={ready,fn,route,line,info,searchBox};
+window.BB={ready,fn,rpc,upload,route,line,info,searchBox};
 
 const st=document.createElement("style");
 st.textContent=".bbmap{height:340px;border-radius:12px;background:#0b0d16;direction:ltr;position:relative;z-index:0;isolation:isolate;margin:8px 0}.bbs{direction:rtl;margin:6px 0}.bbsr{display:flex;gap:6px}.bbsr input{flex:1;margin:0}.bbsr button{border:0;border-radius:10px;background:#f2b84b;padding:0 14px}.bbsl{max-height:38vh;overflow:auto;background:#0b0d16f2;color:#f6ecd8;border-radius:10px}.bbsl button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #ffffff1a;color:inherit;font:13px Vazirmatn,Tahoma,sans-serif;padding:10px}";
@@ -982,25 +954,26 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
  const T={waiting:"در جست‌وجوی راننده تا شعاع ",accepted:"راننده قبول کرد و در راه است",arrived:"راننده به مبدأ رسید",started:"سفر شروع شد",done:"سفر تمام شد ✓"};
  let n=0;
  async function tick(){if(!alive()||busy)return;busy=true;
-  try{const had=ride&&ride.id,r=await rpc("bb_my_ride");if(!alive())return;ride=r;ls.innerHTML="";$("lp").style.display=ride&&ride.status!="done"?"none":"";
+  try{const had=ride&&ride.id;let r=await rpc("bb_my_ride");window.bbTrip("rider",r);if(!alive())return;let gone="";try{gone=localStorage.getItem("bbdone")}catch(e){}if(r&&(r.status=="cancelled"||(r.status=="done"&&String(r.id)===gone)))r=null;ride=r;if(ls.dataset.net){ls.innerHTML="";delete ls.dataset.net}$("lp").style.display=ride&&ride.status!="done"?"none":"";
    if(ride){
     if(ride.id!==shown){shown=ride.id;route([ride.from_lat,ride.from_lng],[ride.to_lat,ride.to_lng]).then(x=>{trip=x;draw()}).catch(()=>{});M&&M.map.setView([ride.from_lat,ride.from_lng],14)}
     if(ride.status=="accepted"&&ride.driver_lat&&Date.now()-etaAt>30000){etaAt=Date.now();route([ride.driver_lat,ride.driver_lng],[ride.from_lat,ride.from_lng]).then(x=>eta="رسیدن راننده: "+info(x)).catch(()=>{})}
     lx.innerHTML='<div class="box"><b>'+T[ride.status]+(ride.status=="waiting"?fa(ride.radius)+" کیلومتر":"")+"</b>"+(ride.status=="accepted"&&eta?'<div class="mut">'+eta+"</div>":"")+
      (ride.driver_name?'<div class="mut">'+esc(ride.driver_name)+" · پلاک "+esc(ride.plate)+"</div>":"")+'<div class="mut">کرایه: '+fa(ride.price)+" تومان</div></div>"+
-     (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"");
+     (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"")+(ride.status=="done"?btn("lnew","سفر جدید"):"");
+    const nw=$("lnew");if(nw)nw.onclick=()=>{try{localStorage.setItem("bbdone",String(ride.id))}catch(e){}ride=null;from=to=trip=null;$("lp").style.display="";setMode("from");quote()};
     const c=$("lc");if(c)c.onclick=async()=>{if(!confirm("سفر لغو شود؟"))return;try{await rpc("bb_cancel",{p_ride:ride.id});ride=null;from=to=trip=null;tick()}catch(e){fail(ls,e)}};
     draw();
    }else{if(had){from=to=trip=null;setMode("from");quote()}
     const c=M?M.map.getCenter():null,p=from||(c?[c.lat,c.lng]:center());
     if(n++%3==0){const cars=await rpc("bb_nearby",{p_lat:p[0],p_lng:p[1]});if(!alive()||!M)return;draw();cars.forEach(x=>L.circleMarker(x,{radius:5,color:"#4cd98a",fillOpacity:.8}).bindTooltip("تاکسی آزاد").addTo(M.layer))}}
-  }catch(e){fail(ls,e)}finally{busy=false}}
+  }catch(e){fail(ls,e);ls.dataset.net=1}finally{busy=false}}
  quote();tick();const iv=setInterval(()=>{if(!alive())return clearInterval(iv);tick()},4000)};
 
 /* راننده */
 let online=false,pos=null,data=null,loop=null,err="";
 async function beat(){const p=online?await gps():null;if(p)pos=p;
- try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});err=online&&!p?"موقعیت GPS در دسترس نیست؛ دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
+ try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});window.bbTrip("driver",data&&data.ride||null);err=online&&!p?"موقعیت GPS در دسترس نیست؛ دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
  if(tab==="drive")paint()}
 function schedule(){clearTimeout(loop);if(!online&&tab!=="drive")return;loop=setTimeout(async()=>{await beat();schedule()},5000)}
 let DM=null,sig="";
@@ -1035,24 +1008,170 @@ const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home"
  m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="go(\'drive\')">🚖 راننده‌ام</button></div>')};
 const f9=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
  if(it==="تاکسی استاندارد"||it==="تاکسی VIP"){vipSel=it==="تاکسی VIP";go("live");return}return f9.apply(this,arguments)};
-const a0=V.admin;V.admin=function(){a0.apply(this,arguments);
- const out=m.querySelector('button[onclick="admOut()"]');if(!out||m.querySelector("#adrv"))return;
- out.insertAdjacentHTML("beforebegin",'<div id="adrv" class="box"><b>🚖 تأیید راننده‌ها</b><input id="acode" type="password" placeholder="رمز تأیید راننده (حداقل ۱۲ حرف)"><button class="btn" id="ago">نمایش راننده‌ها</button><div id="alist"></div></div>');
- const code=m.querySelector("#acode"),list=m.querySelector("#alist");
- try{code.value=localStorage.getItem("bbac")||""}catch(e){}
- const fail=e=>{list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message};
- async function load(){list.textContent="...";try{
-  const d=await rpc("bb_admin_drivers",{p_code:code.value}),vips=await rpc("bb_admin_vips",{p_code:code.value});
-  try{localStorage.setItem("bbac",code.value)}catch(e){}
+if(tab==="home"&&S.user)go("home");
+})();
+</script>
+<script>
+/* ---------- ایمنی سفر: SOS واقعی ---------- */
+(function(){
+const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const BR='<button class="back" onclick="SF.n=0;go(\'home\')">→ بازگشت</button>';
+const ACTIVE=["accepted","arrived","started"];
+let SF={n:0,st:"hold",c1:"",c2:"",c3:""},CD=null;
+window.SF=SF;
+let trip=LS.get("bbtrip",null),al=LS.get("bbsos",null);/* al: هشدار فعال، با بستن برنامه هم می‌ماند */
+let rec=null,stream=null,micGen=0,segT=null,watch=null,loopT=null,chunks=[],seq=0,flushing=false,busy=false,micMsg="",locMsg="";
+
+/* وضعیت سفر واقعی از صفحه‌های تاکسی */
+window.bbTrip=function(role,r){
+ if(r&&ACTIVE.includes(r.status)){
+  trip={id:String(r.id),role:role,ts:Date.now(),from:r.from_text||"",to:r.to_text||"",other:(role=="rider"?r.driver_name:r.rider_name)||"",phone:(role=="rider"?r.driver_phone:r.rider_phone)||"",plate:r.plate||""};
+  LS.set("bbtrip",trip)}
+ else if(trip&&trip.role==role){trip=null;LS.set("bbtrip",null)}
+ fab()};
+function fab(){let b=$("sosfab");const on=!!S.user&&(!!al||(trip&&Date.now()-trip.ts<12*3600e3)||tab=="sos");
+ if(!on){if(b)b.style.display="none";return}
+ if(!b){b=document.createElement("button");b.id="sosfab";b.setAttribute("aria-label","SOS");b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:60;width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font:700 18px Vazirmatn,Tahoma,sans-serif;box-shadow:0 4px 14px #000a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";b.textContent="SOS";b.oncontextmenu=e=>e.preventDefault();document.body.appendChild(b);bind(b,0)}
+ b.style.display="block";if(b.dataset.st!==style()){bind(b,0)}}
+const style=()=>(S.safe||{}).style||"hold";
+function bind(b,demo){let tm=null,last=0;b.dataset.st=style();b.onpointerdown=b.onpointerup=b.onpointerleave=b.onpointercancel=b.onclick=null;
+ const open=()=>{if(!demo&&al){panel();return true}return false};
+ if(style()=="hold"){const label=b.textContent;
+  b.onpointerdown=()=>{if(open())return;b.textContent="…";clearTimeout(tm);tm=setTimeout(()=>{b.textContent=label;sosGo(demo)},3000)};
+  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{clearTimeout(tm);b.textContent=label}}
+ else b.onclick=()=>{if(open())return;const t=Date.now();if(t-last<600){last=0;sosGo(demo)}else last=t}}
+
+function ov(html){let o=$("sosov");if(!o){o=document.createElement("div");o.id="sosov";o.style.cssText="position:fixed;inset:0;z-index:3000;background:#000e;overflow:auto;display:flex;padding:16px";document.body.appendChild(o)}o.innerHTML='<div class="box" style="max-width:420px;width:100%;margin:auto">'+html+'</div>'}
+const close=()=>{const o=$("sosov");if(o)o.remove()};
+window.sosX=function(){clearInterval(CD);CD=null;close()};
+function sosGo(demo){if($("sosov"))return;if(navigator.vibrate)navigator.vibrate([200,100,200]);let n=5;
+ ov('<div id="sc" style="font-size:44px;text-align:center">'+fa(5)+'</div><b>'+(demo?"تمرین: ":"")+'هشدار تا چند ثانیه‌ی دیگر فعال می‌شود</b><button class="btn o" style="margin-top:10px" onclick="sosX()">لغو کن، اشتباه بود</button>');
+ CD=setInterval(()=>{n--;if(n>0){$("sc").textContent=fa(n);return}clearInterval(CD);CD=null;
+  if(demo)ov('<b>✓ تمرین تمام شد</b><p class="mut">در حالت واقعی: هشدار و موقعیت به سرور ارسال می‌شود، صدا ضبط و بارگذاری می‌شود، و دکمه‌های تماس با ۱۱۰ و پیامک آشنایان نشان داده می‌شود. الان چیزی ارسال نشد.</p><button class="btn" onclick="sosX()">بستن</button>');
+  else activate()},1000)}
+
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():"10000000-1000-4000-8000-100000000000".replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+function persist(){LS.set("bbsos",al)}
+function activate(){if(al){panel();return}
+ const t=trip||{},u=S.user||{};
+ al={id:uuid(),ts:Date.now(),name:u.name||"",phone:u.phone||"",role:t.role||"",ride:t.id||"",info:t.id?[t.from+" ← "+t.to,t.other,t.plate,t.phone].filter(Boolean).join(" · "):"",lat:null,lng:null,acc:null,sent:false,seen:null,dirty:false};
+ persist();fab();start();panel()}
+function locate(){navigator.geolocation.getCurrentPosition(p=>{if(!al)return;al.lat=+p.coords.latitude.toFixed(6);al.lng=+p.coords.longitude.toFixed(6);al.acc=Math.round(p.coords.accuracy||0);al.dirty=true;persist();locMsg="✅ موقعیت دریافت شد";draw()},()=>{if(!al)return;if(al.lat==null)locMsg="⚠️ موقعیت گرفته نشد؛ اجازه‌ی مکان را بده";draw()},{enableHighAccuracy:true,maximumAge:5000,timeout:15000})}
+function start(){
+ if(navigator.geolocation){locMsg="📍 در حال گرفتن موقعیت…";clearInterval(watch);locate();watch=setInterval(locate,10000)}else locMsg="⚠️ این دستگاه موقعیت‌یاب ندارد";
+ mic();sync();clearInterval(loopT);loopT=setInterval(sync,5000)}
+
+/* ضبط صدا: هر ۱۵ ثانیه یک فایل کامل؛ میکروفون با پایان هشدار حتماً خاموش می‌شود */
+function mic(){const g=++micGen;
+ if(!(navigator.mediaDevices&&window.MediaRecorder)){micMsg="⚠️ این مرورگر ضبط صدا ندارد";return}
+ micMsg="🎙️ در انتظار اجازه‌ی میکروفون…";
+ navigator.mediaDevices.getUserMedia({audio:true}).then(s=>{
+  if(g!==micGen||!al){s.getTracks().forEach(t=>t.stop());return}
+  stream=s;micMsg="🔴 صدا در حال ضبط است (تا وقتی برنامه باز است)";segment(g);draw()
+ }).catch(()=>{if(g===micGen){micMsg="⚠️ اجازه‌ی میکروفون داده نشد؛ صدا ضبط نمی‌شود";draw()}})}
+function segment(g){if(g!==micGen||!stream||!al)return;const id=al.id;
+ try{rec=new MediaRecorder(stream)}catch(e){micMsg="⚠️ ضبط صدا ممکن نشد";stopMic();return}
+ const r=rec,parts=[];r.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+ r.onstop=()=>{if(parts.length){const type=(r.mimeType||parts[0].type||"audio/webm").split(";")[0];chunks.push({id:id,n:++seq+"-"+Date.now(),type:type,blob:new Blob(parts,{type:type})});flush()}};
+ r.start();segT=setTimeout(()=>{if(r.state!="inactive")r.stop();segment(g)},15000)}
+function stopMic(){micGen++;clearTimeout(segT);if(rec&&rec.state!="inactive")try{rec.stop()}catch(e){}rec=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null}
+async function flush(){if(flushing||!window.BB)return;flushing=true;
+ try{while(chunks.length){const c=chunks[0];await window.BB.upload(c.id,c.n+(c.type.includes("mp4")?".mp4":c.type.includes("ogg")?".ogg":".webm"),c.blob,c.type);chunks.shift();draw()}}catch(e){}
+ flushing=false;draw()}
+
+async function sync(){if(busy||!window.BB)return;
+ const end=LS.get("bbsosend",null);if(end){try{await window.BB.rpc("bb_sos_end",{p_id:end});LS.set("bbsosend",null)}catch(e){}}
+ if(!al)return;busy=true;const a=al;
+ try{
+  if(!a.sent){await window.BB.rpc("bb_sos_start",{p_id:a.id,p_name:a.name,p_phone:a.phone,p_role:a.role,p_ride:a.ride,p_info:a.info,p_lat:a.lat,p_lng:a.lng,p_acc:a.acc});a.sent=true;a.fail=false}
+  else{const send=a.dirty;a.dirty=false;try{const r=await window.BB.rpc("bb_sos_update",{p_id:a.id,p_lat:send?a.lat:null,p_lng:send?a.lng:null,p_acc:send?a.acc:null});a.seen=r&&r.seen_at||null;a.fail=false}catch(e){if(send)a.dirty=true;throw e}}
+ }catch(e){a.fail=true;if(e.message==="not_found")a.sent=false}
+ busy=false;if(al===a)persist();flush();draw()}
+
+const mapUrl=()=>al&&al.lat!=null?"https://maps.google.com/?q="+al.lat+","+al.lng:"";
+const smsText=()=>encodeURIComponent("کمک! در خطرم. "+(S.user?S.user.name+" "+S.user.phone+". ":"")+(al&&al.info?"سفر: "+al.info+". ":"")+(mapUrl()?"موقعیت من: "+mapUrl():"موقعیتم را نمی‌توانم بفرستم."));
+function panel(){if(!al)return;const sf=S.safe||{},cs=[sf.c1,sf.c2,sf.c3].filter(Boolean);
+ ov('<b style="color:#ff8a8a;font-size:20px">🚨 هشدار فعال است</b><a href="tel:110" class="call" style="margin:10px 0">📞 تماس با پلیس ۱۱۰</a><a href="tel:115" class="call" style="margin-bottom:10px">🚑 تماس با اورژانس ۱۱۵</a><div id="sst" class="mut" style="line-height:2"></div>'+
+ cs.map((c,i)=>'<a class="btn o" data-sms="'+esc(c)+'" style="display:block;text-align:center;text-decoration:none;margin-top:8px">💬 پیامک به آشنای '+fa(i+1)+'</a>').join("")+
+ (cs.length?'<div class="mut" style="font-size:12px">پیامک خودکار ارسال نمی‌شود؛ دکمه را بزن و در برنامه‌ی پیامک «ارسال» را بزن.</div>':'<div class="note">آشنایی ثبت نکرده‌ای؛ از «تنظیمات ایمنی» اضافه کن.</div>')+
+ '<button class="btn o" style="margin-top:12px" id="sosmin">بستن پنجره (هشدار روشن می‌ماند)</button><button class="btn" style="margin-top:10px" id="sosend">من امن هستم؛ پایان هشدار</button>');
+ $("sosmin").onclick=close;$("sosend").onclick=()=>{if(confirm("هشدار و ضبط صدا تمام شود؟"))finish()};draw()}
+function draw(){const x=$("sst");if(!x||!al)return;
+ x.innerHTML=(al.seen?"✅ <b>پشتیبانی هشدار را دید.</b>":al.sent?"✅ هشدار در سرور ثبت شد. <b>هنوز پشتیبانی تأیید نکرده؛ منتظر نمان و تماس بگیر.</b>":al.fail?"⚠️ <b>هشدار هنوز به سرور نرسیده!</b> دوباره تلاش می‌شود. همین حالا تماس بگیر.":"⏳ در حال ارسال هشدار به سرور…")+"<br>"+locMsg+"<br>"+micMsg+(chunks.length?"<br>⏳ "+fa(chunks.length)+" تکه صدا در صف ارسال":"");
+ document.querySelectorAll("#sosov [data-sms]").forEach(a=>a.href="sms:"+a.dataset.sms+"?&body="+smsText())}
+function finish(){if(!al)return;LS.set("bbsosend",al.id);al=null;persist();stopMic();clearInterval(watch);watch=null;close();fab();sync()}
+
+/* صفحه‌ی تنظیمات ایمنی */
+V.safe=function(){nav.style.display="none";hd("🛡️ ایمنی من");const n=SF.n;let h="";
+ if(n==0)h='<div class="box"><b>🆘 دکمه‌ی SOS</b><p>وقتی راننده سفر را قبول کند، دکمه‌ی قرمز SOS برای مسافر و راننده پیدا می‌شود. با زدن آن:</p><p>📍 موقعیت به سرور ارسال و به‌روز می‌شود<br>🎙️ صدا ضبط و برای پشتیبانی ارسال می‌شود<br>🚨 هشدار در پنل پشتیبانی ثبت می‌شود<br>📞 تماس با ۱۱۰ با یک لمس<br>💬 پیامک آماده برای آشنایان (ارسالش با خودت)</p><div class="note">بدون اینترنت، هشدار به سرور نمی‌رسد؛ ولی تماس و پیامک کار می‌کنند. برنامه باید باز بماند.</div></div><button class="btn" onclick="sfN(1)">ادامه</button>';
+ if(n==1)h='<div class="box"><b>روش زدن دکمه</b><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="hold"?"checked":"")+' onchange="SF.st=\'hold\'"> نگه داشتن ۳ ثانیه</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="dbl"?"checked":"")+' onchange="SF.st=\'dbl\'"> دو بار لمس سریع</label><div class="mut">بعد از زدن، ۵ ثانیه وقت داری لغوش کنی.</div></div><div class="box"><b>آشنایان من (۳ نفر)</b>'+[1,2,3].map(i=>'<input inputmode="numeric" placeholder="موبایل آشنای '+["اول","دوم","سوم"][i-1]+'" value="'+esc(SF["c"+i])+'" oninput="SF.c'+i+'=this.value">').join("")+'</div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(2)">ادامه</button>';
+ if(n==2)h='<div class="box"><b>قبول ضبط صدا و موقعیت</b><p>فقط وقتی SOS بزنی، صدا و موقعیت گوشی ضبط و روی سرور برنامه ذخیره می‌شود. مدیر برنامه به آن دسترسی دارد و ممکن است در اختیار مراجع قانونی قرار گیرد.</p><label style="display:block"><input type="checkbox" id="sck"> قبول دارم.</label></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(3)">ثبت</button>';
+ if(n==3)h='<div class="box"><b>یک بار تمرین کن</b><div class="mut">'+(style()=="hold"?"دکمه را ۳ ثانیه نگه دار.":"دو بار سریع لمس کن.")+' فقط تمرین است و چیزی ارسال نمی‌شود. اگر مرورگر اجازه‌ی موقعیت و میکروفون خواست، قبول کن.</div><button id="sfp" style="width:100%;height:100px;border-radius:50px;border:0;background:#c33;color:#fff;font-size:22px;font-weight:700;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">SOS تمرینی</button></div><button class="btn o" id="perm" style="margin-bottom:10px">اجازه‌ی موقعیت و میکروفون را همین حالا بده</button><div id="pm" class="mut"></div><button class="btn" onclick="SF.n=0;go(\'home\')">ورود به برنامه</button>';
+ m.innerHTML=(S.safe?BR:"")+h;
+ if(n==3){bind($("sfp"),1);$("perm").onclick=async()=>{let a="❌",g="❌";try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());a="✅"}catch(e){}await new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(()=>{g="✅";ok()},()=>ok(),{timeout:10000}):ok());const p=$("pm");if(p)p.textContent="میکروفون "+a+" · موقعیت "+g}}};
+window.sfN=function(n){if(n==1&&S.safe&&!SF.c1){SF.st=S.safe.style;SF.c1=S.safe.c1||"";SF.c2=S.safe.c2||"";SF.c3=S.safe.c3||""}const e=$("sfe"),bad=t=>{e.textContent=t;e.style.display="block"};
+ if(n==2){const c=[SF.c1,SF.c2,SF.c3].map(x=>D(x||"").replace(/[\s-]/g,""));[SF.c1,SF.c2,SF.c3]=c;if(c.some(x=>!/^09\d{9}$/.test(x)))return bad("هر سه شماره باید مثل 09121234567 باشند");if(new Set(c).size<3)return bad("سه شماره باید با هم فرق داشته باشند")}
+ if(n==3){if(!$("sck").checked)return bad("برای ادامه باید قبول کنی");S.safe={style:SF.st,c1:SF.c1,c2:SF.c2,c3:SF.c3,ts:Date.now()};save()}
+ SF.n=n;V.safe()};
+
+const g0=go;go=function(){g0.apply(this,arguments);fab()};
+reg=(r0=>function(prof){r0();if(!S.user)return;if(!(S.safe&&S.safe.c3))go("safe");else if(prof)go("prof")})(reg);
+const pf0=V.prof;V.prof=function(){pf0.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin-top:10px" onclick="SF.n=0;go(\'safe\')">🛡️ تنظیمات ایمنی من</button>')};
+
+/* مسافری که از صفحه‌ی تاکسی بیرون رفته: وضعیت سفر همچنان پیگیری می‌شود */
+setInterval(()=>{if(trip&&trip.role=="rider"&&tab!="live"&&window.BB)window.BB.rpc("bb_my_ride").then(r=>window.bbTrip("rider",r)).catch(()=>{})},10000);
+addEventListener("online",sync);addEventListener("pagehide",stopMic);
+addEventListener("pageshow",e=>{if(e.persisted&&al&&!stream)mic()});
+
+if(al){start();panel()}else sync();
+if(S.user&&!(S.safe&&S.safe.c3)&&!al){go("safe")}else fab();
+})();
+</script>
+<script>
+/* ---------- فقط خدمات واقعی + پنل پشتیبانی ---------- */
+(function(){
+/* بقیه‌ی خدمات هنوز سرور ندارند. تا وقتی ساخته نشده، هیچ سفارش یا مدرکی گرفته نمی‌شود. */
+/* پاک‌سازی داده‌های حساس و آزمایشی نسخه‌های قبل */
+if(S.v!==2){["prov","apw","alerts","sosLog","taxi"].forEach(k=>delete S[k]);S.reqs=[];S.convs=[];S.ads=[];S.wk=[];S.earn=[];S.notify=[];S.bal=0;S.pm=0;S.mgr="";S.v=2;save();try{localStorage.removeItem("bbac")}catch(e){}}
+const back='<button class="back" onclick="go(\'home\')">→ بازگشت</button>';
+const soon=(t,p)=>'<div class="empty"><div>⏳</div><h3>'+t+'</h3><p class="mut">'+p+'</p></div>';
+const off=()=>soon("هنوز فعال نیست","ثبت آنلاین این خدمت هنوز راه نیفتاده و درخواستی به کسی ارسال نمی‌شود. فعلاً فقط تاکسی آنلاین و دستیار امداد فعال‌اند.");
+const f1=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
+ if(it==="تاکسی استاندارد"||it==="تاکسی VIP")return f1.apply(this,arguments);hd(it||sb[0]);m.innerHTML=back+off()};
+V.wk=V.taxi=V.map=function(){hd("خدمات");m.innerHTML=back+off()};
+V.ads=function(){hd("تبلیغ کار");m.innerHTML=soon("هنوز فعال نیست","انتشار و دیدن آگهی بعد از راه‌اندازی سرور آن فعال می‌شود.")};
+V.wallet=function(){hd("کیف پول");m.innerHTML=soon("پرداخت فعال نیست","هیچ پولی در برنامه دریافت یا نگهداری نمی‌شود. کرایه را مستقیم با راننده حساب کنید.")};
+V.msgs=function(){hd("پیام‌ها");m.innerHTML=soon("پیام‌رسان فعال نیست","برای هماهنگی سفر از دکمه‌ی تماس استفاده کنید.")};
+const h1=V.home;V.home=function(){h1.apply(this,arguments);if(tab!=="home")return;const g=m.querySelector(".grid");if(g)g.insertAdjacentHTML("beforebegin",'<div class="note">فعلاً تاکسی آنلاین و دستیار امداد فعال‌اند؛ بقیه‌ی خدمات به‌زودی.</div>')};
+window.provBox=()=>'<div class="box"><b>ثبت‌نام متخصص</b><p class="mut">ثبت‌نام متخصص‌ها هنوز باز نشده و فعلاً مدرکی دریافت نمی‌کنیم. راننده‌ها می‌توانند ثبت‌نام کنند.</p><button class="btn" onclick="go(\'drive\')">🚖 ثبت‌نام / پنل راننده</button></div>';
+V.rules=function(){hd("قوانین");m.innerHTML=back+'<div class="box"><b>🚕 کرایه</b><p class="mut">مبلغ نمایش‌داده‌شده تقریبی است. پرداخت داخل برنامه فعال نیست.</p></div><div class="box"><b>🛡️ ایمنی</b><p class="mut">SOS موقعیت و صدا را برای پشتیبانی می‌فرستد، ولی جای تماس با ۱۱۰ و ۱۱۵ را نمی‌گیرد. بدون اینترنت یا با بسته‌بودن برنامه، ارسال انجام نمی‌شود.</p></div><div class="box"><b>🔒 اطلاعات شما</b><p class="mut">نام، موبایل و شماره‌ی آشنایان روی گوشی خودتان می‌ماند. برای تاکسی، نام، موبایل و مبدأ و مقصد (و برای راننده، پلاک و موقعیت) به سرور می‌رود. هنگام SOS، موقعیت و صدا هم ارسال می‌شود.</p></div>'};
+const p1=V.prof;V.prof=function(){p1.apply(this,arguments);const b=m.querySelector('#pn')&&m.querySelector('#pn').closest(".box").querySelector("button");if(!b)return;
+ b.removeAttribute("onclick");b.onclick=()=>{const n=$("pn").value.trim(),p=D($("pp").value).replace(/[\s-]/g,"");if(n.length<2||!/^09\d{9}$/.test(p)){b.textContent="نام یا موبایل درست نیست";return}S.user={name:n,phone:p};save();b.textContent="ذخیره شد ✓"}};
+
+/* پنل پشتیبانی: رمزها فقط در حافظه می‌مانند و جایی ذخیره نمی‌شوند */
+let code="",timer=null,known=null;
+const msg=e=>e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+esc(e.message);
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator();o.connect(a.destination);o.frequency.value=880;o.start();o.stop(a.currentTime+.8)}catch(e){}if(navigator.vibrate)navigator.vibrate([400,200,400])}
+V.admin=function(){hd("پشتیبانی");clearInterval(timer);known=null;
+ m.innerHTML=back+'<div class="box"><b>🚨 هشدارهای SOS</b><div class="mut">برای دریافت هشدار، این صفحه باید باز و روشن بماند.</div><input id="scode" type="password" autocomplete="off" placeholder="رمز پشتیبانی SOS"><button class="btn" id="sgo">نمایش و پایش هشدارها</button><div id="serr" class="mut"></div></div><div id="slist"></div><div class="box"><b>🚖 تأیید راننده‌ها</b><input id="acode" type="password" autocomplete="off" placeholder="رمز تأیید راننده"><button class="btn" id="ago">نمایش راننده‌ها</button><div id="alist"></div></div>';
+ const el=m.querySelector("#slist"),er=m.querySelector("#serr");let last="";
+ async function load(){if(!el.isConnected)return clearInterval(timer);try{const d=await window.BB.rpc("bb_sos_list",{p_code:code});
+   er.textContent="آخرین بررسی: "+new Date().toLocaleTimeString("fa-IR");
+   const open=d.filter(a=>!a.closed_at&&!a.seen_at).map(a=>a.id);if(open.some(id=>!known||!known.has(id)))beep();known=new Set(open);
+   const k=JSON.stringify(d);if(k===last)return;last=k;
+   el.innerHTML=d.length?d.map(a=>'<div class="box"'+(a.closed_at?"":' style="border-color:#ff5a5a"')+'><b>'+esc(a.name||"—")+" "+esc(a.phone||"")+'</b> <span class="tag">'+(a.closed_at?"بسته شد":a.ended_at?"کاربر: امن هستم":a.seen_at?"دیده شد":"جدید")+'</span><div class="mut">'+(a.role=="driver"?"راننده":a.role=="rider"?"مسافر":"بدون سفر")+" · "+esc(new Date(a.created_at).toLocaleString("fa-IR"))+'</div><div class="mut">'+esc(a.info||"")+"</div>"+(a.phone?'<a class="btn o s" href="tel:'+esc(a.phone)+'">📞 تماس</a> ':"")+(a.lat!=null?'<a class="btn o s" target="_blank" rel="noopener" href="https://maps.google.com/?q='+(+a.lat)+","+(+a.lng)+'">📍 موقعیت</a>':'<span class="mut">بدون موقعیت</span>')+'<div class="mut" style="font-size:11px;direction:ltr;word-break:break-all">sos-audio/'+esc(a.user_id)+"/"+esc(a.id)+"</div>"+(a.closed_at?"":'<button class="btn s" data-i="'+esc(a.id)+'" data-a="seen">دیدم</button> <button class="btn o s" data-i="'+esc(a.id)+'" data-a="close">بستن پرونده</button>')+"</div>").join(""):'<p class="mut">هشداری نیست.</p>';
+   el.querySelectorAll("[data-i]").forEach(b=>b.onclick=async()=>{try{await window.BB.rpc("bb_sos_admin",{p_code:code,p_id:b.dataset.i,p_action:b.dataset.a});load()}catch(e){er.textContent=msg(e)}})
+  }catch(e){er.textContent=msg(e);if(e.message==="bad_code")clearInterval(timer)}}
+ m.querySelector("#sgo").onclick=()=>{code=m.querySelector("#scode").value;clearInterval(timer);load();timer=setInterval(load,5000)};
+ const list=m.querySelector("#alist"),ac=m.querySelector("#acode");
+ async function drivers(){list.textContent="...";try{const p_code=ac.value,d=await window.BB.rpc("bb_admin_drivers",{p_code}),vips=await window.BB.rpc("bb_admin_vips",{p_code});
   list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
-  d.forEach(r=>{const c=document.createElement("div");c.style.margin="12px 0";
-   c.innerHTML='<b>'+esc(r.name)+'</b><br>'+esc(r.phone)+' · '+esc(r.plate)+'<br><button class="btn s">'+(r.approved?"لغو تأیید":"✅ تأیید")+'</button>';
-   c.querySelector("button").onclick=async()=>{if(!confirm((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;
-    try{await rpc("bb_admin_approve",{p_code:code.value,p_id:r.id,p_ok:!r.approved});load()}catch(e){fail(e)}};
-   const v=vips.includes(r.id),b=document.createElement("button");b.className="btn o s";b.textContent=v?"⭐ VIP است (برداشتن)":"VIP کن";
-   b.onclick=async()=>{try{await rpc("bb_admin_set_vip",{p_code:code.value,p_id:r.id,p_vip:!v});load()}catch(e){fail(e)}};c.appendChild(b);
-   list.appendChild(c)})}catch(e){fail(e)}}
- m.querySelector("#ago").onclick=load};
+  d.forEach(r=>{const c=document.createElement("div");c.style.margin="12px 0";c.innerHTML="<b>"+esc(r.name)+"</b><br>"+esc(r.phone)+" · "+esc(r.plate)+'<br><button class="btn s">'+(r.approved?"لغو تأیید":"✅ تأیید")+'</button> <button class="btn o s">'+(vips.includes(r.id)?"⭐ VIP است (برداشتن)":"VIP کن")+"</button>";
+   const bt=c.querySelectorAll("button");
+   bt[0].onclick=async()=>{if(!confirm((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;try{await window.BB.rpc("bb_admin_approve",{p_code,p_id:r.id,p_ok:!r.approved});drivers()}catch(e){list.textContent=msg(e)}};
+   bt[1].onclick=async()=>{try{await window.BB.rpc("bb_admin_set_vip",{p_code,p_id:r.id,p_vip:!vips.includes(r.id)});drivers()}catch(e){list.textContent=msg(e)}};
+   list.appendChild(c)})}catch(e){list.textContent=msg(e)}}
+ m.querySelector("#ago").onclick=drivers};
 if(tab==="home"&&S.user)go("home");
 })();
 </script>
