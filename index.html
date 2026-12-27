@@ -1031,6 +1031,22 @@ V.drive=function(){hd("🚖 پنل راننده");if(!setup())return;DM=null;sig
 
 const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home")return;
  m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="go(\'drive\')">🚖 راننده‌ام</button></div>')};
+const a0=V.admin;V.admin=function(){a0.apply(this,arguments);
+ const out=m.querySelector('button[onclick="admOut()"]');if(!out||m.querySelector("#adrv"))return;
+ out.insertAdjacentHTML("beforebegin",'<div id="adrv" class="box"><b>🚖 تأیید راننده‌ها</b><input id="acode" type="password" placeholder="رمز تأیید راننده (حداقل ۱۲ حرف)"><button class="btn" id="ago">نمایش راننده‌ها</button><div id="alist"></div></div>');
+ const code=m.querySelector("#acode"),list=m.querySelector("#alist");
+ try{code.value=localStorage.getItem("bbac")||""}catch(e){}
+ const fail=e=>{list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message};
+ async function load(){list.textContent="...";try{
+  const d=await rpc("bb_admin_drivers",{p_code:code.value});
+  try{localStorage.setItem("bbac",code.value)}catch(e){}
+  list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
+  d.forEach(r=>{const c=document.createElement("div");c.style.margin="12px 0";
+   c.innerHTML='<b>'+esc(r.name)+'</b><br>'+esc(r.phone)+' · '+esc(r.plate)+'<br><button class="btn s">'+(r.approved?"لغو تأیید":"✅ تأیید")+'</button>';
+   c.querySelector("button").onclick=async()=>{if(!confirm((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;
+    try{await rpc("bb_admin_approve",{p_code:code.value,p_id:r.id,p_ok:!r.approved});load()}catch(e){fail(e)}};
+   list.appendChild(c)})}catch(e){fail(e)}}
+ m.querySelector("#ago").onclick=load};
 if(tab==="home"&&S.user)go("home");
 })();
 </script>
