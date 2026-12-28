@@ -840,7 +840,7 @@ var Map=function(el,o){var me=this,c=XY(o.center),d=o.night?false:day();
  all=all.filter(function(m){if(m._dead)return false;if(!document.body.contains(m._el)){m.remove();return false}return true});
  this._el=el;this._q=[];this._ready=false;
  var g=this.gl=new G.Map({container:el,mapKey:o.key,mapType:d?G.Map.mapTypes.neshanVector:G.Map.mapTypes.neshanVectorNight,center:c,zoom:(o.zoom||14)-1,pitch:flat()?0:50,maxPitch:60,poi:true,traffic:o.traffic!==false,mapTypeControllerOptions:{show:false}});
- try{g.addControl(new G.NavigationControl({showZoom:false,visualizePitch:true}),"top-left")}catch(e){}
+ try{g.addControl(new G.NavigationControl({showZoom:true,visualizePitch:true}),"top-left")}catch(e){}
  g.on("load",function(){me._ready=true;me._buildings(d);me._q.splice(0).forEach(function(f){f()})});
  var b=this._btn=document.createElement("button");b.type="button";b.style.cssText="position:absolute;bottom:34px;right:8px;z-index:3;border:0;border-radius:18px;padding:8px 12px;background:#141828e6;color:#fff;font:700 12px Vazirmatn,Tahoma,sans-serif";
  var label=function(){b.textContent=g.getPitch()>5?"دوبعدی":"سه‌بعدی"};b.textContent=flat()?"سه‌بعدی":"دوبعدی";
