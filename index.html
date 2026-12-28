@@ -1047,7 +1047,10 @@ function searchBox(parent,center,pick){
   catch(e){l.textContent="جست‌وجو انجام نشد ("+e.message+")"}};
  w.querySelector("button").onclick=run;i.onkeydown=e=>{if(e.key=="Enter")run()};
  return w}
-window.BB={ready,fn,rpc,upload,route,line,info,searchBox};
+async function doc(path,blob){const t=await token(),uid=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub,url=SB+"/storage/v1/object/bb-docs/"+uid+"/"+path,h={apikey:SBKEY,Authorization:"Bearer "+t};
+ const r=await fetch(url,{method:"POST",headers:{...h,"Content-Type":"image/jpeg","x-upsert":"true"},body:blob});if(!r.ok&&!(await fetch(url,{headers:h})).ok)throw new Error("آپلود عکس ناموفق بود")}
+async function docUrl(p){const r=await fetch(SB+"/storage/v1/object/bb-docs/"+p,{headers:{apikey:SBKEY,Authorization:"Bearer "+await token()}});return r.ok?URL.createObjectURL(await r.blob()):null}
+window.BB={doc,docUrl,ready,fn,rpc,upload,route,line,info,searchBox};
 
 const st=document.createElement("style");
 st.textContent=".bbmap{height:340px;border-radius:12px;background:#0b0d16;direction:ltr;position:relative;z-index:0;isolation:isolate;margin:8px 0}.bbs{direction:rtl;margin:6px 0}.bbsr{display:flex;gap:6px}.bbsr input{flex:1;margin:0}.bbsr button{border:0;border-radius:10px;background:#f2b84b;padding:0 14px}.bbsl{max-height:38vh;overflow:auto;background:#0b0d16f2;color:#f6ecd8;border-radius:10px}.bbsl button{display:block;width:100%;text-align:right;background:none;border:0;border-bottom:1px solid #ffffff1a;color:inherit;font:13px Vazirmatn,Tahoma,sans-serif;padding:10px}";
@@ -1347,6 +1350,57 @@ V.admin=function(){hd("پشتیبانی");clearInterval(timer);known=null;
     try{if(!off&&vips.includes(r.id))await window.BB.rpc("bb_admin_set_vip",{p_code,p_id:r.id,p_vip:false});await window.BB.rpc("bb_admin_block",{p_code,p_id:r.id,p_block:!off});drivers()}catch(e){bbAsk(e.message==="active_ride"?"این راننده الان مسافر دارد؛ بعد از پایان سفر مسدودش کنید.":"انجام نشد: "+e.message,1)}};
    list.appendChild(c)})}catch(e){list.textContent=msg(e)}}
  m.querySelector("#ago").onclick=drivers};
+/* ثبت‌نام خدمات و مدیریت مدارک */
+const SV=[["تاکسی",[["taxi_standard","استاندارد"],["taxi_vip","VIP"],["taxi_intercity","بین‌شهری"]]],["پیک موتوری",[["moto","بدون باکس"],["moto_box","باکس‌دار"]]],
+["وانت و بار",[["truck_500","پراید ۵۰۰ کیلو"],["truck_1t","ایران‌خودرو ۱ تن"],["truck_2t","نیسان ۲ تن"],["truck_3t","ایسوزو ۳ تن"],["truck_5t","خاور ۵ تن"],["truck_10t","کامیون ۱۰ تن به بالا"]]],
+["راننده برای ماشین من",[["driver_hourly","ساعتی درون‌شهری"],["driver_intercity","سفر بین‌شهری"],["driver_event","مراسم و عروسی"],["driver_monthly","ماهانه و دائمی"]]],["خدمات خودرو",[["roadside","امداد خودرو"],["carwash","کارواش"],["oil_service","تعویض روغن و سرویس"]]]];
+const NM={};SV.forEach(g=>g[1].forEach(s=>NM[s[0]]=g[0]+" · "+s[1]));
+const ST={pending:"⏳ در انتظار",approved:"✅ تأیید شده",rejected:"❌ رد شده",cancelled:"لغو تأیید"};
+const DN={national_front:"روی کارت ملی",national_back:"پشت کارت ملی",selfie:"عکس خودت",license_front:"روی گواهینامه",license_back:"پشت گواهینامه",clearance:"گواهی عدم سوءپیشینه",business_license:"جواز کسب یا مدرک مهارت",car_card:"کارت خودرو یا برگ سبز",insurance:"بیمه‌نامه",front:"وسیله از جلو (با پلاک)",back:"وسیله از عقب (با پلاک)",left:"وسیله از چپ",right:"وسیله از راست",inspection:"معاینه فنی (اگر دارد)"};
+const grp=s=>s.startsWith("taxi")?"taxi":s.startsWith("moto")?"moto":s.startsWith("truck")?s:"";
+const gname=g=>g==="taxi"?"تاکسی":g==="moto"?"موتور":NM[g];
+const need=list=>{const k=new Set(["personal/national_front","personal/national_back","personal/selfie"]);list.forEach(s=>{const g=grp(s),dr=s.startsWith("driver");
+ if(g||dr){k.add("personal/license_front");k.add("personal/license_back")}if(g==="taxi"||dr)k.add("personal/clearance");
+ if(g)["car_card","insurance","front","back","left","right"].concat(g==="moto"?[]:["inspection"]).forEach(d=>k.add(g+"/"+d));else if(!dr)k.add("personal/business_license")});return[...k]};
+const label=p=>{const[g,d]=p.split("/");return DN[d]+(g==="personal"?"":" — "+gname(g))};
+const small=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);c.toBlob(b=>b?ok(b):no(Error("عکس خوانده نشد")),"image/jpeg",.85)};i.onerror=()=>no(Error("عکس خوانده نشد"));i.src=URL.createObjectURL(f)});
+const lat=v=>String(v).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s-]/g,"");
+const field=(id,t,v)=>'<label>'+t+'</label><input id="'+id+'" value="'+esc(v||"")+'">';
+async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="box">در حال دریافت...</div>';
+ let mine,vips;try{[mine,vips]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_vip_list",{})])}catch(e){x.textContent="خطا: "+e.message;return}
+ const st={};mine.forEach(r=>st[r.service]=r);
+ x.innerHTML=SV.map(g=>'<div class="box"><b>'+g[0]+'</b>'+g[1].map(([k,t])=>{const r=st[k],lock=r&&(r.status==="approved"||r.status==="pending");
+  return(k==="taxi_vip"?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>':"")+'<label style="display:block"><input type="checkbox" style="width:auto" value="'+k+'"'+(lock?" disabled":"")+'> '+t+(r?' <span class="tag">'+ST[r.status]+'</span>':"")+'</label>'+(r&&r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")}).join("")+'</div>').join("")+'<button class="btn" id="rn">ادامه</button>';
+ $("rn").onclick=()=>{const sel=[...x.querySelectorAll("input:checked")].map(i=>i.value);if(!sel.length){bbAsk("دست‌کم یک خدمت را تیک بزن.",1);return}docs(x,sel,vips,u)}}
+function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean))],paths=need(sel);
+ x.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+field("rsheba","شماره شبا (به نام خودت، با IR)")+
+ groups.map(g=>field("pl_"+g,"پلاک "+gname(g))+(g==="taxi"&&sel.includes("taxi_vip")?'<label>مدل خودرو VIP</label><select id="mo_taxi">'+vips.map(v=>'<option>'+esc(v)+'</option>').join("")+'</select>':field("mo_"+g,"مدل و سال "+gname(g)))).join("")+
+ '<p class="mut">عکس‌ها واضح و کامل باشند. فقط مدیر آن‌ها را بررسی می‌کند.</p>'+paths.map(p=>'<label>'+label(p)+'</label><input type="file" accept="image/*" data-p="'+p+'"'+(p.endsWith("selfie")?' capture="user"':"")+'>').join("")+
+ '<button class="btn" id="rs">ارسال برای تأیید</button><button class="btn o" id="rb">برگشت</button><div class="mut" id="re"></div></div>';
+ $("rb").onclick=register;
+ $("rs").onclick=async()=>{const b=$("rs"),er=$("re"),name=$("rname").value.trim(),phone=lat($("rphone").value),sheba=lat($("rsheba").value).toUpperCase();
+  if(!name||!/^09\d{9}$/.test(phone)||!/^IR\d{24}$/.test(sheba)){er.textContent="نام، موبایل یا شبا درست نیست.";return}
+  if(groups.some(g=>!$("pl_"+g).value.trim())){er.textContent="پلاک را وارد کن.";return}
+  b.disabled=true;try{let n=0;for(const i of x.querySelectorAll("[data-p]")){if(!i.files[0])continue;er.textContent="در حال آپلود عکس "+fa(++n)+"...";await window.BB.doc(i.dataset.p,await small(i.files[0]))}
+   for(const g of["",...groups]){const s=sel.filter(k=>grp(k)===g);if(s.length)await window.BB.rpc("bb_apply",{p_name:name,p_phone:phone,p_sheba:sheba,p_services:s,p_plate:g?$("pl_"+g).value:"",p_model:g?$("mo_"+g).value:""})}
+   await bbAsk("ثبت شد. منتظر تأیید مدیر بمان.",1);register()}
+  catch(e){b.disabled=false;er.textContent=e.message.startsWith("missing:")?"این عکس لازم است: "+label(e.message.slice(8)):e.message==="not_vip_model"?"این خودرو VIP نیست.":"انجام نشد: "+e.message}}}
+const oldDrive=V.drive;V.drive=function(){if(!window.bbReg)return oldDrive.apply(this,arguments);hd("📝 ثبت‌نام رانندگان");m.innerHTML=back+'<div id="rg"></div>';register()};
+async function view(box,a){box.textContent="در حال دریافت عکس‌ها...";const out=document.createDocumentFragment();
+ for(const p of need(a.services.map(s=>s.service))){const url=await window.BB.docUrl(a.id+"/"+p);const d=document.createElement("div");d.className="mut";d.textContent=label(p)+(url?"":" — ندارد");if(url){const i=new Image();i.src=url;i.style.cssText="display:block;width:100%";d.appendChild(i)}out.appendChild(d)}box.textContent="";box.appendChild(out)}
+const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const list=$("alist"),ac=$("acode");
+ async function load(){list.textContent="...";try{const p_code=ac.value,d=await window.BB.rpc("bb_admin_applications",{p_code});list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
+  d.forEach(a=>{a.services=a.services||[];const c=document.createElement("div");c.className="box";c.innerHTML='<b>'+esc(a.name)+'</b> '+(a.blocked?'<span class="tag">مسدود</span>':"")+'<div class="mut">'+esc(a.phone)+(a.sheba?" · "+esc(a.sheba):"")+'</div>';
+   const add=(t,fn,o)=>{const b=document.createElement("button");b.className="btn s"+(o?" o":"");b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){bbAsk(e.message==="active_ride"?"این راننده الان مسافر دارد.":e.message==="blocked"?"اول رفع مسدودی کن.":"انجام نشد: "+e.message,1)}};c.appendChild(b);c.append(" ")};
+   const act=(s,action,reason)=>window.BB.rpc("bb_admin_service",{p_code,p_id:a.id,p_service:s,p_action:action,p_reason:reason||null});
+   a.services.forEach(s=>{c.insertAdjacentHTML("beforeend",'<div style="margin-top:10px">'+esc(NM[s.service])+' <span class="tag">'+ST[s.status]+'</span>'+(s.plate?'<div class="mut">'+esc(s.plate)+" "+esc(s.model||"")+'</div>':"")+'</div>');
+    if(s.status==="approved")add("لغو تأیید",async()=>{if(await bbAsk("لغو تأیید "+NM[s.service]+"؟")){await act(s.service,"cancel");load()}},1);
+    else{add(s.status==="pending"?"✅ تأیید":"✅ تأیید دوباره",async()=>{await act(s.service,"approve");load()});
+     if(s.status==="pending")add("رد",async()=>{const r=prompt("دلیل رد:");if(r===null)return;await act(s.service,"reject",r);load()},1)}});
+   const box=document.createElement("div");c.insertAdjacentHTML("beforeend","<br>");add("📄 مدارک",()=>view(box,a),1);
+   add(a.blocked?"رفع مسدودی":"🚫 مسدود کردن",async()=>{if(!await bbAsk((a.blocked?"رفع مسدودی ":"مسدود کردن ")+a.name+"؟"))return;await window.BB.rpc("bb_admin_block",{p_code,p_id:a.id,p_block:!a.blocked});if(!a.blocked)for(const s of a.services)if(s.status==="approved")await act(s.service,"cancel");load()},1);
+   c.appendChild(box);list.appendChild(c)})}catch(e){list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message}}
+ $("ago").onclick=load};
 if(tab==="home"&&S.user)go("home");
 })();
 </script>
