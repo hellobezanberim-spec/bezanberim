@@ -91,7 +91,7 @@ nav button.on b{transform:translateY(-7px) translateZ(26px) scale(1.3);filter:dr
 .call b{font-size:22px}
 .lg{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;font-size:11px;color:var(--mut)}
 .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:4px}
-input[type=checkbox]{width:auto;display:inline-block;margin:0 0 0 8px;vertical-align:middle}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;padding:0;display:inline-block;margin:4px 0 4px 8px;vertical-align:middle;background:#050507;border:2px solid #f2b84b;border-radius:6px}input[type=checkbox]:checked{background:#f2b84b;box-shadow:none}input[type=checkbox]:checked::after{content:'✓';display:block;text-align:center;line-height:18px;color:#000;font-weight:700}input[type=checkbox]:disabled{opacity:.35}
 input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:right}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1171,7 +1171,7 @@ function paint(){const x=$("dx");if(!x)return;
   if(!DM||!pos)return;DM.layer.clearLayers();if(DM.map.follow)DM.map.follow(pos,CAR);else dot(DM,pos,"#4cd98a","من");
  if(r){const a=[r.from_lat,r.from_lng],b=[r.to_lat,r.to_lng],goal=r.status=="started"?b:a;dot(DM,a,"#5aa9ff","مسافر");dot(DM,b,"#f2b84b","مقصد");
   route(pos,goal).then(t=>{if(!DM)return;window.bbGlow(t.pts).addTo(DM.layer);if(DM.map.heading)DM.map.heading(t.pts);if($("de"))$("de").textContent=info(t);window.bbNav.show(r.status=="started"?"به سمت مقصد":"به سمت مسافر",r.status=="started"?r.to_text:r.from_text,t,r.id+r.status)}).catch(()=>{})}
- else (data.requests||[]).forEach(q=>dot(DM,[q.from_lat,q.from_lng],"#5aa9ff","مسافر"));
+ else (data.requests||[]).forEach(q=>{const ic=String(q.from_text).startsWith("بین‌شهری");dot(DM,[q.from_lat,q.from_lng],ic?"#c77dff":"#5aa9ff",ic?"بین‌شهری":"داخل شهر")});
  const k=r?r.id+r.status:"free";if(sig!==k){sig=k;if(!DM.map.follow)DM.map.setView(pos,15)}}
 V.drive=function(){hd(window.bbReg?"📝 ثبت‌نام رانندگان":"🚖 پنل راننده");if(!setup())return;DM=null;sig="";
  if(window.bbReg){m.innerHTML=back+'<div id="dx"></div>';paint();beat().then(schedule);return}
@@ -1369,14 +1369,14 @@ const need=list=>{const k=new Set(["personal/national_front","personal/national_
  if(g||dr){k.add("personal/license_front");k.add("personal/license_back")}if(g==="taxi"||dr)k.add("personal/clearance");
  if(g)["car_card","insurance","front","back","left","right"].concat(g==="moto"?[]:["inspection"]).forEach(d=>k.add(g+"/"+d));else if(!dr)k.add("personal/business_license")});return[...k]};
 const label=p=>{const[g,d]=p.split("/");return DN[d]+(g==="personal"?"":" — "+gname(g))};
-const small=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);c.toBlob(b=>b?ok(b):no(Error("عکس خوانده نشد")),"image/jpeg",.85)};i.onerror=()=>no(Error("عکس خوانده نشد"));i.src=URL.createObjectURL(f)});
+const small=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{if(Math.max(i.width,i.height)<1000){URL.revokeObjectURL(i.src);return no(Error("کیفیت عکس کم است؛ دوباره با دوربین گوشی بگیر"))}const r=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);c.toBlob(b=>b?ok(b):no(Error("عکس خوانده نشد")),"image/jpeg",.85)};i.onerror=()=>no(Error("عکس خوانده نشد"));i.src=URL.createObjectURL(f)});
 const lat=v=>String(v).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[\s-]/g,"");
 const field=(id,t,v)=>'<label>'+t+'</label><input id="'+id+'" value="'+esc(v||"")+'">';
 async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="box">در حال دریافت...</div>';
  let mine,vips;try{[mine,vips]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_vip_list",{})])}catch(e){x.textContent="خطا: "+e.message;return}
  const st={};mine.forEach(r=>st[r.service]=r);
  x.innerHTML=SV.map(g=>'<div class="box"><b>'+g[0]+'</b>'+g[1].map(([k,t])=>{const r=st[k],lock=r&&(r.status==="approved"||r.status==="pending");
-  return(k==="taxi_vip"?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>':"")+'<label style="display:block"><input type="checkbox" style="width:auto" value="'+k+'"'+(lock?" disabled":"")+'> '+t+(r?' <span class="tag">'+ST[r.status]+'</span>':"")+'</label>'+(r&&r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")}).join("")+'</div>').join("")+'<button class="btn" id="rn">ادامه</button>';
+  return(k==="taxi_vip"?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>':"")+'<label style="display:block"><input type="checkbox" style="width:auto" value="'+k+'"'+(lock?" disabled":"")+'> '+t+' <span class="tag">'+(r?ST[r.status]:"ثبت نشده")+'</span></label>'+(r&&r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")}).join("")+'</div>').join("")+'<button class="btn" id="rn">ادامه</button>';
  $("rn").onclick=()=>{const sel=[...x.querySelectorAll("input:checked")].map(i=>i.value);if(!sel.length){bbAsk("دست‌کم یک خدمت را تیک بزن.",1);return}docs(x,sel,vips,u)}}
 function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean))],paths=need(sel);
  x.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+field("rsheba","شماره شبا (به نام خودت، با IR)")+
@@ -1394,6 +1394,7 @@ function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean
 const oldDrive=V.drive;V.drive=function(){if(!window.bbReg)return oldDrive.apply(this,arguments);hd("📝 ثبت‌نام رانندگان");m.innerHTML=back+'<div id="rg"></div>';register()};
 async function view(box,a){box.textContent="در حال دریافت عکس‌ها...";const out=document.createDocumentFragment();
  for(const p of need(a.services.map(s=>s.service))){const url=await window.BB.docUrl(a.id+"/"+p);const d=document.createElement("div");d.className="mut";d.textContent=label(p)+(url?"":" — ندارد");if(url){const i=new Image();i.src=url;i.style.cssText="display:block;width:100%";d.appendChild(i)}out.appendChild(d)}box.textContent="";box.appendChild(out)}
+const askReason=()=>new Promise(ok=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px";o.innerHTML='<div class="box" style="width:100%;max-width:340px"><b>دلیل رد</b><textarea rows="3"></textarea><button class="btn">ثبت رد</button><button class="btn o">انصراف</button></div>';const t=o.querySelector("textarea"),b=o.querySelectorAll("button"),end=v=>{o.remove();ok(v)};b[0].onclick=()=>{const v=t.value.trim();if(v)end(v);else t.focus()};b[1].onclick=()=>end(null);document.body.appendChild(o)});
 const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const list=$("alist"),ac=$("acode");
  async function load(){list.textContent="...";try{const p_code=ac.value,d=await window.BB.rpc("bb_admin_applications",{p_code});list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
   d.forEach(a=>{a.services=a.services||[];const c=document.createElement("div");c.className="box";c.innerHTML='<b>'+esc(a.name)+'</b> '+(a.blocked?'<span class="tag">مسدود</span>':"")+'<div class="mut">'+esc(a.phone)+(a.sheba?" · "+esc(a.sheba):"")+'</div>';
@@ -1402,7 +1403,7 @@ const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const l
    a.services.forEach(s=>{c.insertAdjacentHTML("beforeend",'<div style="margin-top:10px">'+esc(NM[s.service])+' <span class="tag">'+ST[s.status]+'</span>'+(s.plate?'<div class="mut">'+esc(s.plate)+" "+esc(s.model||"")+'</div>':"")+'</div>');
     if(s.status==="approved")add("لغو تأیید",async()=>{if(await bbAsk("لغو تأیید "+NM[s.service]+"؟")){await act(s.service,"cancel");load()}},1);
     else{add(s.status==="pending"?"✅ تأیید":"✅ تأیید دوباره",async()=>{await act(s.service,"approve");load()});
-     if(s.status==="pending")add("رد",async()=>{const r=prompt("دلیل رد:");if(r===null)return;await act(s.service,"reject",r);load()},1)}});
+     if(s.status==="pending")add("رد",async()=>{const r=await askReason();if(r===null)return;await act(s.service,"reject",r);load()},1)}});
    const box=document.createElement("div");c.insertAdjacentHTML("beforeend","<br>");add("📄 مدارک",()=>view(box,a),1);
    add(a.blocked?"رفع مسدودی":"🚫 مسدود کردن",async()=>{if(!await bbAsk((a.blocked?"رفع مسدودی ":"مسدود کردن ")+a.name+"؟"))return;await window.BB.rpc("bb_admin_block",{p_code,p_id:a.id,p_block:!a.blocked});if(!a.blocked)for(const s of a.services)if(s.status==="approved")await act(s.service,"cancel");load()},1);
    c.appendChild(box);list.appendChild(c)})}catch(e){list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message}}
