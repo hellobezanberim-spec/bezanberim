@@ -1335,12 +1335,16 @@ V.admin=function(){hd("پشتیبانی");clearInterval(timer);known=null;
   }catch(e){er.textContent=msg(e);if(e.message==="bad_code")clearInterval(timer)}}
  m.querySelector("#sgo").onclick=()=>{code=m.querySelector("#scode").value;clearInterval(timer);load();timer=setInterval(load,5000)};
  const list=m.querySelector("#alist"),ac=m.querySelector("#acode");
- async function drivers(){list.textContent="...";try{const p_code=ac.value,d=await window.BB.rpc("bb_admin_drivers",{p_code}),vips=await window.BB.rpc("bb_admin_vips",{p_code});
+ async function drivers(){list.textContent="...";try{const p_code=ac.value,d=await window.BB.rpc("bb_admin_drivers",{p_code}),vips=await window.BB.rpc("bb_admin_vips",{p_code}),blocked=await window.BB.rpc("bb_admin_blocked",{p_code}).catch(()=>null);
   list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
   d.forEach(r=>{const c=document.createElement("div");c.style.margin="12px 0";c.innerHTML="<b>"+esc(r.name)+"</b><br>"+esc(r.phone)+" · "+esc(r.plate)+'<br><button class="btn s">'+(r.approved?"لغو تأیید":"✅ تأیید")+'</button> <button class="btn o s">'+(vips.includes(r.id)?"⭐ VIP است (برداشتن)":"VIP کن")+"</button>";
    const bt=c.querySelectorAll("button");
    bt[0].onclick=async()=>{if(!await bbAsk((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;try{await window.BB.rpc("bb_admin_approve",{p_code,p_id:r.id,p_ok:!r.approved});drivers()}catch(e){list.textContent=msg(e)}};
    bt[1].onclick=async()=>{try{await window.BB.rpc("bb_admin_set_vip",{p_code,p_id:r.id,p_vip:!vips.includes(r.id)});drivers()}catch(e){list.textContent=msg(e)}};
+   const off=!!blocked&&blocked.includes(r.id),bk=document.createElement("button");bk.className="btn o s";bk.textContent=off?"رفع مسدودی":"🚫 مسدود کردن";
+   if(off){bt[0].remove();bt[1].remove();c.insertAdjacentHTML("beforeend",'<span class="tag">مسدود</span> ')}else c.append(" ");c.appendChild(bk);
+   bk.onclick=async()=>{if(!blocked){bbAsk("برای مسدود کردن، اول فایل driver-block.sql را در Supabase اجرا کنید.",1);return}if(!await bbAsk((off?"رفع مسدودی ":"مسدود کردن ")+r.name+" ("+r.plate+")؟"))return;
+    try{if(!off&&vips.includes(r.id))await window.BB.rpc("bb_admin_set_vip",{p_code,p_id:r.id,p_vip:false});await window.BB.rpc("bb_admin_block",{p_code,p_id:r.id,p_block:!off});drivers()}catch(e){bbAsk(e.message==="active_ride"?"این راننده الان مسافر دارد؛ بعد از پایان سفر مسدودش کنید.":"انجام نشد: "+e.message,1)}};
    list.appendChild(c)})}catch(e){list.textContent=msg(e)}}
  m.querySelector("#ago").onclick=drivers};
 if(tab==="home"&&S.user)go("home");
