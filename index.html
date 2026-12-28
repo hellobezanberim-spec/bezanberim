@@ -913,7 +913,7 @@ function makeMap(el,click){return new Promise(res=>{if(!window.nmLoad)return;win
  const map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:center(),zoom:14}),layer=L.layerGroup().addTo(map);
  if(click)map.on("click",e=>click([e.latlng.lat,e.latlng.lng]));res({map,layer})})})}
 const flag=(M,p,text,bg)=>L.marker(p,{icon:L.divIcon({className:"",iconSize:[84,46],iconAnchor:[2,46],html:'<div style="direction:ltr;width:84px;height:46px;border-left:3px solid #fff;box-sizing:border-box"><span style="display:inline-block;direction:rtl;background:'+bg+';color:#111;font:700 12px/24px Vazirmatn,Tahoma,sans-serif;padding:0 8px;border-radius:0 6px 6px 0;white-space:nowrap">'+text+'</span></div>'})}).addTo(M.layer);
- const dot=(M,p,color,label)=>label==="مبدأ"||label==="مسافر"?flag(M,p,"بزن بریم","#f2b84b"):label==="مقصد"?flag(M,p,"مقصد","#4cd98a"):L.circleMarker(p,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(esc(label)).addTo(M.layer);
+ const car=(M,p,t)=>L.marker(p,{icon:L.divIcon({className:"",iconSize:[36,36],iconAnchor:[18,18],html:'<div style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #4cd98a;box-sizing:border-box;font-size:22px;line-height:32px;text-align:center">🚕</div>'})}).bindTooltip(t).addTo(M.layer); const dot=(M,p,color,label)=>label==="راننده"?car(M,p,label):label==="مبدأ"||label==="مسافر"?flag(M,p,"بزن بریم","#f2b84b"):label==="مقصد"?flag(M,p,"مقصد","#4cd98a"):L.circleMarker(p,{radius:8,color:"#fff",weight:2,fillColor:color,fillOpacity:1}).bindTooltip(esc(label)).addTo(M.layer);
 const big=(el,M,b)=>{b.onclick=()=>{const on=el.classList.toggle("bbfull");el.style.height=on?"72vh":"340px";b.textContent=on?"✓ کوچک کردن نقشه":"⛶ نقشه‌ی بزرگ";M&&M.map.invalidateSize();el.scrollIntoView({block:"center"})}};
 const back='<button class="back" onclick="go(\'home\')">→ بازگشت</button>';
 const note=(t,bad)=>'<div class="note"'+(bad?' style="color:#ff8a8a"':"")+">"+t+"</div>";
@@ -966,7 +966,7 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
     draw();
    }else{if(had){from=to=trip=null;setMode("from");quote()}
     const c=M?M.map.getCenter():null,p=from||(c?[c.lat,c.lng]:center());
-    if(n++%3==0){const cars=await rpc("bb_nearby",{p_lat:p[0],p_lng:p[1]});if(!alive()||!M)return;draw();cars.forEach(x=>L.circleMarker(x,{radius:5,color:"#4cd98a",fillOpacity:.8}).bindTooltip("تاکسی آزاد").addTo(M.layer))}}
+    if(n++%3==0){const cars=await rpc("bb_nearby",{p_lat:p[0],p_lng:p[1]});if(!alive()||!M)return;draw();cars.forEach(x=>car(M,x,"تاکسی آزاد"))}}
   }catch(e){fail(ls,e);ls.dataset.net=1}finally{busy=false}}
  quote();tick();const iv=setInterval(()=>{if(!alive())return clearInterval(iv);tick()},4000)};
 
