@@ -102,6 +102,8 @@ input[type=time]{-webkit-appearance:none;appearance:none;display:block;min-heigh
 <meta name="theme-color" content="#050507">
 </head>
 <body>
+<script>window.bbAsk=function(text,only){return new Promise(function(done){var w=document.createElement("div");w.setAttribute("role","dialog");w.style.cssText="position:fixed;inset:0;z-index:2147483647;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:24px";var c=document.createElement("div");c.dir="rtl";c.style.cssText="background:#fff;color:#111;border-radius:16px;padding:20px;max-width:320px;width:100%;text-align:center";var p=document.createElement("p");p.textContent=text;c.appendChild(p);function b(t,v,bg){var e=document.createElement("button");e.type="button";e.textContent=t;e.style.cssText="display:block;width:100%;margin-top:10px;padding:14px;border:0;border-radius:12px;font:inherit;color:#fff;background:"+bg;e.onclick=function(){w.remove();done(v)};c.appendChild(e)}b(only?"باشه":"بله",true,"#c62828");if(!only)b("خیر",false,"#555");w.appendChild(c);document.body.appendChild(w)})};</script>
+
 <div id="app"><header id="h"></header><main id="m"></main><nav id="n"></nav></div>
 <script>window.bbGlow=function(p){return L.featureGroup([L.polyline(p,{color:"#38c6ff",weight:14,opacity:.28,interactive:false}),L.polyline(p,{color:"#8fe3ff",weight:7,opacity:1,interactive:false,gradient:["#2f9bff","#8ff0ff"]})])};</script>
 <script>
@@ -556,7 +558,7 @@ V.admin=function(){hd("مدیریت");
  h+=title("تست‌های SOS")+(S.tests.map(function(x){return '<div class="mut">'+esc(x.t)+" · "+esc(x.city)+'</div>'}).join("")||none("هنوز تستی انجام نشده."));
  m.innerHTML=h};
 window.admProv=function(ok){S.prov.ok=ok;S.prov.st=ok?"تأییدشده":"رد شد";if(!ok)S.pm=0;save();V.admin()};
-window.admDel=function(k,id){if(!confirm("مطمئنی؟"))return;if(k=="ads")S.ads.splice(id,1);else S.reqs=S.reqs.filter(function(r){return r.id!=id});save();V.admin()};
+window.admDel=async function(k,id){if(!await bbAsk("مطمئنی؟"))return;if(k=="ads")S.ads.splice(id,1);else S.reqs=S.reqs.filter(function(r){return r.id!=id});save();V.admin()};
 })();
 </script>
 <style id="press">
@@ -1113,7 +1115,7 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
      (ride.driver_name?'<div class="mut">'+esc(ride.driver_name)+" · پلاک "+esc(ride.plate)+"</div>":"")+'<div class="mut">کرایه: '+fa(ride.price)+" تومان</div></div>"+
      (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"")+(ride.status=="done"?btn("lnew","سفر جدید"):"");
     const nw=$("lnew");if(nw)nw.onclick=()=>{try{localStorage.setItem("bbdone",String(ride.id))}catch(e){}ride=null;from=to=trip=null;$("lp").style.display="";setMode("from");quote()};
-    const c=$("lc");if(c)c.onclick=async()=>{if(!confirm("سفر لغو شود؟"))return;try{await rpc("bb_cancel",{p_ride:ride.id});ride=null;from=to=trip=null;tick()}catch(e){fail(ls,e)}};
+    const c=$("lc");if(c)c.onclick=async()=>{const id=ride.id;if(!await bbAsk("سفر لغو شود؟"))return;try{if(await rpc("bb_cancel",{p_ride:id})===false){bbAsk("لغو انجام نشد.",1);return}ride=null;from=to=trip=null;tick()}catch(e){fail(ls,e)}};
     draw();
    }else{if(had){from=to=trip=null;setMode("from");quote()}
     const c=M?M.map.getCenter():null,p=from||(c?[c.lat,c.lng]:center());
@@ -1144,10 +1146,10 @@ function paint(){const x=$("dx");if(!x)return;
   if($("nv"))$("nv").onclick=()=>{if(!DM||!pos){alert("هنوز موقعیت شما پیدا نشده است.");return}window.bbNav.open(DM.map);paint()};
    if(!r)window.bbNav.close();
    $("on").onclick=()=>{online=!online;x.dataset.k="";beat().then(schedule)};
-  const act=async(n,b)=>{try{const ok=await rpc(n,b);if(ok===false)alert("این سفر دیگر در دسترس نیست.")}catch(e){alert(e.message)}x.dataset.k="";beat()};
+  const act=async(n,b)=>{try{const ok=await rpc(n,b);if(ok===false)bbAsk("انجام نشد؛ این سفر دیگر در دسترس نیست.",1)}catch(e){bbAsk("خطا: "+e.message,1)}x.dataset.k="";beat()};
   x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{b.disabled=true;act("bb_accept",{p_ride:b.dataset.a})});
   if($("nx"))$("nx").onclick=()=>act("bb_advance",{p_ride:r.id,p_status:{accepted:"arrived",arrived:"started",started:"done"}[r.status]});
-  if($("rl"))$("rl").onclick=()=>{if(confirm("انصراف می‌دهی؟"))act("bb_advance",{p_ride:r.id,p_status:"release"})};sig=""}
+  if($("rl"))$("rl").onclick=async()=>{if(await bbAsk("انصراف می‌دهی؟"))act("bb_advance",{p_ride:r.id,p_status:"release"})};sig=""}
  if(window.bbNav.isOpen()&&r)window.bbNav.show(r.status=="started"?"به سمت مقصد":"به سمت مسافر",r.status=="started"?r.to_text:r.from_text);
   if(!DM||!pos)return;DM.layer.clearLayers();if(DM.map.follow)DM.map.follow(pos,CAR);else dot(DM,pos,"#4cd98a","من");
  if(r){const a=[r.from_lat,r.from_lng],b=[r.to_lat,r.to_lng],goal=r.status=="started"?b:a;dot(DM,a,"#5aa9ff","مسافر");dot(DM,b,"#f2b84b","مقصد");
@@ -1249,7 +1251,7 @@ function panel(){if(!al)return;const sf=S.safe||{},cs=[sf.c1,sf.c2,sf.c3].filter
  cs.map((c,i)=>'<a class="btn o" data-sms="'+esc(c)+'" style="display:block;text-align:center;text-decoration:none;margin-top:8px">💬 پیامک به آشنای '+fa(i+1)+'</a>').join("")+
  (cs.length?'<div class="mut" style="font-size:12px">پیامک خودکار ارسال نمی‌شود؛ دکمه را بزن و در برنامه‌ی پیامک «ارسال» را بزن.</div>':'<div class="note">آشنایی ثبت نکرده‌ای؛ از «تنظیمات ایمنی» اضافه کن.</div>')+
  '<button class="btn o" style="margin-top:12px" id="sosmin">بستن پنجره (هشدار روشن می‌ماند)</button><button class="btn" style="margin-top:10px" id="sosend">من امن هستم؛ پایان هشدار</button>');
- $("sosmin").onclick=close;$("sosend").onclick=()=>{if(confirm("هشدار و ضبط صدا تمام شود؟"))finish()};draw()}
+ $("sosmin").onclick=close;$("sosend").onclick=async()=>{if(await bbAsk("هشدار و ضبط صدا تمام شود؟"))finish()};draw()}
 function draw(){const x=$("sst");if(!x||!al)return;
  x.innerHTML=(al.seen?"✅ <b>پشتیبانی هشدار را دید.</b>":al.sent?"✅ هشدار در سرور ثبت شد. <b>هنوز پشتیبانی تأیید نکرده؛ منتظر نمان و تماس بگیر.</b>":al.fail?"⚠️ <b>هشدار هنوز به سرور نرسیده!</b> دوباره تلاش می‌شود. همین حالا تماس بگیر.":"⏳ در حال ارسال هشدار به سرور…")+"<br>"+locMsg+"<br>"+micMsg+(chunks.length?"<br>⏳ "+fa(chunks.length)+" تکه صدا در صف ارسال":"");
  document.querySelectorAll("#sosov [data-sms]").forEach(a=>a.href="sms:"+a.dataset.sms+"?&body="+smsText())}
@@ -1322,7 +1324,7 @@ V.admin=function(){hd("پشتیبانی");clearInterval(timer);known=null;
   list.innerHTML=d.length?"":"راننده‌ای ثبت‌نام نکرده.";
   d.forEach(r=>{const c=document.createElement("div");c.style.margin="12px 0";c.innerHTML="<b>"+esc(r.name)+"</b><br>"+esc(r.phone)+" · "+esc(r.plate)+'<br><button class="btn s">'+(r.approved?"لغو تأیید":"✅ تأیید")+'</button> <button class="btn o s">'+(vips.includes(r.id)?"⭐ VIP است (برداشتن)":"VIP کن")+"</button>";
    const bt=c.querySelectorAll("button");
-   bt[0].onclick=async()=>{if(!confirm((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;try{await window.BB.rpc("bb_admin_approve",{p_code,p_id:r.id,p_ok:!r.approved});drivers()}catch(e){list.textContent=msg(e)}};
+   bt[0].onclick=async()=>{if(!await bbAsk((r.approved?"لغو تأیید ":"تأیید ")+r.name+"؟"))return;try{await window.BB.rpc("bb_admin_approve",{p_code,p_id:r.id,p_ok:!r.approved});drivers()}catch(e){list.textContent=msg(e)}};
    bt[1].onclick=async()=>{try{await window.BB.rpc("bb_admin_set_vip",{p_code,p_id:r.id,p_vip:!vips.includes(r.id)});drivers()}catch(e){list.textContent=msg(e)}};
    list.appendChild(c)})}catch(e){list.textContent=msg(e)}}
  m.querySelector("#ago").onclick=drivers};
