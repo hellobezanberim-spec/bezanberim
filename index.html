@@ -553,7 +553,7 @@ V.admin=function(){hd("مدیریت");
  var h='<button class="back" onclick="go(\'prof\')">→ بازگشت</button><div class="note">نسخه‌ی نمایشی: فقط اطلاعات همین گوشی دیده می‌شود و رمز ورود ندارد.</div>';
  h+=box('<div class="three"><div><span>درخواست‌ها</span><span>'+fa(S.reqs.length)+'</span></div><div><span>کارهای تمام‌شده</span><span>'+fa(S.earn.length)+'</span></div><div><span>مبلغ کارها</span><span>'+fa(total)+' تومان</span></div><div class="t"><span>کمیسیون اپ</span><span>'+fa(com)+' تومان</span></div></div>');
  h+=title("متخصص‌ها")+(p?box('<div class="row"><b>'+esc(p.t)+'</b><span class="tag">'+(p.ok?"تأییدشده":esc(p.st))+'</span></div><div class="mut">'+(p.info||[]).map(esc).join(" · ")+'</div><div class="row" style="margin-top:8px"><button class="btn s" onclick="admProv(1)">تأیید</button><button class="btn o s" onclick="admProv(0)">رد</button></div>'):none("ثبت‌نامی نیست."));
- h+=title("درخواست‌ها")+(S.reqs.map(function(r){return box('<div class="row"><b>'+esc(r.title)+'</b><span class="tag">'+esc(r.st)+'</span></div><div class="mut">'+esc(r.cat)+" · "+esc(r.city)+" · "+fa(r.price)+' تومان</div>'+(r.st=="جدید"?'<button class="btn o s" onclick="admDel(\'reqs\',\''+r.id+'\')">لغو درخواست</button>':""))}).join("")||none("درخواستی نیست."));
+ h+=title("درخواست‌ها")+(S.reqs.map(function(r){return box('<div class="row"><b>'+esc(r.title)+'</b><span class="tag">'+esc(r.st)+'</span></div><div class="mut">'+esc(r.cat)+" · "+esc(r.city)+" · "+(r.price?fa(r.price)+" تومان":"کرایه توافقی")+'</div>'+(r.st=="جدید"?'<button class="btn o s" onclick="admDel(\'reqs\',\''+r.id+'\')">لغو درخواست</button>':""))}).join("")||none("درخواستی نیست."));
  h+=title("آگهی‌ها")+(S.ads.map(function(a,i){return box('<div class="row"><b>'+esc(a.t)+'</b><button class="btn o s" onclick="admDel(\'ads\','+i+')">حذف</button></div><div class="mut">'+esc(a.cat)+" · "+esc(a.city)+'</div>')}).join("")||none("آگهی‌ای نیست."));
  h+=title("تست‌های SOS")+(S.tests.map(function(x){return '<div class="mut">'+esc(x.t)+" · "+esc(x.city)+'</div>'}).join("")||none("هنوز تستی انجام نشده."));
  m.innerHTML=h};
@@ -1070,12 +1070,12 @@ const setup=()=>{if(!ready()){m.innerHTML=back+note("سرور هنوز تنظی�
 const fail=(el,e)=>{if(el)el.innerHTML=note("ارتباط با سرور برقرار نشد: "+esc(e.message),1)};
 
 /* مسافر */
-let run=0,vipSel=false;
+let run=0,vipSel=false,inter=false;
 V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my=++run;
  let from=null,to=null,ft="مبدأ",tt="مقصد",mode="from",ride=null,M=null,trip=null,eta="",etaAt=0,busy=false,shown="";
- m.innerHTML=back+'<div id="ls"></div><div id="lp"><div class="row"><button class="btn s" id="mf">📍 مبدأ</button><button class="btn o s" id="mt">🏁 مقصد</button><button class="btn o s" id="lg">موقعیت من</button></div><div id="sb"></div><div class="row"><button class="btn s'+(vipSel?" o":"")+'" id="vs">استاندارد</button><button class="btn s'+(vipSel?"":" o")+'" id="vv">⭐ VIP</button></div></div><div class="bbmap" id="lm"></div>'+btn("lf","⛶ نقشه‌ی بزرگ",1)+'<div id="lx"></div>';
+ m.innerHTML=back+'<div id="ls"></div><div id="lp"><div class="row"><button class="btn s" id="mf">📍 مبدأ</button><button class="btn o s" id="mt">🏁 مقصد</button><button class="btn o s" id="lg">موقعیت من</button></div><div id="sb"></div><div class="row"><button class="btn s'+(vipSel||inter?" o":"")+'" id="vs">استاندارد</button><button class="btn s'+(vipSel?"":" o")+'" id="vv">⭐ VIP</button><button class="btn s'+(inter?"":" o")+'" id="vi">بین‌شهری</button></div></div><div class="bbmap" id="lm"></div>'+btn("lf","⛶ نقشه‌ی بزرگ",1)+'<div id="lx"></div>';
  const el=$("lm"),ls=$("ls"),lx=$("lx");
- const pick=v=>{vipSel=v;$("vs").className="btn s"+(v?" o":"");$("vv").className="btn s"+(v?"":" o")};$("vs").onclick=()=>pick(false);$("vv").onclick=()=>pick(true);
+ const pick=(v,i)=>{vipSel=v;inter=i;[["vs",!v&&!i],["vv",v],["vi",i]].forEach(a=>$(a[0]).className="btn s"+(a[1]?"":" o"));if(from&&to)quote()};$("vs").onclick=()=>pick(false,false);$("vv").onclick=()=>pick(true,false);$("vi").onclick=()=>pick(false,true);
  const alive=()=>my===run&&tab==="live"&&document.body.contains(el);
  const setMode=v=>{mode=v;$("mf").className="btn s"+(v=="from"?"":" o");$("mt").className="btn s"+(v=="to"?"":" o")};
  const draw=()=>{if(!M)return;M.layer.clearLayers();
@@ -1088,10 +1088,10 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
   try{trip=await route(f,t)}catch(e){trip=null}
   if(!alive()||f!==from||t!==to||ride)return;draw();
   const dist=trip?trip.distance:0;
-  lx.innerHTML=note((trip?info(trip)+"<br>کرایه‌ی تقریبی: "+fa(Math.round((50000+dist/1000*9000)/1000)*1000)+" تومان":"مسیر واقعی در دسترس نیست؛ کرایه بعد از ثبت محاسبه می‌شود."))+btn("lr","ثبت درخواست تاکسی");
+  lx.innerHTML=note((trip?info(trip)+(inter?"<br>کرایه: توافقی (پیش از حرکت با راننده توافق کنید)":"<br>کرایه‌ی تقریبی: "+fa(Math.round((50000+dist/1000*9000)/1000)*1000)+" تومان"):"مسیر واقعی در دسترس نیست؛ کرایه بعد از ثبت محاسبه می‌شود."))+btn("lr","ثبت درخواست تاکسی");
   $("lr").onclick=async function(){this.disabled=true;
    if(!S.user){go("reg");return}
-   try{await rpc(vipSel?"bb_request_vip":"bb_request",{p_name:S.user.name,p_phone:D(S.user.phone),p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:tt,p_distance:dist});tick()}
+   try{await rpc(inter?"bb_request_intercity":vipSel?"bb_request_vip":"bb_request",{p_name:S.user.name,p_phone:D(S.user.phone),p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:tt,p_distance:dist});tick()}
    catch(e){this.disabled=false;fail(ls,e)}}}
  const set=(p,label)=>{if(ride)return;if(mode=="from"){from=p;ft=label||"مبدأ";setMode("to")}else{to=p;tt=label||"مقصد"}if(M)M.map.panTo(p);quote()};
  $("mf").onclick=()=>setMode("from");$("mt").onclick=()=>setMode("to");
@@ -1112,7 +1112,7 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
     if(ride.id!==shown){shown=ride.id;route([ride.from_lat,ride.from_lng],[ride.to_lat,ride.to_lng]).then(x=>{trip=x;draw()}).catch(()=>{});M&&M.map.setView([ride.from_lat,ride.from_lng],14)}
     if(ride.status=="accepted"&&ride.driver_lat&&Date.now()-etaAt>30000){etaAt=Date.now();route([ride.driver_lat,ride.driver_lng],[ride.from_lat,ride.from_lng]).then(x=>eta="رسیدن راننده: "+info(x)).catch(()=>{})}
     lx.innerHTML='<div class="box"><b>'+T[ride.status]+(ride.status=="waiting"?fa(ride.radius)+" کیلومتر":"")+"</b>"+(ride.status=="accepted"&&eta?'<div class="mut">'+eta+"</div>":"")+
-     (ride.driver_name?'<div class="mut">'+esc(ride.driver_name)+" · پلاک "+esc(ride.plate)+"</div>":"")+'<div class="mut">کرایه: '+fa(ride.price)+" تومان</div></div>"+
+     (ride.driver_name?'<div class="mut">'+esc(ride.driver_name)+" · پلاک "+esc(ride.plate)+"</div>":"")+'<div class="mut">کرایه: '+(ride.price?fa(ride.price)+" تومان":"توافقی")+"</div></div>"+
      (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"")+(ride.status=="done"?btn("lnew","سفر جدید"):"");
     const nw=$("lnew");if(nw)nw.onclick=()=>{try{localStorage.setItem("bbdone",String(ride.id))}catch(e){}ride=null;from=to=trip=null;$("lp").style.display="";setMode("from");quote()};
     const c=$("lc");if(c)c.onclick=async()=>{const id=ride.id;if(!await bbAsk("سفر لغو شود؟"))return;try{if(await rpc("bb_cancel",{p_ride:id})===false){bbAsk("لغو انجام نشد.",1);return}ride=null;from=to=trip=null;tick()}catch(e){fail(ls,e)}};
@@ -1130,23 +1130,35 @@ async function beat(){const p=online?await gps():null;if(p)pos=p;
  if(tab==="drive")paint()}
 function schedule(){clearTimeout(loop);if(!online&&tab!=="drive")return;loop=setTimeout(async()=>{await beat();schedule()},5000)}
 let DM=null,sig="";
+async function regForm(x,kind,form){const u=S.user||{},vip=kind==="vip";let list=[];
+ x.innerHTML='<div class="box" id="dk">در حال دریافت...</div>';
+ if(vip)try{list=await rpc("bb_vip_list",{})}catch(e){x.innerHTML=note("دریافت فهرست VIP ممکن نشد: "+esc(e.message),1)+btn("bk","بازگشت",1);$("bk").onclick=()=>{x.innerHTML="";paint()};return}
+ if(vip&&!form){x.innerHTML='<div class="box" id="dk"><b>⭐ تاکسی VIP</b>'+(list.length?'<p>VIP فقط شامل این خودروهاست:</p><ul>'+list.map(m=>'<li>'+esc(m)+'</li>').join("")+'</ul>'+btn("vg","VIP"):'<p>فهرست خودروهای VIP هنوز تعیین نشده است.</p>')+btn("bk","بازگشت",1)+'</div>';
+  $("bk").onclick=()=>{x.innerHTML="";paint()};if($("vg"))$("vg").onclick=()=>regForm(x,kind,true);return}
+ const car=vip?(list.length?'<p>VIP فقط شامل این خودروهاست: <b>'+list.map(esc).join("، ")+'</b>. فعال شدن VIP بعد از بررسی خودرو توسط مدیر است.</p><label>مدل خودرو</label><select id="dm">'+list.map(m=>'<option>'+esc(m)+'</option>').join("")+'</select>':'<p>فهرست خودروهای VIP هنوز تعیین نشده است.</p>'):'<label>مدل و سال خودرو</label><input id="dm">';
+ x.innerHTML='<div class="box"><b>ثبت‌نام راننده</b>'+car+'<label>نام و نام خانوادگی</label><input id="dn" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="dp" inputmode="tel" value="'+esc(u.phone||"")+'"><label>پلاک خودرو</label><input id="dl">'+(vip&&!list.length?"":btn("ds",vip?"ثبت‌نام VIP":"ارسال برای تأیید"))+btn("bk","بازگشت",1)+'<div id="de"></div></div>';
+ $("bk").onclick=()=>{x.innerHTML="";paint()};
+ if($("ds"))$("ds").onclick=async()=>{try{await rpc("bb_driver_register",{p_name:$("dn").value,p_phone:D($("dp").value.trim()),p_plate:$("dl").value,p_kind:kind,p_model:$("dm").value});data=null;beat()}catch(e){fail($("de"),e)}}}
 function paint(){const x=$("dx");if(!x)return;
  if(!data){x.innerHTML=note(err||"در حال اتصال...",err);return}
- if(!data.registered){if($("dn"))return;const u=S.user||{};
-  x.innerHTML='<div class="box"><b>ثبت‌نام راننده</b><label>نام و نام خانوادگی</label><input id="dn" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="dp" inputmode="tel" value="'+esc(u.phone||"")+'"><label>پلاک خودرو</label><input id="dl">'+btn("ds","ارسال برای تأیید")+'<div id="de"></div></div>';
-  $("ds").onclick=async()=>{try{await rpc("bb_driver_register",{p_name:$("dn").value,p_phone:D($("dp").value.trim()),p_plate:$("dl").value});data=null;beat()}catch(e){fail($("de"),e)}};return}
+ if(!data.registered){if($("dn")||$("dk"))return;
+  x.innerHTML='<div class="box" id="dk"><b>کدام تاکسی هستی؟</b><button class="btn s" data-k="standard">تاکسی استاندارد</button><button class="btn s" data-k="vip">⭐ تاکسی VIP</button><button class="btn s" data-k="intercity">تاکسی بین‌شهری</button></div>';
+  x.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>regForm(x,b.dataset.k));return}
  if(!data.approved){x.innerHTML=note("ثبت‌نام شد. منتظر تأیید مدیر بمان.");return}
- const r=data.ride,key=JSON.stringify([online,r&&[r.id,r.status],(data.requests||[]).map(q=>q.id),err]);
+ const r=data.ride,key=JSON.stringify([data.city,data.intercity,online,r&&[r.id,r.status],(data.requests||[]).map(q=>q.id),err]);
  if(x.dataset.k!==key){x.dataset.k=key;
   let h=(err?note(esc(err),1):"")+btn("on",online?"● آنلاین هستی — خاموش کن":"آنلاین شو",online)+(r&&window.L&&window.L.vector?btn("nv","🧭 مسیریابی تمام‌صفحه"):"");
   if(r){const next={accepted:["arrived","رسیدم به مبدأ"],arrived:["started","شروع سفر"],started:["done","پایان سفر"]}[r.status];
-   h+='<div class="box"><b>'+esc(r.rider_name)+'</b><div class="mut">'+esc(r.from_text)+" ← "+esc(r.to_text)+" · "+fa(r.price)+' تومان</div><div class="mut" id="de"></div></div>'+tel(r.rider_phone)+btn("nx",next[1])+(r.status!="started"?btn("rl","انصراف از سفر",1):"")}
-  else if(online){h+=(data.requests||[]).length?data.requests.map(q=>'<div class="box"><b>'+esc(q.from_text)+" ← "+esc(q.to_text)+'</b><div class="mut">فاصله تا مسافر: '+fa(q.away)+" کیلومتر · "+fa(q.price)+' تومان</div><button class="btn s" data-a="'+esc(q.id)+'">قبول سفر</button></div>').join(""):note("در انتظار درخواست... اپ را روی همین صفحه باز نگه دار.")}
+   h+='<div class="box"><b>'+esc(r.rider_name)+'</b><div class="mut">'+esc(r.from_text)+" ← "+esc(r.to_text)+" · "+(r.price?fa(r.price)+" تومان":"کرایه توافقی")+'</div><div class="mut" id="de"></div></div>'+tel(r.rider_phone)+btn("nx",next[1])+(r.status!="started"?btn("rl","انصراف از سفر",1):"")}
+  if(!r)h+='<div class="row"><button class="btn s'+(data.city?"":" o")+'" id="mc">'+(data.city?"✓ ":"")+'داخل شهر</button><button class="btn s'+(data.intercity?"":" o")+'" id="mi">'+(data.intercity?"✓ ":"")+'بین‌شهری</button></div>';
+  if(!r&&online){h+=(data.requests||[]).length?data.requests.map(q=>'<div class="box"><b>'+esc(q.from_text)+" ← "+esc(q.to_text)+'</b><div class="mut">فاصله تا مسافر: '+fa(q.away)+" کیلومتر · "+(q.price?fa(q.price)+" تومان":"کرایه توافقی")+'</div><button class="btn s" data-a="'+esc(q.id)+'">قبول سفر</button></div>').join(""):note("در انتظار درخواست... اپ را روی همین صفحه باز نگه دار.")}
   x.innerHTML=h;
   if($("nv"))$("nv").onclick=()=>{if(!DM||!pos){alert("هنوز موقعیت شما پیدا نشده است.");return}window.bbNav.open(DM.map);paint()};
    if(!r)window.bbNav.close();
    $("on").onclick=()=>{online=!online;x.dataset.k="";beat().then(schedule)};
   const act=async(n,b)=>{try{const ok=await rpc(n,b);if(ok===false)bbAsk("انجام نشد؛ این سفر دیگر در دسترس نیست.",1)}catch(e){bbAsk("خطا: "+e.message,1)}x.dataset.k="";beat()};
+  const mode=(c,i)=>{if(!c&&!i){bbAsk("دست‌کم یکی باید روشن باشد.",1);return}act("bb_driver_modes",{p_city:c,p_intercity:i})};
+  if($("mc")){$("mc").onclick=()=>mode(!data.city,!!data.intercity);$("mi").onclick=()=>mode(!!data.city,!data.intercity)}
   x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{b.disabled=true;act("bb_accept",{p_ride:b.dataset.a})});
   if($("nx"))$("nx").onclick=()=>act("bb_advance",{p_ride:r.id,p_status:{accepted:"arrived",arrived:"started",started:"done"}[r.status]});
   if($("rl"))$("rl").onclick=async()=>{if(await bbAsk("انصراف می‌دهی؟"))act("bb_advance",{p_ride:r.id,p_status:"release"})};sig=""}
@@ -1163,7 +1175,7 @@ V.drive=function(){hd("🚖 پنل راننده");if(!setup())return;DM=null;sig
 const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home")return;
  m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="go(\'drive\')">🚖 راننده‌ام</button></div>')};
 const f9=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
- if(it==="تاکسی استاندارد"||it==="تاکسی VIP"){vipSel=it==="تاکسی VIP";go("live");return}return f9.apply(this,arguments)};
+ if(it==="تاکسی استاندارد"||it==="تاکسی VIP"||it==="تاکسی بین‌شهری"){vipSel=it==="تاکسی VIP";inter=it==="تاکسی بین‌شهری";go("live");return}return f9.apply(this,arguments)};
 if(tab==="home"&&S.user)go("home");
 })();
 </script>
@@ -1293,7 +1305,7 @@ const back='<button class="back" onclick="go(\'home\')">→ بازگشت</button
 const soon=(t,p)=>'<div class="empty"><div>⏳</div><h3>'+t+'</h3><p class="mut">'+p+'</p></div>';
 const off=()=>soon("هنوز فعال نیست","ثبت آنلاین این خدمت هنوز راه نیفتاده و درخواستی به کسی ارسال نمی‌شود. فعلاً فقط تاکسی آنلاین و دستیار امداد فعال‌اند.");
 const f1=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
- if(it==="تاکسی استاندارد"||it==="تاکسی VIP")return f1.apply(this,arguments);hd(it||sb[0]);m.innerHTML=back+off()};
+ if(it==="تاکسی استاندارد"||it==="تاکسی VIP"||it==="تاکسی بین‌شهری")return f1.apply(this,arguments);hd(it||sb[0]);m.innerHTML=back+off()};
 V.wk=V.taxi=V.map=function(){hd("خدمات");m.innerHTML=back+off()};
 V.ads=function(){hd("تبلیغ کار");m.innerHTML=soon("هنوز فعال نیست","انتشار و دیدن آگهی بعد از راه‌اندازی سرور آن فعال می‌شود.")};
 V.wallet=function(){hd("کیف پول");m.innerHTML=soon("پرداخت فعال نیست","هیچ پولی در برنامه دریافت یا نگهداری نمی‌شود. کرایه را مستقیم با راننده حساب کنید.")};
