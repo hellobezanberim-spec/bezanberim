@@ -951,7 +951,13 @@ V.live=function(){hd("🚕 تاکسی آنلاین");if(!setup())return;const my
  $("mf").onclick=()=>setMode("from");$("mt").onclick=()=>setMode("to");
  $("lg").onclick=async()=>{const p=await gps();if(!alive())return;if(!p){ls.innerHTML=note("دسترسی به موقعیت ممکن نشد.",1);return}setMode("from");set(p,"موقعیت من");M&&M.map.setView(p,16)};
  searchBox($("sb"),()=>M?[M.map.getCenter().lat,M.map.getCenter().lng]:center(),set);
- makeMap(el,set).then(x=>{M=x;draw();big(el,M,$("lf"))});
+ makeMap(el,set).then(x=>{M=x;draw();big(el,M,$("lf"));watchMe()});
+ function watchMe(){if(!navigator.geolocation)return;let dotMe=null,ring=null;const id=navigator.geolocation.watchPosition(g=>{if(!alive()){navigator.geolocation.clearWatch(id);return}
+   const p=[g.coords.latitude,g.coords.longitude],acc=Math.round(g.coords.accuracy||0);
+   if(!dotMe){ring=L.circle(p,{radius:acc,color:"#38a0ff",weight:1,fillOpacity:.12,interactive:false}).addTo(M.map);dotMe=L.circleMarker(p,{radius:8,color:"#fff",weight:3,fillColor:"#1e88ff",fillOpacity:1,interactive:false}).bindTooltip("شما اینجایید",{permanent:true,direction:"top",offset:[0,-8]}).addTo(M.map);if(!from&&!ride)M.map.setView(p,16)}
+   else{dotMe.setLatLng(p);ring.setLatLng(p).setRadius(acc)}
+  },()=>{if(alive()&&!dotMe)ls.innerHTML=note("موقعیت شما پیدا نشد. دسترسی موقعیت را روشن کنید یا مبدأ را دستی روی نقشه بزنید.",1)},{enableHighAccuracy:true,maximumAge:5000,timeout:15000});
+  const stop=setInterval(()=>{if(!alive()){navigator.geolocation.clearWatch(id);clearInterval(stop)}},3000)}
  const T={waiting:"در جست‌وجوی راننده تا شعاع ",accepted:"راننده قبول کرد و در راه است",arrived:"راننده به مبدأ رسید",started:"سفر شروع شد",done:"سفر تمام شد ✓"};
  let n=0;
  async function tick(){if(!alive()||busy)return;busy=true;
