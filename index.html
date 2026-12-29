@@ -1695,5 +1695,17 @@ function paint(){
 new MutationObserver(paint).observe(document.documentElement,{childList:true,subtree:true});paint();
 })();
 </script>
+<style>.cat img.ph{width:64px;height:64px;object-fit:cover;border-radius:16px;border:2px solid #f2b84b;box-shadow:0 4px 0 #7a5a1c;filter:saturate(.9) sepia(.12);flex:none}.cat.hasph>span{display:none!important}</style>
+<script>
+/* عکس دکمه‌ها: cat0.jpg تا cat20.jpg کنار index.html. اگر عکس نباشد، آیکون قبلی می‌ماند. */
+(function(){var seen={};
+function load(n,done){if(n in seen)return done(seen[n]);var x=["jpg","jpeg","png"],k=0,im=new Image();
+ im.onload=function(){seen[n]=im.src;done(im.src)};im.onerror=function(){if(++k<x.length)im.src="cat"+n+"."+x[k];else{seen[n]="";done("")}};im.src="cat"+n+"."+x[0]}
+function paint(){document.querySelectorAll("main .grid button.cat").forEach(function(b){
+ var o=b.getAttribute("onclick")||"",r=o.match(/^go\('cat',(\d+)\)$/),n=r?r[1]:o==="openCars()"?"0":null;
+ if(n===null||b.dataset.ph)return;b.dataset.ph=1;
+ load(n,function(src){if(!src)return;var i=new Image();i.className="ph";i.alt="";i.src=src;b.insertBefore(i,b.firstChild);b.classList.add("hasph")})})}
+new MutationObserver(paint).observe(document.querySelector("main"),{childList:true,subtree:true});paint()})();
+</script>
 </body>
 </html>
