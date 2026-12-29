@@ -1340,8 +1340,11 @@ const soon=(t,p)=>'<div class="empty"><div>⏳</div><h3>'+t+'</h3><p class="mut"
 const off=()=>soon("هنوز فعال نیست","ثبت آنلاین این خدمت هنوز راه نیفتاده و درخواستی به کسی ارسال نمی‌شود. فعلاً فقط خودرو آنلاین و دستیار امداد فعال‌اند.");
 const f1=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
  if(it==="خودرو استاندارد"||it==="خودرو VIP"||it==="خودرو بین‌شهری")return f1.apply(this,arguments);
- if(i>=1&&i<=19){f1.apply(this,arguments);preview();
-  if(window.bbReal&&bbReal(i)){const x=document.createElement("button");x.type="button";x.className="btn";x.style.marginTop="8px";x.textContent="🔍 ثبت درخواست واقعی روی نقشه";x.onclick=()=>bbOrder(i,it||sb[0]);m.appendChild(x)}return}hd(it||sb[0]);m.innerHTML=back+off()};
+ if(i>=1&&i<=19){if(window.bbReal&&bbReal(i)){bbOrder(i,it||sb[0]);return}
+   f1.apply(this,arguments);
+   if(m.querySelector("input,textarea,select")){const bk=m.querySelector(".back"),n=C[i][1];
+    const sosNote=n==="پزشکی و سلامت"?'<div class="note" style="color:var(--gold)">در وضعیت اضطراری منتظر نمان: <a href="tel:115" style="color:var(--gold)">تماس با اورژانس ۱۱۵</a></div>':n==="دامپزشک"?'<div class="note" style="color:var(--gold)">اگر حال حیوان اضطراری است، فوراً او را به نزدیک‌ترین کلینیک دامپزشکی ببر.</div>':"";
+    m.innerHTML=(bk?bk.outerHTML:back)+sosNote+'<div class="note">این خدمت هنوز فعال نیست. درخواستی ثبت یا ارسال نمی‌شود.</div>'}return}hd(it||sb[0]);m.innerHTML=back+off()};
 /* فرم‌ها نمایش داده می‌شوند، ولی تا وقتی سرور ندارند چیزی ثبت یا ارسال نمی‌شود */
 const NOSEND="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد.";
 function preview(){const bs=[...m.querySelectorAll("button:not(.back)")];
