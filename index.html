@@ -1386,7 +1386,7 @@ const NM={};SV.forEach(g=>g[1].forEach(s=>NM[s[0]]=g[0]+" · "+s[1]));
 const ST={pending:"⏳ در انتظار",approved:"✅ تأیید شده",rejected:"❌ رد شده",cancelled:"لغو تأیید"};
 const DN={national_front:"روی کارت ملی",national_back:"پشت کارت ملی",selfie:"عکس خودت",license_front:"روی گواهینامه",license_back:"پشت گواهینامه",clearance:"گواهی عدم سوءپیشینه",business_license:"جواز کسب یا مدرک مهارت",car_card:"کارت خودرو یا برگ سبز",insurance:"بیمه‌نامه",front:"وسیله از جلو (با پلاک)",back:"وسیله از عقب (با پلاک)",left:"وسیله از چپ",right:"وسیله از راست",inspection:"معاینه فنی (اگر دارد)"};
 const grp=s=>s.startsWith("taxi")?"taxi":s.startsWith("moto")?"moto":s.startsWith("truck")?s:"";
-const gname=g=>g==="taxi"?"تاکسی":g==="moto"?"موتور":NM[g];
+const gname=g=>g==="taxi"?"خودرو":g==="moto"?"موتور":NM[g];
 const need=list=>{const k=new Set(["personal/national_front","personal/national_back","personal/selfie"]);list.forEach(s=>{const g=grp(s),dr=s.startsWith("driver");
  if(g||dr){k.add("personal/license_front");k.add("personal/license_back")}if(g==="taxi"||dr)k.add("personal/clearance");
  if(g)["car_card","insurance","front","back","left","right"].concat(g==="moto"?[]:["inspection"]).forEach(d=>k.add(g+"/"+d));else if(!dr)k.add("personal/business_license")});return[...k]};
