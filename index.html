@@ -1397,15 +1397,20 @@ const field=(id,t,v)=>'<label>'+t+'</label><input id="'+id+'" value="'+esc(v||""
 async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="box">در حال دریافت...</div>';
  let mine,vips;try{[mine,vips]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_vip_list",{})])}catch(e){x.textContent="خطا: "+e.message;return}
  const st={};mine.forEach(r=>st[r.service]=r);
- x.innerHTML=SV.map(g=>'<div class="box"><b>'+g[0]+'</b>'+g[1].map(([k,t])=>{const r=st[k],lock=r&&(r.status==="approved"||r.status==="pending");
-  return(k==="taxi_vip"?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>':"")+'<label style="display:block"><input type="checkbox" style="width:auto" value="'+k+'"'+(lock?" disabled":"")+'> '+t+' <span class="tag">'+(r?ST[r.status]:"ثبت نشده")+'</span></label>'+(r&&r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")}).join("")+'</div>').join("")+'<button class="btn" id="rn">ادامه</button>';
- $("rn").onclick=()=>{const sel=[...x.querySelectorAll("input:checked")].map(i=>i.value);if(!sel.length){bbAsk("دست‌کم یک خدمت را تیک بزن.",1);return}docs(x,sel,vips,u)}}
+ const locked=k=>st[k]&&(st[k].status==="approved"||st[k].status==="pending");
+ const done=mine.map(r=>'<div>'+esc(NM[r.service]||r.service)+' <span class="tag">'+ST[r.status]+'</span></div>'+(r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")).join("");
+ x.innerHTML=(done?'<div class="box"><b>ثبت‌نام‌های من</b>'+done+'</div>':"")+'<div class="box"><label>تخصص یا خدمت تو چیست؟</label><select id="sp"><option value="">انتخاب کن</option>'+SV.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(([k,t])=>'<option value="'+k+'"'+(locked(k)?" disabled":"")+'>'+g[0]+' · '+t+'</option>').join("")+'</optgroup>').join("")+'</select><div id="ex"></div></div><div id="dx"></div>';
+ $("sp").onchange=()=>{const k=$("sp").value,dx=$("dx"),ex=$("ex");ex.innerHTML="";dx.innerHTML="";if(!k)return;
+  const city=k==="taxi_standard"||k==="taxi_vip",vip=k==="taxi_vip";
+  if(vip)ex.innerHTML='<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>';
+  if(city&&!locked("taxi_intercity"))ex.innerHTML+='<label style="display:block"><input type="checkbox" id="ic"> بین‌شهری هم کار می‌کنم</label>';
+  const show=()=>docs(dx,$("ic")&&$("ic").checked?[k,"taxi_intercity"]:[k],vips,u);
+  if($("ic"))$("ic").onchange=show;show()}}
 function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean))],paths=need(sel);
  x.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+field("rsheba","شماره شبا (به نام خودت، با IR)")+
  groups.map(g=>field("pl_"+g,"پلاک "+gname(g))+(g==="taxi"&&sel.includes("taxi_vip")?'<label>مدل خودرو VIP</label><select id="mo_taxi">'+vips.map(v=>'<option>'+esc(v)+'</option>').join("")+'</select>':field("mo_"+g,"مدل و سال "+gname(g)))).join("")+
  '<p class="mut">عکس‌ها واضح و کامل باشند. فقط مدیر آن‌ها را بررسی می‌کند.</p>'+paths.map(p=>'<label>'+label(p)+'</label><input type="file" accept="image/*" data-p="'+p+'"'+(p.endsWith("selfie")?' capture="user"':"")+'>').join("")+
- '<button class="btn" id="rs">ارسال برای تأیید</button><button class="btn o" id="rb">برگشت</button><div class="mut" id="re"></div></div>';
- $("rb").onclick=register;
+ '<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
  $("rs").onclick=async()=>{const b=$("rs"),er=$("re"),name=$("rname").value.trim(),phone=lat($("rphone").value),sheba=lat($("rsheba").value).toUpperCase();
   if(!name||!/^09\d{9}$/.test(phone)||!/^IR\d{24}$/.test(sheba)){er.textContent="نام، موبایل یا شبا درست نیست.";return}
   if(groups.some(g=>!$("pl_"+g).value.trim())){er.textContent="پلاک را وارد کن.";return}
