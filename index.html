@@ -1491,7 +1491,7 @@ const oldCat=V.cat;V.cat=function(i){const c=C[i];if(!c||(i!==0&&!NAMES.includes
   list.forEach((it,k)=>add(box,it,()=>{if(i===0&&sb[0]==="تاکسی"){V.form(0,j,k);return}
    pick={i,skey:i===0?CAR[it]:c[1],title:i===0?sb[0]:c[1],item:it};go("ord")},1))})};
 V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.item);
- m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="note">محل خدمت را روی نقشه بزن.</div><div class="bbmap" id="om"></div><button class="btn o" id="og">📍 موقعیت من</button><div class="box"><label>نام</label><input id="on" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="op" inputmode="tel" value="'+esc(u.phone||"")+'"><label>توضیح</label><textarea id="ot" rows="3" maxlength="500"></textarea><p class="mut">نام، موبایل و محل دقیق فقط به متخصص تأییدشده‌ای که درخواست را قبول کند نشان داده می‌شود.</p><button class="btn" id="os">ثبت درخواست</button><div class="mut" id="oe"></div></div>';
+ m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="note">محل خدمت را روی نقشه بزن.</div><div class="bbmap" id="om"></div><button class="btn o" id="og">📍 موقعیت من</button><div class="box"><label>نام</label><input id="on" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="op" inputmode="tel" value="'+esc(u.phone||"")+'"><label>مشکل یا توضیح</label><textarea id="ot" rows="3" maxlength="500" placeholder="مثلاً: ماشینم روشن نمی‌شود"></textarea><p class="mut">نام، موبایل و محل دقیق فقط به متخصص تأییدشده‌ای که درخواست را قبول کند نشان داده می‌شود.</p><button class="btn" id="os">🔍 جست‌وجوی متخصص</button><div class="mut" id="oe"></div></div>';
  const el=$("om");let map=null,mk=null,at=null;
  const set=q=>{at=q;if(!map)return;if(mk)mk.setLatLng(q);else mk=L.marker(q,{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:#f2b84b"></i>'})}).addTo(map)};
  if(window.nmLoad)window.nmLoad(()=>{if(!document.body.contains(el)||map)return;map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:at||[27.1865,56.2808],zoom:14});map.on("click",e=>set([e.latlng.lat,e.latlng.lng]));if(at){set(at);map.setView(at,16)}});
@@ -1499,7 +1499,23 @@ V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.it
  $("os").onclick=async()=>{const b=$("os"),er=$("oe"),name=$("on").value.trim(),phone=D($("op").value).replace(/[\s-]/g,"");
   if(!name||!/^09\d{9}$/.test(phone)){er.textContent="نام یا موبایل درست نیست.";return}
   if(!at){er.textContent="اول محل را روی نقشه مشخص کن.";return}
-  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:$("ot").value.trim()});await bbAsk("درخواست ثبت شد. تا وقتی متخصصی قبول نکند، کسی در راه نیست. وضعیت را در «درخواست‌ها» ببین.",1);go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
+  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:$("ot").value.trim()});go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
+/* نقشه‌ی زنده: محل مشتری، متخصصِ در راه و مسیر بین آن‌ها */
+const views={};let myPos=null;
+const pin=(c,t)=>L.divIcon({className:"",iconSize:[34,34],iconAnchor:[17,17],html:'<div style="width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-sizing:border-box;background:'+c+';display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 0 10px '+c+'">'+t+'</div>'});
+function track(id,box,dest,from){let v=views[id];if(!v){v=views[id]={el:document.createElement("div"),info:document.createElement("div"),at:0};v.el.className="bbmap";v.el.style.height="300px";v.info.className="mut"}
+ v.dest=dest;v.from=from;box.appendChild(v.el);box.appendChild(v.info);setTimeout(()=>paint(v),0)}
+function paint(v){if(!window.nmLoad)return;window.nmLoad(()=>{if(!document.body.contains(v.el))return;
+ if(!v.map||v.map._dead){v.el.innerHTML="";v.map=new L.Map(v.el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:v.dest,zoom:14});v.d=L.marker(v.dest,{icon:pin("#f2b84b","📍")}).addTo(v.map);v.car=v.line=null;v.at=0;v.fit=false}else v.map.invalidateSize();
+ if(!v.from){if(v.car){v.car.remove();v.car=null}if(v.line){v.line.remove();v.line=null}return}
+ if(v.car)v.car.setLatLng(v.from);else v.car=L.marker(v.from,{icon:pin("#38a0ff","🚗")}).addTo(v.map);
+ if(!v.fit){v.fit=true;v.map.fitBounds([v.from,v.dest],{padding:[50,50]})}
+ if(Date.now()-v.at>20000){v.at=Date.now();window.BB.route(v.from,v.dest).then(t=>{if(!v.map||v.map._dead||!v.from)return;if(v.line)v.line.remove();v.line=window.bbGlow(t.pts).addTo(v.map);v.eta=window.BB.info(t);if(v.say)v.say()}).catch(()=>{v.at=0})}
+ if(v.say)v.say()})}
+/* متخصص تا وقتی کارِ قبول‌کرده دارد و برنامه باز است، موقعیتش را می‌فرستد */
+const flag={get(){try{return localStorage.getItem("bbjob")==="1"}catch(e){return this.v}},set(x){this.v=x;try{x?localStorage.setItem("bbjob","1"):localStorage.removeItem("bbjob")}catch(e){}}};
+function ping(){if(!flag.get()||!navigator.geolocation||!window.BB||!window.BB.ready())return;navigator.geolocation.getCurrentPosition(g=>{myPos=[g.coords.latitude,g.coords.longitude];rpc("bb_order_ping",{p_lat:myPos[0],p_lng:myPos[1]}).then(n=>{if(n===0)flag.set(false)}).catch(()=>{})},()=>{},{enableHighAccuracy:true,timeout:10000,maximumAge:3000})}
+setInterval(ping,6000);setTimeout(ping,3000);
 const ST={waiting:"⏳ منتظر قبول",accepted:"✅ قبول شد",done:"انجام شد",cancelled:"لغو شد"};
 const map=a=>'<a class="btn o s" target="_blank" rel="noopener" href="https://maps.google.com/?q='+(+a.lat)+","+(+a.lng)+'">📍 '+(a.name?"محل":"محدوده‌ی تقریبی")+'</a>';
 const tel=p=>'<a class="btn o s" href="tel:'+esc(p)+'">📞 تماس</a> ';
@@ -1507,17 +1523,21 @@ V.jobs=function(){hd("درخواست‌ها");const my=++run;m.innerHTML=back("g
  let last="";const er=$("je");
  async function load(){if(my!==run||tab!=="jobs"||!$("jm"))return clearInterval(iv);
   try{const[mine,jobs,open]=await Promise.all([rpc("bb_order_mine"),rpc("bb_order_jobs"),rpc("bb_order_open")]);if(my!==run||!$("jm"))return;er.textContent="";
-   const key=JSON.stringify([mine,jobs,open]);if(key===last)return;last=key;
+   const had=flag.get();flag.set(!!(jobs&&jobs.length));if(!had&&flag.get())ping();
+   const key=JSON.stringify([(mine||[]).map(a=>[a.id,a.status,a.pname]),jobs,open]);
+   if(key===last){(mine||[]).forEach(a=>{const v=views["m"+a.id];if(v&&a.status==="accepted"){v.from=a.plat!=null?[a.plat,a.plng]:null;v.age=a.age;paint(v)}});(jobs||[]).forEach(a=>{const v=views["j"+a.id];if(v){v.from=myPos;paint(v)}});return}last=key;
    const section=(id,title,list,draw,empty)=>{const x=$(id);x.innerHTML="<h3>"+title+"</h3>"+(list&&list.length?"":'<p class="mut">'+empty+'</p>');(list||[]).forEach(a=>{const c=document.createElement("div");c.className="box";x.appendChild(c);draw(a,c)})};
    const act=(c,t,n,body,ask,o)=>add(c,t,async()=>{if(ask&&!await bbAsk(ask))return;try{if(await rpc(n,body)===false)await bbAsk("انجام نشد؛ شاید وضعیت درخواست عوض شده.",1);last="";load()}catch(e){bbAsk(errText(e),1)}},o);
-   section("jm","درخواست‌های من",mine,(a,c)=>{c.innerHTML="<b>"+esc(a.title)+" · "+esc(a.item)+'</b> <span class="tag">'+ST[a.status]+'</span>'+(a.status==="accepted"?'<div class="mut">'+esc(a.pname)+"</div>"+tel(a.pphone):"");
+   section("jm","درخواست‌های من",mine,(a,c)=>{c.innerHTML="<b>"+esc(a.title)+" · "+esc(a.item)+'</b> <span class="tag">'+ST[a.status]+'</span>'+(a.status==="accepted"?'<div><b>'+esc(a.pname)+'</b> درخواستت را قبول کرد.</div>'+tel(a.pphone):a.status==="waiting"?'<div class="mut">🔍 در حال جست‌وجوی متخصص... تا کسی قبول نکند، کسی در راه نیست.</div>':"");
+     if(a.status==="accepted"&&a.lat!=null){track("m"+a.id,c,[a.lat,a.lng],a.plat!=null?[a.plat,a.plng]:null);const v=views["m"+a.id];v.age=a.age;v.say=()=>{v.info.textContent=!v.from?"هنوز موقعیت متخصص نرسیده است.":(v.age>60?"آخرین موقعیت "+fa(Math.round(v.age/60))+" دقیقه پیش · ":"در راه · ")+(v.eta||"")};v.say()}
      if(a.status==="waiting"||a.status==="accepted")act(c,"لغو درخواست","bb_order_cancel",{p_id:a.id},"درخواست لغو شود؟",1)},"درخواستی نداری.");
-   section("jj","کارهایی که قبول کرده‌ام",jobs,(a,c)=>{c.innerHTML="<b>"+esc(a.title)+" · "+esc(a.item)+"</b><div>"+esc(a.name)+'</div><div class="mut">'+esc(a.note||"")+"</div>"+tel(a.phone)+map(a)+"<br>";
+   section("jj","کارهایی که قبول کرده‌ام",jobs,(a,c)=>{c.innerHTML="<b>"+esc(a.title)+" · "+esc(a.item)+"</b><div>"+esc(a.name)+'</div><div class="mut">'+esc(a.note||"")+"</div>"+tel(a.phone)+map(a)+'<div class="mut">تا این برنامه باز باشد، مشتری موقعیت تو را روی نقشه می‌بیند.</div>';
+     track("j"+a.id,c,[a.lat,a.lng],myPos);const v=views["j"+a.id];v.say=()=>{v.info.textContent=v.eta||(v.from?"":"در حال دریافت موقعیت تو...")};
      act(c,"کار انجام شد","bb_order_finish",{p_id:a.id,p_done:true},"کار تمام شده؟");act(c,"انصراف","bb_order_finish",{p_id:a.id,p_done:false},"انصراف می‌دهی؟",1)},"کاری قبول نکرده‌ای.");
    section("jo","درخواست‌های جدید برای من",open,(a,c)=>{c.innerHTML="<b>"+esc(a.title)+" · "+esc(a.item)+'</b><div class="mut">'+esc(new Date(a.created_at).toLocaleString("fa-IR"))+"</div>"+map(a)+"<br>";
      add(c,"قبول می‌کنم",async()=>{const u=S.user;if(!u)return go("reg");try{if(!await rpc("bb_order_accept",{p_id:a.id,p_name:u.name,p_phone:D(u.phone)}))await bbAsk("این درخواست دیگر در دسترس نیست.",1);last="";load()}catch(e){bbAsk(errText(e),1)}})},"فقط متخصص تأییدشده، درخواست‌های خدمت خودش را می‌بیند. برای دیدن درخواست‌های تازه همین صفحه را باز نگه دار.");
   }catch(e){er.textContent=errText(e)}}
- const iv=setInterval(load,8000);load()};
+ const iv=setInterval(load,5000);load()};
 const oldHome=V.home;V.home=function(){oldHome.apply(this,arguments);if(tab!=="home")return;const g=m.querySelector(".grid");if(!g)return;
  [...m.querySelectorAll(".note")].filter(n=>n.textContent.includes("به‌زودی")).forEach(n=>n.remove());
  g.insertAdjacentHTML("beforebegin",'<button class="btn o" style="margin:6px 0" onclick="go(\'jobs\')">📋 درخواست‌ها</button>')};
