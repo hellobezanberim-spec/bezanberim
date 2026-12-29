@@ -1403,14 +1403,18 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
  const later=C.slice(1).map(c=>c[1]).filter(n=>n!=="کار من در لیست نیست");
  const box=(k,t,off,type,name)=>'<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="'+(type||"checkbox")+'" '+(name?'name="'+name+'" ':"")+'value="'+k+'" style="width:22px;height:22px;flex:none;margin:0"'+(off?" disabled":"")+'><span>'+t+'</span></label>';
  function list(){x.innerHTML=top+'<div class="box"><b>می‌خواهی در چه خدمتی ثبت‌نام کنی؟</b><input id="sq" placeholder="مثلاً: تاکسی"><div id="cats"></div></div>';
-  const cats=$("cats"),all=SV.map((g,i)=>[g[0],i]).concat(later.map(n=>[n,-1]));
-  const draw=()=>{const q=$("sq").value.trim();cats.innerHTML="";all.filter(c=>!q||(c[0]+" "+(c[1]>-1?SV[c[1]][1].map(v=>v[1]).join(" "):"")).includes(q)).forEach(c=>{const b=document.createElement("button");b.className="btn o";b.style.marginTop="8px";b.textContent=c[0];b.onclick=()=>pick(c[0],c[1]);cats.appendChild(b)});if(!cats.firstChild)cats.innerHTML='<p class="mut">چنین خدمتی در فهرست نیست.</p>'};
+  const cats=$("cats"),words=i=>SV[i][0]+" "+SV[i][1].map(v=>v[1]).join(" "),btns=(all,q,f)=>{cats.innerHTML="";all.filter(c=>!q||c[1].includes(q)).forEach(c=>{const b=document.createElement("button");b.className="btn o";b.style.marginTop="8px";b.textContent=c[0];b.onclick=c[2];cats.appendChild(b)});if(!cats.firstChild)cats.innerHTML='<p class="mut">چنین خدمتی در فهرست نیست.</p>'};
+  const cars=SV.map((g,i)=>[g[0],words(i),()=>pick(g[0],i)]);
+  const main=[["خدمات خودرویی","خدمات خودرویی "+SV.map((g,i)=>words(i)).join(" "),carList]].concat(later.map(n=>[n,n,()=>pick(n,-1)]));
+  const draw=()=>{const q=$("sq").value.trim();btns(q?cars.concat(main.slice(1)):main,q)};
   $("sq").oninput=draw;draw()}
- function pick(title,i){const head=top+'<button class="btn o s" id="bk">→ همهٔ خدمت‌ها</button><div class="box"><b>'+esc(title)+'</b>';
+ function carList(){x.innerHTML=top+'<button class="btn o s" id="bk">→ همهٔ خدمت‌ها</button><div class="box"><b>خدمات خودرویی</b><div id="cats"></div></div>';$("bk").onclick=list;
+  SV.forEach((g,i)=>{const b=document.createElement("button");b.className="btn o";b.style.marginTop="8px";b.textContent=g[0];b.onclick=()=>pick(g[0],i);$("cats").appendChild(b)})}
+ function pick(title,i){const head=top+'<button class="btn o s" id="bk">→ '+(i<0?"همهٔ خدمت‌ها":"خدمات خودرویی")+'</button><div class="box"><b>'+esc(title)+'</b>';
   if(i<0){x.innerHTML=head+'<p class="mut">ثبت‌نام این خدمت هنوز باز نشده و مدرکی دریافت نمی‌کنیم.</p></div>';$("bk").onclick=list;return}
   const taxi=i===0,items=SV[i][1].filter(v=>v[0]!=="taxi_intercity");
   x.innerHTML=head+items.map(([k,t])=>box(k,t+(st[k]&&locked(k)?" ("+ST[st[k].status]+")":""),locked(k))).join("")+(taxi?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div><div id="area" style="display:none"><b>کجا کار می‌کنی؟</b>'+box("city","داخل شهری",0,"radio","ar")+box("inter","بین‌شهری",0,"radio","ar")+box("both","هر دو",0,"radio","ar")+'</div>':"")+'</div><div id="dx"></div>';
-  $("bk").onclick=list;
+  $("bk").onclick=carList;
   x.querySelectorAll("input").forEach(el=>el.onchange=()=>{const dx=$("dx");let sel=[...x.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);let area="";
    if(taxi){$("area").style.display=sel.length?"":"none";const r=x.querySelector("input[name=ar]:checked");area=r?r.value:"";if(!area)sel=[];
     else if(sel.length&&area!=="city"){if(area==="inter"&&!sel.includes("taxi_vip"))sel=[];if(!locked("taxi_intercity"))sel.push("taxi_intercity")}}
