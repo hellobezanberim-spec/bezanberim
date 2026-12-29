@@ -182,7 +182,7 @@ const P=s=>s.split(";").map(x=>x.split("|"));
 const MS="درمانی~ریلکسی~ورزشی";
 const INST=`<label>نحوه پرداخت</label><select id="im"><option value="0">یک‌جا</option><option value="2">اقساطی ۲ ماهه</option><option value="3">اقساطی ۳ ماهه</option><option value="4">اقساطی ۴ ماهه</option><option value="6">اقساطی ۶ ماهه</option></select><div class="note">پرداخت اقساطی فقط برای ارائه‌دهنده‌ای فعاله که اقساط را قبول کرده باشد. سود و شرایط را شریک مالی مجاز یا خود ارائه‌دهنده تعیین می‌کند و در این نسخه‌ی نمایشی بدون سود حساب می‌شود.</div>`;
 C.length=0;C.push(
-["🚗","خدمات خودرویی",P("تاکسی|gf|تاکسی استاندارد~تاکسی VIP~تاکسی بین‌شهری;پیک|gf|پیک موتوری بدون باکس~پیک موتوری باکس‌دار;وانت (بر حسب تن)|gf|۵۰۰ کیلو (وانت پراید)~۱ تن (وانت ایران‌خودرو)~۲ تن (نیسان)~۳ تن (ایسوزو)~۵ تن (خاور)~۱۰ تن و بالاتر (کامیون);راننده برای ماشین من|gq|ساعتی درون‌شهری~سفر بین‌شهری~مراسم و عروسی~ماهانه و دائمی;امداد خودرو|f;کارواش|q;تعویض روغن و سرویس|b"),"car0"],
+["🚗","خدمات خودرویی",P("تاکسی|gf|تاکسی استاندارد~تاکسی VIP;پیک|gf|پیک موتوری بدون باکس~پیک موتوری باکس‌دار;وانت (بر حسب تن)|gf|۵۰۰ کیلو (وانت پراید)~۱ تن (وانت ایران‌خودرو)~۲ تن (نیسان)~۳ تن (ایسوزو)~۵ تن (خاور)~۱۰ تن و بالاتر (کامیون);راننده برای ماشین من|gq|ساعتی درون‌شهری~سفر بین‌شهری~مراسم و عروسی~ماهانه و دائمی;امداد خودرو|f;کارواش|q;تعویض روغن و سرویس|b"),"car0"],
 ["🩺","پزشکی و سلامت",P("ویزیت آنلاین پزشک عمومی|b;پزشک متخصص|b;دندانپزشک|b;روانشناس|b;روانپزشک|b;مشاوره تغذیه|b;فیزیوتراپی|b;آزمایشگاه|b;پرستار|b;محصولات سلامت و بهداشتی|a;دارو|s"),"med"],
 ["⚖️","حقوقی و پیگیری مجاز",P("مشاوره حقوقی آنلاین|b;وکالت و پیگیری پرونده|q;تنظیم قرارداد و لایحه|q"),"law"],
 ["🔧","خدمات فنی و تعمیرات",P("تعمیرات خودرو|ge|مکانیک خودرو~مکانیک سیار~جلوبندی‌ساز~تنظیم موتور~باطری‌سازی~نقاشی و رنگ خودرو~برق خودرو~تزئینات خودرو;لوازم یدکی خودرو|k;تعمیرات موتورسیکلت|e;تعمیر لوازم خانگی|ge|یخچال و فریزر~ماشین لباسشویی~ظرفشویی~اجاق گاز و فر~جاروبرقی و لوازم کوچک;کامپیوتر و موبایل|ge|تعمیر موبایل~تعمیر لپ‌تاپ~تعمیر کامپیوتر~تعمیر تلویزیون;برق‌کار|e;لوله‌کش|e;کولر و تأسیسات|e;نقاش و بازسازی|e;قفل‌ساز|e"),"fn"],
@@ -1145,7 +1145,7 @@ async function regForm(x,kind,form){const u=S.user||{},vip=kind==="vip";let list
 function paint(){const x=$("dx");if(!x)return;
  if(!data){x.innerHTML=note(err||"در حال اتصال...",err);return}
  if(window.bbReg&&data.registered){x.innerHTML=note(data.approved?"قبلاً ثبت‌نام کرده‌ای و تأیید شده‌ای. برای کار، «راننده‌ام» را بزن.":"ثبت‌نام شد. منتظر تأیید مدیر بمان.");return}
-  if(!data.registered&&!window.bbReg){x.innerHTML=note("هنوز ثبت‌نام نکرده‌ای. از صفحه‌ی خانه «ثبت‌نام رانندگان» را بزن.");return}
+  if(!data.registered&&!window.bbReg){x.innerHTML=note("هنوز ثبت‌نام نکرده‌ای. از صفحه‌ی خانه «ثبت‌نام متخصصین» را بزن.");return}
   if(!data.registered){if($("dn")||$("dk"))return;
   x.innerHTML='<div class="box" id="dk"><b>کدام تاکسی هستی؟</b><button class="btn s" data-k="standard">تاکسی استاندارد</button><button class="btn s" data-k="vip">⭐ تاکسی VIP</button><button class="btn s" data-k="intercity">تاکسی بین‌شهری</button></div>';
   x.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>regForm(x,b.dataset.k));return}
@@ -1173,13 +1173,13 @@ function paint(){const x=$("dx");if(!x)return;
   route(pos,goal).then(t=>{if(!DM)return;window.bbGlow(t.pts).addTo(DM.layer);if(DM.map.heading)DM.map.heading(t.pts);if($("de"))$("de").textContent=info(t);window.bbNav.show(r.status=="started"?"به سمت مقصد":"به سمت مسافر",r.status=="started"?r.to_text:r.from_text,t,r.id+r.status)}).catch(()=>{})}
  else (data.requests||[]).forEach(q=>{const ic=String(q.from_text).startsWith("بین‌شهری");dot(DM,[q.from_lat,q.from_lng],ic?"#c77dff":"#5aa9ff",ic?"بین‌شهری":"داخل شهر")});
  const k=r?r.id+r.status:"free";if(sig!==k){sig=k;if(!DM.map.follow)DM.map.setView(pos,15)}}
-V.drive=function(){hd(window.bbReg?"📝 ثبت‌نام رانندگان":"🚖 پنل راننده");if(!setup())return;DM=null;sig="";
+V.drive=function(){hd(window.bbReg?"📝 ثبت‌نام متخصصین":"🚖 پنل راننده");if(!setup())return;DM=null;sig="";
  if(window.bbReg){m.innerHTML=back+'<div id="dx"></div>';paint();beat().then(schedule);return}
   m.innerHTML=back+'<div id="dx"></div><div class="bbmap" id="dm" style="height:58vh"></div>'+btn("df","⛶ نقشه‌ی بزرگ",1);
  const el=$("dm");makeMap(el).then(x=>{DM=x;big(el,x,$("df"));paint()});paint();beat().then(schedule)};
 
 const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home")return;
- m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="window.bbReg=1;go(\'drive\')">📝 ثبت‌نام رانندگان</button><button class="btn o s" onclick="window.bbReg=0;go(\'drive\')">🚖 راننده‌ام</button></div>')};
+ m.insertAdjacentHTML("afterbegin",'<div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 تاکسی آنلاین</button><button class="btn o s" onclick="window.bbReg=1;go(\'drive\')">📝 ثبت‌نام متخصصین</button><button class="btn o s" onclick="window.bbReg=0;go(\'drive\')">🚖 راننده‌ام</button></div>')};
 const f9=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
  if(it==="تاکسی استاندارد"||it==="تاکسی VIP"||it==="تاکسی بین‌شهری"){vipSel=it==="تاکسی VIP";inter=it==="تاکسی بین‌شهری";go("live");return}return f9.apply(this,arguments)};
 if(tab==="home"&&S.user)go("home");
@@ -1339,7 +1339,7 @@ V.ads=function(){hd("تبلیغ کار");m.innerHTML=soon("هنوز فعال ن�
 V.wallet=function(){hd("کیف پول");m.innerHTML=soon("پرداخت فعال نیست","هیچ پولی در برنامه دریافت یا نگهداری نمی‌شود. کرایه را مستقیم با راننده حساب کنید.")};
 V.msgs=function(){hd("پیام‌ها");m.innerHTML=soon("پیام‌رسان فعال نیست","برای هماهنگی سفر از دکمه‌ی تماس استفاده کنید.")};
 const h1=V.home;V.home=function(){h1.apply(this,arguments);if(tab!=="home")return;const g=m.querySelector(".grid");if(g)g.insertAdjacentHTML("beforebegin",'<div class="note">فعلاً تاکسی آنلاین و دستیار امداد فعال‌اند؛ بقیه‌ی خدمات به‌زودی.</div>')};
-window.provBox=()=>'<div class="box"><b>ثبت‌نام متخصص</b><p class="mut">ثبت‌نام متخصص‌ها هنوز باز نشده و فعلاً مدرکی دریافت نمی‌کنیم. راننده‌ها فقط از دکمه‌ی «ثبت‌نام رانندگان» در صفحه‌ی خانه ثبت‌نام می‌کنند.</p></div>';
+window.provBox=()=>'<div class="box"><b>ثبت‌نام متخصص</b><p class="mut">ثبت‌نام متخصص‌ها هنوز باز نشده و فعلاً مدرکی دریافت نمی‌کنیم. راننده‌ها فقط از دکمه‌ی «ثبت‌نام متخصصین» در صفحه‌ی خانه ثبت‌نام می‌کنند.</p></div>';
 V.rules=function(){hd("قوانین");m.innerHTML=back+'<div class="box"><b>🚕 کرایه</b><p class="mut">مبلغ نمایش‌داده‌شده تقریبی است. پرداخت داخل برنامه فعال نیست.</p></div><div class="box"><b>🛡️ ایمنی</b><p class="mut">SOS موقعیت و صدا را برای پشتیبانی می‌فرستد، ولی جای تماس با ۱۱۰ و ۱۱۵ را نمی‌گیرد. بدون اینترنت یا با بسته‌بودن برنامه، ارسال انجام نمی‌شود.</p></div><div class="box"><b>🔒 اطلاعات شما</b><p class="mut">نام، موبایل و شماره‌ی آشنایان روی گوشی خودتان می‌ماند. برای تاکسی، نام، موبایل و مبدأ و مقصد (و برای راننده، پلاک و موقعیت) به سرور می‌رود. هنگام SOS، موقعیت و صدا هم ارسال می‌شود.</p></div>'};
 const p1=V.prof;V.prof=function(){p1.apply(this,arguments);const b=m.querySelector('#pn')&&m.querySelector('#pn').closest(".box").querySelector("button");if(!b)return;
  b.removeAttribute("onclick");b.onclick=()=>{const n=$("pn").value.trim(),p=D($("pp").value).replace(/[\s-]/g,"");if(n.length<2||!/^09\d{9}$/.test(p)){b.textContent="نام یا موبایل درست نیست";return}S.user={name:n,phone:p};save();b.textContent="ذخیره شد ✓"}};
@@ -1399,14 +1399,24 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
  const st={};mine.forEach(r=>st[r.service]=r);
  const locked=k=>st[k]&&(st[k].status==="approved"||st[k].status==="pending");
  const done=mine.map(r=>'<div>'+esc(NM[r.service]||r.service)+' <span class="tag">'+ST[r.status]+'</span></div>'+(r.reason&&r.status==="rejected"?'<div class="mut">دلیل: '+esc(r.reason)+'</div>':"")).join("");
- x.innerHTML=(done?'<div class="box"><b>ثبت‌نام‌های من</b>'+done+'</div>':"")+'<div class="box"><label>تخصص یا خدمت تو چیست؟</label><select id="sp"><option value="">انتخاب کن</option>'+SV.map(g=>'<optgroup label="'+g[0]+'">'+g[1].map(([k,t])=>'<option value="'+k+'"'+(locked(k)?" disabled":"")+'>'+g[0]+' · '+t+'</option>').join("")+'</optgroup>').join("")+'</select><div id="ex"></div></div><div id="dx"></div>';
- $("sp").onchange=()=>{const k=$("sp").value,dx=$("dx"),ex=$("ex");ex.innerHTML="";dx.innerHTML="";if(!k)return;
-  const city=k==="taxi_standard"||k==="taxi_vip",vip=k==="taxi_vip";
-  if(vip)ex.innerHTML='<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div>';
-  if(city&&!locked("taxi_intercity"))ex.innerHTML+='<label style="display:block"><input type="checkbox" id="ic"> بین‌شهری هم کار می‌کنم</label>';
-  const show=()=>docs(dx,$("ic")&&$("ic").checked?[k,"taxi_intercity"]:[k],vips,u);
-  if($("ic"))$("ic").onchange=show;show()}}
-function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean))],paths=need(sel);
+ const top=done?'<div class="box"><b>ثبت‌نام‌های من</b>'+done+'</div>':"";
+ const later=C.slice(1).map(c=>c[1]).filter(n=>n!=="کار من در لیست نیست");
+ const box=(k,t,off,type,name)=>'<label style="display:flex;gap:10px;align-items:center;margin:12px 0"><input type="'+(type||"checkbox")+'" '+(name?'name="'+name+'" ':"")+'value="'+k+'" style="width:22px;height:22px;flex:none;margin:0"'+(off?" disabled":"")+'><span>'+t+'</span></label>';
+ function list(){x.innerHTML=top+'<div class="box"><b>می‌خواهی در چه خدمتی ثبت‌نام کنی؟</b><input id="sq" placeholder="مثلاً: تاکسی"><div id="cats"></div></div>';
+  const cats=$("cats"),all=SV.map((g,i)=>[g[0],i]).concat(later.map(n=>[n,-1]));
+  const draw=()=>{const q=$("sq").value.trim();cats.innerHTML="";all.filter(c=>!q||(c[0]+" "+(c[1]>-1?SV[c[1]][1].map(v=>v[1]).join(" "):"")).includes(q)).forEach(c=>{const b=document.createElement("button");b.className="btn o";b.style.marginTop="8px";b.textContent=c[0];b.onclick=()=>pick(c[0],c[1]);cats.appendChild(b)});if(!cats.firstChild)cats.innerHTML='<p class="mut">چنین خدمتی در فهرست نیست.</p>'};
+  $("sq").oninput=draw;draw()}
+ function pick(title,i){const head=top+'<button class="btn o s" id="bk">→ همهٔ خدمت‌ها</button><div class="box"><b>'+esc(title)+'</b>';
+  if(i<0){x.innerHTML=head+'<p class="mut">ثبت‌نام این خدمت هنوز باز نشده و مدرکی دریافت نمی‌کنیم.</p></div>';$("bk").onclick=list;return}
+  const taxi=i===0,items=SV[i][1].filter(v=>v[0]!=="taxi_intercity");
+  x.innerHTML=head+items.map(([k,t])=>box(k,t+(st[k]&&locked(k)?" ("+ST[st[k].status]+")":""),locked(k))).join("")+(taxi?'<div class="mut">فقط این خودروها VIP هستند: '+esc(vips.join("، ")||"هنوز تعیین نشده")+'</div><div id="area" style="display:none"><b>کجا کار می‌کنی؟</b>'+box("city","داخل شهری",0,"radio","ar")+box("inter","بین‌شهری",0,"radio","ar")+box("both","هر دو",0,"radio","ar")+'</div>':"")+'</div><div id="dx"></div>';
+  $("bk").onclick=list;
+  x.querySelectorAll("input").forEach(el=>el.onchange=()=>{const dx=$("dx");let sel=[...x.querySelectorAll('input[type=checkbox]:checked')].map(c=>c.value);let area="";
+   if(taxi){$("area").style.display=sel.length?"":"none";const r=x.querySelector("input[name=ar]:checked");area=r?r.value:"";if(!area)sel=[];
+    else if(sel.length&&area!=="city"){if(area==="inter"&&!sel.includes("taxi_vip"))sel=[];if(!locked("taxi_intercity"))sel.push("taxi_intercity")}}
+   const key=sel.join()+area;if(dx.dataset.k===key)return;dx.dataset.k=key;dx.innerHTML="";if(sel.length)docs(dx,sel,vips,u,area)})}
+ list()}
+function docs(x,sel,vips,u,area){const groups=[...new Set(sel.map(grp).filter(Boolean))],paths=need(sel);
  x.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+field("rsheba","شماره شبا (به نام خودت، با IR)")+
  groups.map(g=>field("pl_"+g,"پلاک "+gname(g))+(g==="taxi"&&sel.includes("taxi_vip")?'<label>مدل خودرو VIP</label><select id="mo_taxi">'+vips.map(v=>'<option>'+esc(v)+'</option>').join("")+'</select>':field("mo_"+g,"مدل و سال "+gname(g)))).join("")+
  '<p class="mut">عکس‌ها واضح و کامل باشند. فقط مدیر آن‌ها را بررسی می‌کند.</p>'+paths.map(p=>'<label>'+label(p)+'</label><input type="file" accept="image/*" data-p="'+p+'"'+(p.endsWith("selfie")?' capture="user"':"")+'>').join("")+
@@ -1416,9 +1426,10 @@ function docs(x,sel,vips,u){const groups=[...new Set(sel.map(grp).filter(Boolean
   if(groups.some(g=>!$("pl_"+g).value.trim())){er.textContent="پلاک را وارد کن.";return}
   b.disabled=true;try{let n=0;for(const i of x.querySelectorAll("[data-p]")){if(!i.files[0])continue;er.textContent="در حال آپلود عکس "+fa(++n)+"...";await window.BB.doc(i.dataset.p,await small(i.files[0]))}
    for(const g of["",...groups]){const s=sel.filter(k=>grp(k)===g);if(s.length)await window.BB.rpc("bb_apply",{p_name:name,p_phone:phone,p_sheba:sheba,p_services:s,p_plate:g?$("pl_"+g).value:"",p_model:g?$("mo_"+g).value:""})}
+   if(area)try{await window.BB.rpc("bb_driver_modes",{p_city:area!=="inter",p_intercity:area!=="city"})}catch(e){await bbAsk("انتخاب داخل‌شهری/بین‌شهری ذخیره نشد. بعد از تأیید، آن را در «راننده‌ام» بررسی کن.",1)}
    await bbAsk("ثبت شد. منتظر تأیید مدیر بمان.",1);register()}
   catch(e){b.disabled=false;er.textContent=e.message.startsWith("missing:")?"این عکس لازم است: "+label(e.message.slice(8)):e.message==="not_vip_model"?"این خودرو VIP نیست.":"انجام نشد: "+e.message}}}
-const oldDrive=V.drive;V.drive=function(){if(!window.bbReg)return oldDrive.apply(this,arguments);hd("📝 ثبت‌نام رانندگان");m.innerHTML=back+'<div id="rg"></div>';register()};
+const oldDrive=V.drive;V.drive=function(){if(!window.bbReg)return oldDrive.apply(this,arguments);hd("📝 ثبت‌نام متخصصین");m.innerHTML=back+'<div id="rg"></div>';register()};
 async function view(box,a){box.textContent="در حال دریافت عکس‌ها...";const out=document.createDocumentFragment();
  for(const p of need(a.services.map(s=>s.service))){const url=await window.BB.docUrl(a.id+"/"+p);const d=document.createElement("div");d.className="mut";d.textContent=label(p)+(url?"":" — ندارد");if(url){const i=new Image();i.src=url;i.style.cssText="display:block;width:100%";d.appendChild(i)}out.appendChild(d)}box.textContent="";box.appendChild(out)}
 const askReason=()=>new Promise(ok=>{const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;z-index:99999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px";o.innerHTML='<div class="box" style="width:100%;max-width:340px"><b>دلیل رد</b><textarea rows="3"></textarea><button class="btn">ثبت رد</button><button class="btn o">انصراف</button></div>';const t=o.querySelector("textarea"),b=o.querySelectorAll("button"),end=v=>{o.remove();ok(v)};b[0].onclick=()=>{const v=t.value.trim();if(v)end(v);else t.focus()};b[1].onclick=()=>end(null);document.body.appendChild(o)});
@@ -1430,9 +1441,9 @@ const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const l
    a.services.forEach(s=>{c.insertAdjacentHTML("beforeend",'<div style="margin-top:10px">'+esc(NM[s.service])+' <span class="tag">'+ST[s.status]+'</span>'+(s.plate?'<div class="mut">'+esc(s.plate)+" "+esc(s.model||"")+'</div>':"")+'</div>');
     if(s.status==="approved")add("لغو تأیید",async()=>{if(await bbAsk("لغو تأیید "+NM[s.service]+"؟")){await act(s.service,"cancel");load()}},1);
     else{add(s.status==="pending"?"✅ تأیید":"✅ تأیید دوباره",async()=>{await act(s.service,"approve");load()});
-     if(s.status==="pending")add("رد",async()=>{const r=await askReason();if(r===null)return;await act(s.service,"reject",r);load()},1)}});
+     if(s.status==="pending")add("لغو",async()=>{const r=await askReason();if(r===null)return;await act(s.service,"reject",r);load()},1)}});
    const box=document.createElement("div");c.insertAdjacentHTML("beforeend","<br>");add("📄 مدارک",()=>view(box,a),1);
-   add(a.blocked?"رفع مسدودی":"🚫 مسدود کردن",async()=>{if(!await bbAsk((a.blocked?"رفع مسدودی ":"مسدود کردن ")+a.name+"؟"))return;await window.BB.rpc("bb_admin_block",{p_code,p_id:a.id,p_block:!a.blocked});if(!a.blocked)for(const s of a.services)if(s.status==="approved")await act(s.service,"cancel");load()},1);
+   if(a.blocked)add("رفع مسدودی",async()=>{await window.BB.rpc("bb_admin_block",{p_code,p_id:a.id,p_block:false});load()},1);
    c.appendChild(box);list.appendChild(c)})}catch(e){list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message}}
  $("ago").onclick=load};
 if(tab==="home"&&S.user)go("home");
