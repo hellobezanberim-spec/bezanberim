@@ -1340,14 +1340,12 @@ const soon=(t,p)=>'<div class="empty"><div>⏳</div><h3>'+t+'</h3><p class="mut"
 const off=()=>soon("هنوز فعال نیست","ثبت آنلاین این خدمت هنوز راه نیفتاده و درخواستی به کسی ارسال نمی‌شود. فعلاً فقط خودرو آنلاین و دستیار امداد فعال‌اند.");
 const f1=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
  if(it==="خودرو استاندارد"||it==="خودرو VIP"||it==="خودرو بین‌شهری")return f1.apply(this,arguments);
- if(i>=1&&i<=19){if(window.bbReal&&bbReal(i)){bbOrder(i,it||sb[0]);return}
-   f1.apply(this,arguments);
-   if(m.querySelector("input,textarea,select")){const bk=m.querySelector(".back"),n=C[i][1];
-    const sosNote=n==="پزشکی و سلامت"?'<div class="note" style="color:var(--gold)">در وضعیت اضطراری منتظر نمان: <a href="tel:115" style="color:var(--gold)">تماس با اورژانس ۱۱۵</a></div>':n==="دامپزشک"?'<div class="note" style="color:var(--gold)">اگر حال حیوان اضطراری است، فوراً او را به نزدیک‌ترین کلینیک دامپزشکی ببر.</div>':"";
-    m.innerHTML=(bk?bk.outerHTML:back)+sosNote+'<div class="note">این خدمت هنوز فعال نیست. درخواستی ثبت یا ارسال نمی‌شود.</div>'}return}hd(it||sb[0]);m.innerHTML=back+off()};
+ if(i>=1&&i<=19){f1.apply(this,arguments);preview();
+  if(window.bbReal&&bbReal(i)){const x=document.createElement("button");x.type="button";x.className="btn";x.style.marginTop="8px";x.textContent="🔍 ثبت درخواست واقعی روی نقشه";x.onclick=()=>bbOrder(i,it||sb[0]);m.appendChild(x)}return}hd(it||sb[0]);m.innerHTML=back+off()};
 /* فرم‌ها نمایش داده می‌شوند، ولی تا وقتی سرور ندارند چیزی ثبت یا ارسال نمی‌شود */
 const NOSEND="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد.";
-function preview(){const bs=[...m.querySelectorAll("button:not(.back)")];
+function preview(){const sb=m.querySelector('button[onclick^="sub("]');if(sb&&!/انتشار/.test(sb.textContent))return;
+  const bs=[...m.querySelectorAll("button:not(.back)")];
  bs.forEach(b=>{if(/go\('(grp|form|cat|home)'/.test(b.getAttribute("onclick")||""))return;b.onclick=e=>{e.preventDefault();let n=$("nosend");if(!n){b.insertAdjacentHTML("afterend",'<div class="note" id="nosend" role="alert" style="color:var(--gold)"></div>');n=$("nosend")}n.textContent=NOSEND;n.scrollIntoView({block:"center"})}});
  const back1=m.querySelector(".back");if(back1&&m.querySelector("input,textarea"))back1.insertAdjacentHTML("afterend",'<div class="note" style="color:var(--gold)">نسخه‌ی آزمایشی: این درخواست هنوز به کسی ارسال نمی‌شود.</div>')}
 
@@ -1709,6 +1707,85 @@ function paint(){document.querySelectorAll("main .grid button.cat").forEach(func
  if(n===null||b.dataset.ph)return;b.dataset.ph=1;
  load(n,function(src){if(!src)return;var i=new Image();i.className="ph";i.alt="";i.src=src;b.insertBefore(i,b.firstChild);b.classList.add("hasph")})})}
 new MutationObserver(paint).observe(document.querySelector("main"),{childList:true,subtree:true});paint()})();
+</script>
+
+<script>
+/* ---------- فرم‌های درخواست: ثبت واقعی در سرور ---------- */
+(function(){
+const rpc=(n,a)=>window.BB.rpc(n,a||{});
+const ERR={too_many_open:"الان ۵ درخواست باز داری. اول یکی را لغو کن.",too_many:"در یک ساعت گذشته درخواست زیادی ثبت شده. کمی بعد امتحان کن.",bad_input:"نام، موبایل یا توضیحات درست نیست."};
+const why=e=>ERR[e.message]||(/bb_form|bb_pro_mine/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"انجام نشد: "+e.message);
+const info=(f,i,j,k)=>{const c=C[i],sb=c[2][j];let s=sb[0],t=sb[1];const g=t[0]=="g",it=sb[2]?String(sb[2]).split("~")[k]:sb[0];if(g){s=c[3]=="ms"?sb[0]+" · "+it:it;t=t[1]}return{c,s,t,item:it||sb[0]}};
+
+const before=V.form;
+V.form=function(i,j,k){const r=before.apply(this,arguments);
+ const b=m.querySelector('button[onclick^="sub("]');if(!b||tab==="ord")return r;
+ const {c,t}=info(0,i,j,k);if(t==="a")return r;
+ const box=b.closest(".box");
+ box.querySelectorAll(".note").forEach(n=>{
+  if(/قیمت را خود ارائه‌دهنده|قیمت خودکار/.test(n.textContent))n.textContent="هزینه توافقی است و با متخصص هماهنگ می‌شود.";
+  else if(/پرداخت اقساطی/.test(n.textContent))n.textContent="اقساط فعال نیست. پرداخت یک‌جا از داخل اپ، بعد از توافق قیمت و اتصال درگاه بانکی انجام می‌شود.";
+  else if(/پنج‌شنبه و جمعه/.test(n.textContent))n.textContent="پنج‌شنبه و جمعه متخصص‌ها تعطیل‌اند. اطلاعات هویتی فقط به متخصص تأییدشده‌ای که درخواست را قبول کند نشان داده می‌شود."});
+ const im=box.querySelector("#im");if(im){[...im.options].forEach(o=>{if(o.value!=="0")o.remove()});im.value="0"}
+ box.querySelectorAll(".row .mut").forEach(n=>n.textContent="هزینه توافقی");
+ const tot=box.querySelector("#tot");if(tot)tot.closest(".three").style.display="none";
+ if(c[1]==="پزشکی و سلامت")box.insertAdjacentHTML("beforebegin",'<div class="note" style="color:var(--gold)">در وضعیت اضطراری منتظر نمان: <a href="tel:115" style="color:var(--gold)">تماس با ۱۱۵</a></div>');
+ return r};
+
+window.sub=async function(i,j,k){
+ const {c,s,t,item}=info(0,i,j,k),fl=FS[spec(c,s,t)],val=id=>$(id)?D($(id).value.trim()):"";
+ const btn=m.querySelector('button[onclick^="sub("]');
+ let er=m.querySelector("#ferr");if(!er){btn.insertAdjacentHTML("beforebegin",'<div class="note" id="ferr" role="alert" style="color:#ff8a8a"></div>');er=m.querySelector("#ferr")}
+ const fail=x=>{er.textContent=x;er.scrollIntoView({block:"center"})};
+ for(const f of fl){if(f.m||f.f.includes("o")||!$(f.id))continue;const x=val(f.id);
+  if(!x)return fail("«"+f.l+"» را پر کن");
+  if(f.id=="nid"&&!/^\d{10}$/.test(x))return fail("کد ملی باید ۱۰ رقم باشد");
+  if(f.f.includes("n")&&f.id!="nid"&&!(f.id=="km"?+x>=0:+x>0))return fail("«"+f.l+"» باید عدد باشد")}
+ if(spec(c,s,t)=="doc"){const e=dchk(val("dt"),s);if(e)return fail(e)}
+ const fields={};let count=0;
+ btn.closest(".box").querySelectorAll("input,select,textarea").forEach(el=>{
+  if(el.id==="im"||el.type==="file"||el.type==="hidden"||((el.type==="checkbox"||el.type==="radio")&&!el.checked))return;
+  const v=D(String(el.value).trim());if(!v)return;
+  if(/^q\d+$/.test(el.id)){if(+v>0){const sp=el.closest(".row").querySelector("span");fields[sp.firstChild.textContent.trim()]="تعداد "+v;count++}return}
+  const p=el.previousElementSibling;let l=(p&&p.tagName==="LABEL"?p.textContent:el.placeholder||el.id||"مورد").trim();
+  while(l in fields)l+=" ۲";fields[l]=v});
+ if(t=="e"&&!count)return fail("حداقل یک مورد را انتخاب کن");
+ if(typeof PLG!=="undefined"&&PLG){const a=PLG.lat!=null?[PLG.lat,PLG.lng]:PLG;if(Array.isArray(a)&&a.length>1)fields["موقعیت روی نقشه"]=a[0]+","+a[1]}
+ const u=S.user;if(!u)return go("reg");
+ btn.disabled=true;er.textContent="";
+ try{await rpc("bb_form_new",{p_category:c[1],p_item:item,p_city:val("ct")||S.city,p_name:u.name,p_phone:D(u.phone).replace(/[\s-]/g,""),p_fields:fields});
+  await bbAsk("درخواست ثبت شد. تا متخصص تأییدشده‌ای آن را قبول نکند، کسی پیگیری‌اش نمی‌کند. وضعیت را در «درخواست‌ها» ببین.",1);go("jobs")}
+ catch(e){btn.disabled=false;fail(why(e))}
+};
+
+const ST={waiting:"منتظر متخصص",accepted:"قبول شد",done:"انجام شد",canceled:"لغو شد"};
+const call=p=>'<a class="btn o s" href="tel:'+esc(p)+'">📞 تماس</a>';
+const oldJobs=V.jobs;let gen=0;
+V.jobs=function(){oldJobs.apply(this,arguments);const my=++gen;m.insertAdjacentHTML("beforeend",'<div id="fj"></div>');
+ const host=$("fj");let last="",timer;
+ async function load(){
+  if(my!==gen||tab!=="jobs"||!host.isConnected)return clearInterval(timer);
+  try{const [mine,jobs,open]=await Promise.all([rpc("bb_form_mine"),rpc("bb_form_jobs"),rpc("bb_form_open")]);
+   const key=JSON.stringify([mine,jobs,open]);if(key===last)return;last=key;host.innerHTML="";
+   const section=(title,list,draw)=>{host.insertAdjacentHTML("beforeend","<h3>"+title+"</h3>"+(list.length?"":'<p class="mut">موردی نیست.</p>'));
+    list.forEach(a=>{const d=document.createElement("div");d.className="box";d.innerHTML="<b>"+esc(a.item)+'</b><div class="mut">'+esc(a.city)+" · "+esc(new Date(a.created_at).toLocaleString("fa-IR"))+"</div>";draw(a,d);host.appendChild(d)})};
+   const act=(d,text,fn,ask,o)=>{const x=document.createElement("button");x.type="button";x.className="btn s"+(o?" o":"");x.textContent=text;x.onclick=async()=>{if(ask&&!await bbAsk(ask))return;x.disabled=true;try{await fn();last="";load()}catch(e){x.disabled=false;bbAsk(why(e),1)}};d.appendChild(x);d.append(" ")};
+   section("درخواست‌های فرم من",mine,(a,d)=>{d.insertAdjacentHTML("beforeend",'<span class="tag">'+ST[a.status]+"</span>");
+    if(a.status==="accepted")d.insertAdjacentHTML("beforeend","<div>"+esc(a.provider_name)+" · "+esc(a.provider_phone)+"</div>"+call(a.provider_phone));
+    if(a.status==="waiting"||a.status==="accepted")act(d,"لغو",()=>rpc("bb_form_cancel",{p_id:a.id}),"درخواست لغو شود؟",1)});
+   if(jobs.length)section("کارهای فرم که قبول کرده‌ام",jobs,(a,d)=>{d.insertAdjacentHTML("beforeend","<div>"+esc(a.name)+" · "+esc(a.phone)+"</div>"+Object.entries(a.fields).map(([l,v])=>"<div><span class=\"mut\">"+esc(l)+":</span> "+esc(String(v))+"</div>").join("")+call(a.phone)+" ");
+    act(d,"انجام شد",()=>rpc("bb_form_finish",{p_id:a.id,p_done:true}),"کار تمام شده؟");
+    act(d,"انصراف",()=>rpc("bb_form_finish",{p_id:a.id,p_done:false}),"انصراف می‌دهی؟",1)});
+   if(open.length)section("درخواست‌های فرم برای من",open,(a,d)=>{
+    act(d,"قبول می‌کنم",async()=>{const u=S.user;if(!u)return go("reg");if(!await rpc("bb_form_accept",{p_id:a.id,p_name:u.name,p_phone:D(u.phone).replace(/[\s-]/g,"")}))await bbAsk("این درخواست دیگر در دسترس نیست.",1)});
+    act(d,"رد",()=>rpc("bb_form_skip",{p_id:a.id}),"این درخواست رد شود؟",1)});
+  }catch(e){host.innerHTML='<div class="note">'+esc(why(e))+"</div>";last=""}
+ }
+ load();timer=setInterval(load,8000)};
+
+const oldProf=V.prof;
+V.prof=function(){const r=oldProf.apply(this,arguments);m.insertAdjacentHTML("beforeend",'<button class="btn" onclick="go(\'jobs\')">📋 درخواست‌های من</button>');return r};
+})();
 </script>
 </body>
 </html>
