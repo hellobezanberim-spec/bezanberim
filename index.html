@@ -1208,11 +1208,32 @@ function fab(){let b=$("sosfab");const on=!!S.user&&(!!al||(trip&&Date.now()-tri
  if(!b){b=document.createElement("button");b.id="sosfab";b.setAttribute("aria-label","SOS");b.style.cssText="position:fixed;left:12px;bottom:96px;z-index:60;width:68px;height:68px;border-radius:50%;border:2px solid #fff;background:#c62828;color:#fff;font:700 18px Vazirmatn,Tahoma,sans-serif;box-shadow:0 4px 14px #000a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none";b.textContent="SOS";b.oncontextmenu=e=>e.preventDefault();document.body.appendChild(b);bind(b,0)}
  b.style.display="block";if(b.dataset.st!==style()){bind(b,0)}}
 const style=()=>(S.safe||{}).style||"hold";
+/* الگوی دلخواه: لمس‌های پشت‌سرهم یک دسته‌اند؛ مکث حدود یک ثانیه دسته‌ی تازه می‌سازد */
+const PSHORT=600,PEND=2500;
+const addTap=(g,gap)=>{if(!g.length||gap>PEND)return[1];if(gap>PSHORT)return g.concat(1);const n=g.slice();n[n.length-1]++;return n};
+const patText=p=>p&&p.length?p.map(n=>fa(n)+" لمس").join("، مکث، "):"";
+const patOk=p=>Array.isArray(p)&&p.reduce((a,b)=>a+b,0)>=2;
+let R={g:[],last:0,first:null,tm:null};
+window.sfSt=v=>{SF.st=v;const p=$("patbox");if(p)p.style.display=v=="pat"?"block":"none";R={g:[],last:0,first:null,tm:null};
+ if(S.safe&&(v!="pat"||patOk(SF.pat))){S.safe.style=v;S.safe.pat=SF.pat;save()}};
+window.sfRec=e=>{e.preventDefault();const t=Date.now();clearTimeout(R.tm);R.g=addTap(R.g,t-R.last);R.last=t;
+ const say=s=>{const m=$("patmsg");if(m)m.textContent=s};say(patText(R.g));
+ R.tm=setTimeout(()=>{const g=R.g;R.g=[];R.last=0;if(!$("patmsg"))return;
+  if(!patOk(g)||g.reduce((a,b)=>a+b,0)>8){R.first=null;say("الگو باید بین ۲ تا ۸ لمس باشد. دوباره بزن.");return}
+  if(!R.first){R.first=g;say("ثبت شد: "+patText(g)+" — حالا برای تأیید، همین را دوباره بزن.");return}
+  if(R.first.join()!==g.join()){R.first=null;say("دو بار یکی نبود. از اول بزن.");return}
+  R.first=null;SF.pat=g;if(S.safe){S.safe.style="pat";S.safe.pat=g;save()}say("✓ الگوی تو ذخیره شد: "+patText(g))},PEND)};
 function bind(b,demo){let tm=null,last=0;b.dataset.st=style();b.onpointerdown=b.onpointerup=b.onpointerleave=b.onpointercancel=b.onclick=null;
  const open=()=>{if(!demo&&al){panel();return true}return false};
- if(style()=="hold"){const label=b.textContent;
+ if(style()=="hold"||(style()=="pat"&&!patOk((S.safe||{}).pat))){const label=b.textContent;
   b.onpointerdown=()=>{if(open())return;b.textContent="…";clearTimeout(tm);tm=setTimeout(()=>{b.textContent=label;sosGo(demo)},3000)};
   b.onpointerup=b.onpointerleave=b.onpointercancel=()=>{clearTimeout(tm);b.textContent=label}}
+ else if(style()=="pat"&&patOk((S.safe||{}).pat)){const label=b.textContent;let g=[],prev=0,down=false;
+  const stop=()=>{clearTimeout(tm);down=false;b.textContent=label};
+  b.onpointerdown=()=>{if(open())return;down=true;tm=setTimeout(()=>{down=false;g=[];b.textContent=label;sosGo(demo)},3000)};
+  b.onpointerup=()=>{if(!down)return;stop();const t=Date.now();g=addTap(g,t-prev);prev=t;if(g.join()===S.safe.pat.join()){g=[];sosGo(demo)}};
+  b.onpointerleave=b.onpointercancel=stop}
+ else if(style()=="tap")b.onclick=()=>{if(open())return;sosGo(demo)};
  else b.onclick=()=>{if(open())return;const t=Date.now();if(t-last<600){last=0;sosGo(demo)}else last=t}}
 
 function ov(html){let o=$("sosov");if(!o){o=document.createElement("div");o.id="sosov";o.style.cssText="position:fixed;inset:0;z-index:3000;background:#000e;overflow:auto;display:flex;padding:16px";document.body.appendChild(o)}o.innerHTML='<div class="box" style="max-width:420px;width:100%;margin:auto">'+html+'</div>'}
@@ -1278,14 +1299,15 @@ function finish(){if(!al)return;LS.set("bbsosend",al.id);al=null;persist();stopM
 /* صفحه‌ی تنظیمات ایمنی */
 V.safe=function(){nav.style.display="none";hd("🛡️ ایمنی من");const n=SF.n;let h="";
  if(n==0)h='<div class="box"><b>🆘 دکمه‌ی SOS</b><p>وقتی راننده سفر را قبول کند، دکمه‌ی قرمز SOS برای مسافر و راننده پیدا می‌شود. با زدن آن:</p><p>📍 موقعیت به سرور ارسال و به‌روز می‌شود<br>🎙️ صدا ضبط و برای پشتیبانی ارسال می‌شود<br>🚨 هشدار در پنل پشتیبانی ثبت می‌شود<br>📞 تماس با ۱۱۰ با یک لمس<br>💬 پیامک آماده برای آشنایان (ارسالش با خودت)</p><div class="note">بدون اینترنت، هشدار به سرور نمی‌رسد؛ ولی تماس و پیامک کار می‌کنند. برنامه باید باز بماند.</div></div><button class="btn" onclick="sfN(1)">ادامه</button>';
- if(n==1)h='<div class="box"><b>روش زدن دکمه</b><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="hold"?"checked":"")+' onchange="SF.st=\'hold\';if(S.safe){S.safe.style=SF.st;save()}"> نگه داشتن ۳ ثانیه</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="dbl"?"checked":"")+' onchange="SF.st=\'dbl\';if(S.safe){S.safe.style=SF.st;save()}"> دو بار لمس سریع</label><div class="mut">بعد از زدن، ۵ ثانیه وقت داری لغوش کنی.</div></div><div class="box"><b>آشنایان من (۳ نفر)</b>'+[1,2,3].map(i=>'<input inputmode="numeric" placeholder="موبایل آشنای '+["اول","دوم","سوم"][i-1]+'" value="'+esc(SF["c"+i])+'" oninput="SF.c'+i+'=this.value">').join("")+'</div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(2)">ادامه</button>';
+ if(n==1)h='<div class="box"><b>روش زدن دکمه</b><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="tap"?"checked":"")+' onchange="sfSt(\'tap\')"> یک بار لمس</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="hold"?"checked":"")+' onchange="sfSt(\'hold\')"> نگه داشتن ۳ ثانیه</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="dbl"?"checked":"")+' onchange="sfSt(\'dbl\')"> دو بار لمس سریع</label><label style="display:block;margin:10px 0"><input type="radio" name="sst" '+(SF.st=="pat"?"checked":"")+' onchange="sfSt(\'pat\')"> الگوی دلخواه من</label><div id="patbox" style="display:'+(SF.st=="pat"?"block":"none")+'"><div class="mut">الگویت را روی دکمه‌ی زیر بزن (مثلاً دو لمس، حدود یک ثانیه مکث، یک لمس) و دست بردار.</div><button id="patpad" onpointerdown="sfRec(event)" style="width:100%;height:90px;border-radius:45px;border:2px solid #f2b84b;background:#222;color:#fff;font:700 18px Vazirmatn,Tahoma,sans-serif;margin:8px 0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">اینجا بزن</button><div id="patmsg" class="mut">'+(patOk(SF.pat)?"الگوی فعلی: "+patText(SF.pat):"")+'</div><div class="mut">نگه داشتن ۳ ثانیه هم همیشه کار می‌کند.</div></div><div class="mut">بعد از زدن، ۵ ثانیه وقت داری لغوش کنی.</div></div><div class="box"><b>آشنایان من (۳ نفر)</b>'+[1,2,3].map(i=>'<input inputmode="numeric" placeholder="موبایل آشنای '+["اول","دوم","سوم"][i-1]+'" value="'+esc(SF["c"+i])+'" oninput="SF.c'+i+'=this.value">').join("")+'</div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(2)">ادامه</button>';
  if(n==2)h='<div class="box"><b>قبول ضبط صدا و موقعیت</b><p>فقط وقتی SOS بزنی، صدا و موقعیت گوشی ضبط و روی سرور برنامه ذخیره می‌شود. مدیر برنامه به آن دسترسی دارد و ممکن است در اختیار مراجع قانونی قرار گیرد.</p><label style="display:block"><input type="checkbox" id="sck"> قبول دارم.</label></div><div id="sfe" class="note" style="color:#ff8a8a;display:none"></div><button class="btn" onclick="sfN(3)">ثبت</button>';
- if(n==3)h='<div class="box"><b>یک بار تمرین کن</b><div class="mut">'+(style()=="hold"?"دکمه را ۳ ثانیه نگه دار.":"دو بار سریع لمس کن.")+' فقط تمرین است و چیزی ارسال نمی‌شود. اگر مرورگر اجازه‌ی موقعیت و میکروفون خواست، قبول کن.</div><button id="sfp" style="width:100%;height:100px;border-radius:50px;border:0;background:#c33;color:#fff;font-size:22px;font-weight:700;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">SOS تمرینی</button></div><button class="btn o" id="perm" style="margin-bottom:10px">اجازه‌ی موقعیت و میکروفون را همین حالا بده</button><div id="pm" class="mut"></div><button class="btn" onclick="SF.n=0;go(\'home\')">ورود به برنامه</button>';
+ if(n==3)h='<div class="box"><b>یک بار تمرین کن</b><div class="mut">'+({hold:"دکمه را ۳ ثانیه نگه دار.",pat:"الگوی خودت را بزن: "+patText((S.safe||{}).pat)+".",tap:"دکمه را یک بار لمس کن."}[style()]||"دو بار سریع لمس کن.")+' فقط تمرین است و چیزی ارسال نمی‌شود. اگر مرورگر اجازه‌ی موقعیت و میکروفون خواست، قبول کن.</div><button id="sfp" style="width:100%;height:100px;border-radius:50px;border:0;background:#c33;color:#fff;font-size:22px;font-weight:700;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none">SOS تمرینی</button></div><button class="btn o" id="perm" style="margin-bottom:10px">اجازه‌ی موقعیت و میکروفون را همین حالا بده</button><div id="pm" class="mut"></div><button class="btn" onclick="SF.n=0;go(\'home\')">ورود به برنامه</button>';
  m.innerHTML=(S.safe?BR:"")+h;
  if(n==3){bind($("sfp"),1);$("perm").onclick=async()=>{let a="❌",g="❌";try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());a="✅"}catch(e){}await new Promise(ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(()=>{g="✅";ok()},()=>ok(),{timeout:10000}):ok());const p=$("pm");if(p)p.textContent="میکروفون "+a+" · موقعیت "+g}}};
-window.sfN=function(n){if(n==1&&S.safe&&!SF.c1){SF.st=S.safe.style;SF.c1=S.safe.c1||"";SF.c2=S.safe.c2||"";SF.c3=S.safe.c3||""}const e=$("sfe"),bad=t=>{e.textContent=t;e.style.display="block"};
+window.sfN=function(n){if(n==1&&S.safe&&!SF.c1){SF.st=S.safe.style;SF.pat=S.safe.pat;SF.c1=S.safe.c1||"";SF.c2=S.safe.c2||"";SF.c3=S.safe.c3||""}const e=$("sfe"),bad=t=>{e.textContent=t;e.style.display="block"};
+ if(n==2&&SF.st=="pat"&&!patOk(SF.pat))return bad("اول الگوی خودت را دو بار بزن تا ذخیره شود");
  if(n==2){const c=[SF.c1,SF.c2,SF.c3].map(x=>D(x||"").replace(/[\s-]/g,""));[SF.c1,SF.c2,SF.c3]=c;if(c.some(x=>!/^09\d{9}$/.test(x)))return bad("هر سه شماره باید مثل 09121234567 باشند");if(new Set(c).size<3)return bad("سه شماره باید با هم فرق داشته باشند")}
- if(n==3){if(!$("sck").checked)return bad("برای ادامه باید قبول کنی");S.safe={style:SF.st,c1:SF.c1,c2:SF.c2,c3:SF.c3,ts:Date.now()};save()}
+ if(n==3){if(!$("sck").checked)return bad("برای ادامه باید قبول کنی");S.safe={style:SF.st,pat:SF.pat,c1:SF.c1,c2:SF.c2,c3:SF.c3,ts:Date.now()};save()}
  SF.n=n;V.safe()};
 
 const g0=go;go=function(){g0.apply(this,arguments);fab()};
