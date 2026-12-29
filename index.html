@@ -1581,5 +1581,20 @@ const old=V.cat;V.cat=function(i){old.apply(this,arguments);const c=C[i],m=docum
 };
 })();
 </script>
+<script>
+/* بخش جدای خدمات خودرو: کارواش، تعویض روغن، پیک بنزین */
+(function(){
+let svc=false;const re=/^(کارواش|تعویض روغن و سرویس)$/,el=id=>document.getElementById(id);
+window.openSvc=()=>{svc=true;go("cat",0)};
+window.openCars=()=>{svc=false;go("cat",0)};
+const h=V.home;V.home=function(){svc=false;h.apply(this,arguments);const g=el("m").querySelector(".grid");
+ if(g&&!el("svcb"))g.insertAdjacentHTML("beforeend",'<button class="cat" id="svcb" onclick="openSvc()">🧽<br>خدمات خودرو</button>')};
+const c=V.cat;V.cat=function(i){c.apply(this,arguments);const box=el("cl");if(i!==0||!box)return;
+ [...box.children].forEach(x=>{if(re.test(x.textContent.trim())!==svc)x.style.display="none"});
+ if(svc){hd("خدمات خودرو");box.insertAdjacentHTML("beforeend",'<button class="btn o" style="margin-top:8px" disabled>⛽ پیک بنزین · به‌زودی (بعد از مجوز)</button>')}};
+const card=el("m").querySelector('[onclick="go(\'cat\',0)"]');if(card)card.setAttribute("onclick","openCars()");
+if(el("m").querySelector(".grid"))go("home");
+})();
+</script>
 </body>
 </html>
