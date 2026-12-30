@@ -1745,7 +1745,8 @@ window.sub=async function(i,j,k){
  if(spec(c,s,t)=="doc"){const e=dchk(val("dt"),s);if(e)return fail(e)}
  const fields={};let count=0;
  btn.closest(".box").querySelectorAll("input,select,textarea").forEach(el=>{
-  if(el.id==="im"||el.type==="file"||el.type==="hidden"||((el.type==="checkbox"||el.type==="radio")&&!el.checked))return;
+  if(el.id==="im"){fields["روش پرداخت"]=el.value;return}
+  if(el.type==="file"||el.type==="hidden"||((el.type==="checkbox"||el.type==="radio")&&!el.checked))return;
   const v=D(String(el.value).trim());if(!v)return;
   if(/^q\d+$/.test(el.id)){if(+v>0){const sp=el.closest(".row").querySelector("span");fields[sp.firstChild.textContent.trim()]="تعداد "+v;count++}return}
   const p=el.previousElementSibling;let l=(p&&p.tagName==="LABEL"?p.textContent:el.placeholder||el.id||"مورد").trim();
@@ -1789,5 +1790,40 @@ V.prof=function(){const r=oldProf.apply(this,arguments);m.insertAdjacentHTML("be
 })();
 </script>
 <style>.grid .cat>span{display:flex!important;align-items:center;justify-content:center;width:66px;height:66px;margin:0 auto 6px;border-radius:20px;background:linear-gradient(#fff,#e9ecf3);box-shadow:0 3px 0 #9a6d16,0 6px 12px #0008;font-size:42px!important;line-height:1;opacity:1!important;filter:none!important;color:#000!important;-webkit-text-fill-color:initial!important;text-shadow:none!important;transform:none!important}</style>
+<script>
+/* روش پرداخت + ثبت واقعی آگهی ملک و خودرو با تأیید مدیر */
+(function(){
+const el=id=>document.getElementById(id);
+const x=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const rpc=(n,a)=>window.BB.rpc(n,a||{});
+const why=e=>/bb_ad_/.test(e.message)?"بخش آگهی هنوز روی سرور فعال نشده است.":/bad_code/.test(e.message)?"کد مدیر درست نیست.":"انجام نشد: "+e.message;
+const AD=i=>C[i]&&(C[i][3]==="re"||C[i][3]==="car");
+const form=V.form;V.form=function(i){const r=form.apply(this,arguments),box=el("m");
+ const im=el("im");
+ if(im){im.innerHTML='<option>نقدی</option><option>کارت‌به‌کارت</option><option>کارت کشیدن (کارت‌خوان)</option><option disabled>آنلاین (به‌زودی)</option>';
+  im.addEventListener("change",e=>e.stopImmediatePropagation(),true);
+  box.querySelectorAll(".note").forEach(n=>{if(/اقساط|یک‌جا/.test(n.textContent))n.textContent="پرداخت بعد از توافق قیمت، به خود متخصص: نقدی، کارت‌به‌کارت یا کارت‌خوان. پرداخت آنلاین به‌زودی."});}
+ const btn=box.querySelector('button[onclick^="sub("]');
+ if(!btn||!AD(i)||!/انتشار/.test(btn.textContent))return r;
+ box.querySelectorAll(".note").forEach(n=>{if(/نسخه‌ی آزمایشی|تا پایان چت/.test(n.textContent))n.remove()});
+ btn.insertAdjacentHTML("beforebegin",'<div class="note">آگهی بعد از تأیید مدیر نمایش داده می‌شود. موبایل شما در آگهی دیده می‌شود؛ آدرس فقط برای مدیر.</div><div class="note" id="ader" role="alert"></div>');
+ btn.onclick=async e=>{e.preventDefault();const u=S.user;if(!u)return go("reg");const er=el("ader"),f={};
+  btn.closest(".box").querySelectorAll("input,select,textarea").forEach(q=>{if(q.id==="im"||["file","hidden","checkbox","radio"].includes(q.type))return;const v=q.value.trim(),p=q.previousElementSibling;if(v)f[(p&&p.tagName==="LABEL"?p.textContent:q.placeholder||q.id).trim()]=v});
+  if(Object.keys(f).length<3){er.textContent="مشخصات آگهی را کامل پر کن.";return}
+  btn.disabled=true;er.textContent="در حال ثبت...";
+  try{await rpc("bb_ad_new",{p_kind:C[i][3],p_city:S.city,p_name:u.name,p_phone:D(u.phone).replace(/[\s-]/g,""),p_fields:f});er.textContent="✅ ثبت شد و منتظر تأیید مدیر است."}
+  catch(err){btn.disabled=false;er.textContent=why(err)}};
+ return r};
+const card=(a,admin)=>'<div class="box"><b>'+x(Object.values(a.fields)[0])+'</b>'+Object.entries(a.fields).map(([k,v])=>'<div class="mut">'+x(k)+': '+x(v)+'</div>').join("")+'<div>'+x(a.city)+' · '+x(a.name)+' · <a href="tel:'+x(a.phone)+'">'+x(a.phone)+'</a></div>'+(admin?'<div class="mut">'+(a.approved?"✅ منتشر شده":"⏳ منتظر تأیید")+'</div><button class="btn s" data-id="'+x(a.id)+'" data-ok="1">تأیید</button> <button class="btn o s" data-id="'+x(a.id)+'" data-ok="0">حذف</button>':'')+'</div>';
+async function list(kind,i){hd("آگهی‌ها");const m=el("m");
+ m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div id="adl">...</div><div class="box"><input id="adc" type="password" placeholder="کد مدیر آگهی"><button class="btn o s" id="adm">بررسی آگهی‌ها (مدیر)</button></div>';
+ const out=el("adl"),show=(rows,admin)=>out.innerHTML=rows.length?rows.map(a=>card(a,admin)).join(""):'<div class="note">هنوز آگهی نیست.</div>';
+ let code="";const admin=async()=>show(await rpc("bb_ad_admin",{p_code:code,p_kind:kind}),true);
+ el("adm").onclick=async()=>{code=el("adc").value;try{await admin()}catch(e){out.textContent=why(e)}};
+ out.onclick=async e=>{const b=e.target.closest("[data-id]");if(!b)return;try{await rpc("bb_ad_set",{p_code:code,p_id:+b.dataset.id,p_ok:b.dataset.ok==="1"});await admin()}catch(err){out.textContent=why(err)}};
+ try{show(await rpc("bb_ad_list",{p_kind:kind,p_city:S.city}))}catch(e){out.textContent=why(e)}}
+const cat=V.cat;V.cat=function(i){cat.apply(this,arguments);if(!AD(i))return;const b=document.createElement("button");b.className="btn";b.textContent="📋 دیدن آگهی‌ها";b.onclick=()=>list(C[i][3],i);const at=el("m").querySelector(".back");at?at.after(b):el("m").prepend(b)};
+})();
+</script>
 </body>
 </html>
