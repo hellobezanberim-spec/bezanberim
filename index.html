@@ -1348,7 +1348,7 @@ const NOSEND="ثبت آنلاین این خدمت هنوز فعال نیست؛ �
 function preview(){const sb=m.querySelector('button[onclick^="sub("]');if(sb&&!/انتشار/.test(sb.textContent))return;
   const bs=[...m.querySelectorAll("button:not(.back)")];
  bs.forEach(b=>{if(/go\('(grp|form|cat|home)'/.test(b.getAttribute("onclick")||""))return;b.onclick=e=>{e.preventDefault();let n=$("nosend");if(!n){b.insertAdjacentHTML("afterend",'<div class="note" id="nosend" role="alert" style="color:var(--gold)"></div>');n=$("nosend")}n.textContent=NOSEND;n.scrollIntoView({block:"center"})}});
- const back1=m.querySelector(".back");if(back1&&m.querySelector("input,textarea"))back1.insertAdjacentHTML("afterend",'<div class="note" style="color:var(--gold)">نسخه‌ی آزمایشی: این درخواست هنوز به کسی ارسال نمی‌شود.</div>')}
+ }
 
 V.wk=V.taxi=V.map=function(){hd("خدمات");m.innerHTML=back+off()};
 V.ads=function(){hd("تبلیغ کار");m.innerHTML=soon("هنوز فعال نیست","انتشار و دیدن آگهی بعد از راه‌اندازی سرور آن فعال می‌شود.")};
@@ -1531,6 +1531,10 @@ const oneSpot=V.ord;
 V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.skey))return oneSpot.apply(this,arguments);
   hd(p.item);const need=/^(moto|truck_)/.test(p.skey);
   m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="row"><button class="btn s" id="of">📍 مبدأ</button><button class="btn o s" id="ot">🏁 مقصد</button><button class="btn o s" id="og">موقعیت من</button></div><div id="sb"></div><div class="bbmap" id="om"></div><button class="btn o" id="ob">⛶ نقشه‌ی بزرگ</button><div id="ox"></div><div class="note" id="oe" style="display:none;color:#ff8a8a"></div>';
+  const u0=S.user||{},driver=/^driver_/.test(p.skey),F=(id,l,v,a)=>'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'>';
+  if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><div class="mut">بیمه هنوز در برنامه فعال نیست؛ با پیک توافق کنید.</div></div>');
+  if(driver)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box">'+F("sn","نام و نام خانوادگی",u0.name)+F("nc","کد ملی","",'inputmode="numeric" maxlength="10"')+'<label><input type="checkbox" id="gr" style="width:auto"> از راننده سفته یا چک ضمانت می‌خواهم</label></div>');
+  const val=id=>$(id)?$(id).value.trim():"";
   const el=$("om"),ox=$("ox");let map=null,from=null,to=null,tt="",mode="from",mf=null,mt=null,line=null,seq=0;
   const alive=()=>tab==="ord"&&document.body.contains(el);
   const err=t=>{const e=$("oe");if(!e)return;e.textContent=t;e.style.display=t?"block":"none"};
@@ -1544,8 +1548,14 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
     ox.innerHTML='<div class="note">'+(trip?window.BB.info(trip)+"<br>":"")+'کرایه: توافقی (پیش از شروع با متخصص توافق کن)</div><button class="btn" id="os">ثبت درخواست</button>';
     $("os").onclick=send}
   async function send(){const b=this,u=S.user;if(!u)return go("reg");b.disabled=true;err("");
-    const note=to?"مقصد: "+String(tt).slice(0,200)+" 📌"+to[0].toFixed(6)+","+to[1].toFixed(6):"";
-    try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:u.name,p_phone:D(u.phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
+    let note=to?"مقصد: "+String(tt).slice(0,200)+" 📌"+to[0].toFixed(6)+","+to[1].toFixed(6):"",name=u.name,phone=u.phone;
+   const stop=t=>{b.disabled=false;err(t)};
+   if(need){name=val("sn");phone=val("sp");if(!name||!val("sa")||!val("rn")||!val("ra"))return stop("نام و آدرس فرستنده و گیرنده را کامل کن.");
+    if(![phone,val("rp")].every(v=>/^09\d{9}$/.test(D(v).replace(/[\s-]/g,""))))return stop("شماره تماس درست نیست.");
+    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+($("ins").checked?"\nدرخواست بیمه بسته":"")}
+   if(driver){name=val("sn");if(!name||!/^\d{10}$/.test(D(val("nc"))))return stop("نام و کد ملی ۱۰ رقمی را درست وارد کن.");
+    note+="\nکد ملی: "+D(val("nc"))+($("gr").checked?"\nسفته یا چک ضمانت می‌خواهم":"")}
+    try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:D(phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
     catch(e){b.disabled=false;err(errText(e))}}
   const set=(q,label)=>{if(mode==="from"){from=q;setMode("to")}else{to=q;tt=label||"روی نقشه"}if(map)map.panTo(q);err("");show()};
   $("of").onclick=()=>setMode("from");$("ot").onclick=()=>setMode("to");
@@ -1900,6 +1910,12 @@ function paint(){document.querySelectorAll(".cat>span,nav button>b").forEach(fun
  var i=new Image();i.className="ei";i.alt="";i.src=src;el.textContent="";el.appendChild(i)})}
 new MutationObserver(paint).observe(document.documentElement,{childList:true,subtree:true});paint();
 })();
+</script>
+<script>
+(function(){const f=V.form;V.form=function(i,j){const sb=C[i]&&C[i][2][j];if(!sb||sb[0]!=="استخدام نیرو")return f.apply(this,arguments);
+ hd(sb[0]);const F=(l,a)=>'<label>'+l+'</label><input '+(a||"")+'>';
+ m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div class="box">'+F("نام و نام خانوادگی")+F("نام پدر")+F("کد ملی",'inputmode="numeric" maxlength="10"')+F("تحصیلات")+'<label>تجربه کاری یا رزومه</label><textarea rows="4"></textarea><div class="mut">مدارک بعد از توافق دو طرف رد و بدل می‌شود.</div><button class="btn" id="hs">ثبت</button><div class="note" id="he" role="alert"></div></div>';
+ m.querySelector("#hs").onclick=()=>{m.querySelector("#he").textContent="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد."}}})();
 </script>
 </body>
 </html>
