@@ -1952,5 +1952,30 @@ V.carad=function(k){hd(T[k]);const m=document.getElementById("m"),ci=C.findIndex
 if(typeof tab!=="undefined"&&tab==="home")go("home");
 })();
 </script>
+<script>
+/* چهار فرم راننده: ذخیره روی سرور، فقط مدیر می‌بیند */
+(function(){
+const en=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+const K={"ساعتی درون‌شهری":["hourly","ساعت شروع,ساعت پایان,مبدأ,مقصد"],"سفر بین‌شهری":["intercity","شهر مبدأ,شهر مقصد,تاریخ حرکت,ساعت حرکت"],
+"ماهانه و دائمی":["monthly","ساعت کاری,روزهای کاری,تاریخ شروع همکاری,محدوده فعالیت"],"مراسم و عروسی":["event","تاریخ مراسم,ساعت شروع و پایان,محل مراسم,مقصد یا مسیر"]};
+const f0=V.form;V.form=function(i,j,k){const r=f0.apply(this,arguments),s=C[i]&&C[i][2][j];if(!s||s[0]!=="راننده برای ماشین من")return r;
+ const title=String(s[2]).split("~")[k],t=K[title];if(!t)return r;const kind=t[0],m=document.getElementById("m");
+ const inp=(l,id)=>'<label>'+l+'</label><input id="'+(id||"")+'" data-l="'+l+'" maxlength="100">';
+ m.innerHTML='<button class="back" onclick="go(\'home\')">→ بازگشت</button><div class="note">ثبت‌نام راننده. کد ملی و شبا فقط برای مدیر است و منتشر نمی‌شود. کمیسیون بزن بریم ۱۰٪ است.</div><div class="box" id="df4">'
+ +inp("نام و نام خانوادگی","fn")+inp("کد ملی","fi")+inp("شماره موبایل","fp")+(kind==="event"?"":inp(kind==="monthly"?"شماره شبا":"شماره شبا (اختیاری)","fs"))
+ +'<label>گواهینامه</label><select id="fl"><option value="">انتخاب کن</option><option>دارد</option><option>ندارد</option></select>'+t[1].split(",").map(l=>inp(l)).join("")
+ +'<label>دریافت دستمزد</label><select id="fy"><option>نقدی</option><option>کارت‌به‌کارت</option><option>کارت کشیدن</option><option disabled>آنلاین (به‌زودی)</option></select><div class="note" id="fe" role="alert"></div><button class="btn" id="fb">ثبت</button></div>';
+ const $=id=>document.getElementById(id),say=x=>$("fe").textContent=x;
+ $("fb").onclick=async function(){const d={name:$("fn").value.trim(),nid:en($("fi").value),phone:en($("fp").value),licence:$("fl").value,pay:$("fy").value};
+  if(!d.name)return say("نام را بنویس.");if(!/^\d{10}$/.test(d.nid))return say("کد ملی باید ۱۰ رقم باشد.");if(!/^09\d{9}$/.test(d.phone))return say("شماره موبایل درست نیست.");
+  if(d.licence!=="دارد")return say("بدون گواهینامه ثبت نمی‌شود.");
+  if($("fs")){const h=en($("fs").value).replace(/\s/g,"").toUpperCase();if(h&&!/^IR\d{24}$/.test(h))return say("شبا باید IR و ۲۴ رقم باشد.");if(!h&&kind==="monthly")return say("شماره شبا لازم است.");d.sheba=h}
+  for(const q of $("df4").querySelectorAll("[data-l]"))if(!q.id){if(!q.value.trim())return say(q.dataset.l+" را بنویس.");d[q.dataset.l]=q.value.trim()}
+  this.disabled=true;say("در حال ثبت...");
+  try{await window.BB.rpc("bb_drv_new",{p_kind:kind,p_data:d});say("✅ ثبت شد و منتظر بررسی مدیر است.")}
+  catch(e){this.disabled=false;say(/bb_drv/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"ثبت نشد. دوباره امتحان کن.")}};
+ return r};
+})();
+</script>
 </body>
 </html>
