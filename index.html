@@ -1872,5 +1872,21 @@ const cat=V.cat;V.cat=function(i){cat.apply(this,arguments);if(!AD(i))return;con
  #app>main .bbmap:not(.bbnav):not(.full){width:100%!important;max-width:1040px!important;box-sizing:border-box}
 }
 </style>
+<script>
+/* ویندوز ۷ و ۸ بعضی شکلک‌ها را ندارند؛ برای پنج دکمه آیکون نقاشی‌شده می‌گذاریم */
+(function(){
+ if(!/Windows NT 6\./.test(navigator.userAgent))return;
+ var I={"پزشکی و سلامت":'<path d="M5 3v6a5 5 0 0010 0V3M10 14v2a5 5 0 0010 0v-2"/><circle cx="20" cy="12" r="2"/>',
+ "بیمه و حسابداری":'<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM8 8h8M8 12h8M8 16h5"/>',
+ "املاک":'<path d="M2 11l6-6 6 6M4 10v10h8V10M13 8l3-3 6 6M20 10v10h-8"/>',
+ "خرید و فروش":'<path d="M3 17v-5l3-6h12l3 6v5zM3 12h18M6 17v3M18 17v3M7 14.5h1M16 14.5h1"/>',
+ "خدمات خودرو":'<path d="M15 3a5 5 0 00-4.6 7L3 17.5 6.5 21l7.5-7.4A5 5 0 0021 7l-3.5 3-3.5-3.5L17 3z"/>'};
+ var m=document.getElementById("m");
+ function paint(){[].forEach.call(m.querySelectorAll(".grid button"),function(b){
+   var s=b.querySelector("span");if(!s||s.querySelector("svg.w7"))return;
+   for(var k in I)if(b.textContent.indexOf(k)>-1){s.innerHTML='<svg class="w7" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#14161f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle">'+I[k]+'</svg>';break}})}
+ new MutationObserver(paint).observe(m,{childList:true,subtree:true});paint();
+})();
+</script>
 </body>
 </html>
