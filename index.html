@@ -1532,7 +1532,7 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
   hd(p.item);const need=/^(moto|truck_)/.test(p.skey);
   m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="row"><button class="btn s" id="of">📍 مبدأ</button><button class="btn o s" id="ot">🏁 مقصد</button><button class="btn o s" id="og">موقعیت من</button></div><div id="sb"></div><div class="bbmap" id="om"></div><button class="btn o" id="ob">⛶ نقشه‌ی بزرگ</button><div id="ox"></div><div class="note" id="oe" style="display:none;color:#ff8a8a"></div>';
   const u0=S.user||{},driver=/^driver_/.test(p.skey),F=(id,l,v,a)=>'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'>';
-  if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label>نوع مرسوله</label><select id="pt"><option value="">انتخاب کن</option><option>پاکت و مدارک</option><option>پوشاک</option><option>لوازم برقی</option><option>موبایل و دیجیتال</option><option>مواد غذایی</option><option>گل و شیرینی</option><option>لوازم شکستنی</option><option>لوازم خانه</option><option>قطعات خودرو</option><option>سایر</option></select><label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><label>مبلغ پوشش بیمه</label><select id="pc"><option value="">انتخاب نشده</option><option>تا ۱۰ میلیون تومان</option><option>تا ۲۰ میلیون تومان</option><option>تا ۳۰ میلیون تومان</option></select><div class="mut">بیمه هنوز فعال نیست و بسته بیمه نمی‌شود؛ این انتخاب فقط به پیک نشان داده می‌شود.</div></div>');
+  if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><div class="mut">بیمه هنوز در برنامه فعال نیست؛ با پیک توافق کنید.</div></div>');
   if(driver)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box">'+F("sn","نام و نام خانوادگی",u0.name)+F("nc","کد ملی","",'inputmode="numeric" maxlength="10"')+'<label><input type="checkbox" id="gr" style="width:auto"> از راننده سفته یا چک ضمانت می‌خواهم</label></div>');
   const val=id=>$(id)?$(id).value.trim():"";
   const el=$("om"),ox=$("ox");let map=null,from=null,to=null,tt="",mode="from",mf=null,mt=null,line=null,seq=0;
@@ -1552,8 +1552,7 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
    const stop=t=>{b.disabled=false;err(t)};
    if(need){name=val("sn");phone=val("sp");if(!name||!val("sa")||!val("rn")||!val("ra"))return stop("نام و آدرس فرستنده و گیرنده را کامل کن.");
     if(![phone,val("rp")].every(v=>/^09\d{9}$/.test(D(v).replace(/[\s-]/g,""))))return stop("شماره تماس درست نیست.");
-    if(!val("pt"))return stop("نوع مرسوله را انتخاب کن.");
-    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+"\nنوع مرسوله: "+val("pt")+($("ins").checked||val("pc")?"\nدرخواست بیمه بسته (فعال نیست): "+(val("pc")||"مبلغ انتخاب نشده"):"")}
+    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+($("ins").checked?"\nدرخواست بیمه بسته":"")}
    if(driver){name=val("sn");if(!name||!/^\d{10}$/.test(D(val("nc"))))return stop("نام و کد ملی ۱۰ رقمی را درست وارد کن.");
     note+="\nکد ملی: "+D(val("nc"))+($("gr").checked?"\nسفته یا چک ضمانت می‌خواهم":"")}
     try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:D(phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
@@ -1917,6 +1916,41 @@ new MutationObserver(paint).observe(document.documentElement,{childList:true,sub
  hd(sb[0]);const F=(l,a)=>'<label>'+l+'</label><input '+(a||"")+'>';
  m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div class="box">'+F("نام و نام خانوادگی")+F("نام پدر")+F("کد ملی",'inputmode="numeric" maxlength="10"')+F("تحصیلات")+'<label>تجربه کاری یا رزومه</label><textarea rows="4"></textarea><div class="mut">مدارک بعد از توافق دو طرف رد و بدل می‌شود.</div><button class="btn" id="hs">ثبت</button><div class="note" id="he" role="alert"></div></div>';
  m.querySelector("#hs").onclick=()=>{m.querySelector("#he").textContent="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد."}}})();
+</script>
+<script>
+/* خدمات خودرو + سه آگهی خودرو (تأیید با همان کد مدیر آگهی) */
+(function(){
+const N="خدمات خودرو",MOVE=["امداد خودرو","کارواش","تعویض روغن و سرویس"];
+const src=C.find(c=>c[1]==="سرویس‌های سفر");
+if(src&&!C.some(c=>c[1]===N)){const moved=src[2].filter(s=>MOVE.includes(s[0]));src[2]=src[2].filter(s=>!MOVE.includes(s[0]));C.push(["🛠️",N,moved])}
+const T=["خودرو بدون راننده (اجاره)","درخواست راننده برای خودروی من","ارائه خودرو با راننده"];
+const F=[["مدت اجاره","تاریخ شروع","محدوده تحویل","مبلغ اجاره","مبلغ ودیعه"],["تمام‌وقت یا پاره‌وقت","دستمزد پیشنهادی","مدت همکاری","تاریخ شروع","محدوده فعالیت"],["نوع خدمات","محدوده فعالیت","قیمت پیشنهادی"]];
+const CAR=["نوع خودرو","برند و مدل","سال ساخت","رنگ"];
+const cat=V.cat;V.cat=function(i){const r=cat.apply(this,arguments);if(C[i]&&C[i][1]===N)document.getElementById("m").insertAdjacentHTML("beforeend",T.map((t,k)=>'<button class="btn o" style="margin-top:8px" onclick="go(\'carad\','+k+')">📣 '+t+'</button>').join(""));return r};
+const fa2en=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const num=v=>{const p=fa2en(v).split(/[\/\-.]/).map(Number);return p.length===3&&p[0]>1300&&p[1]>=1&&p[1]<=12&&p[2]>=1&&p[2]<=31?p[0]*10000+p[1]*100+p[2]:0};
+const today=()=>num(new Intl.DateTimeFormat("en-US-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(x=>["year","month","day"].includes(x.type)).sort((a,b)=>["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(x=>x.value).join("/"));
+const inp=(l,id)=>'<label>'+l+'</label><input '+(id?'id="'+id+'" ':'')+'data-l="'+l+'" maxlength="80">';
+const yn=(l,id)=>'<label>'+l+'</label><select id="'+id+'" data-l="'+l+'"><option value="">انتخاب کن</option><option>دارد</option><option>ندارد</option></select>';
+V.carad=function(k){hd(T[k]);const m=document.getElementById("m"),ci=C.findIndex(c=>c[1]===N);
+ m.innerHTML='<button class="back" onclick="go(\'cat\','+ci+')">→ بازگشت</button><div class="note">آگهی بعد از تأیید مدیر در بخش «خرید و فروش خودرو» نمایش داده می‌شود. نام و موبایل شما دیده می‌شود. کد ملی و پلاک نگیر و ننویس. مدارک توسط بزن بریم بررسی نشده است.</div><div class="box" id="cf">'
+ +inp("نام یا نام شرکت","cn")+CAR.concat(F[k]).map(l=>inp(l)).join("")
+ +yn("کارت خودرو","c1")+yn("بیمه‌نامه","c2")+inp("پایان اعتبار بیمه (مثلاً ۱۴۰۶/۰۳/۰۱)","c3")+yn("کارت سوخت","c4")+yn("معاینه فنی","c5")
+ +(k===2?yn("گواهینامه راننده","c6"):'<div class="note">خودرو را فقط به کسی بده که گواهینامهٔ معتبرش را دیده‌ای.</div>')
+ +inp("توضیحات")+'<div class="note" id="ce" role="alert"></div><button class="btn" id="cs">انتشار آگهی</button></div>';
+ const $=id=>document.getElementById(id),er=$("ce");
+ $("cs").onclick=async function(){const u=S.user;if(!u)return go("reg");const say=t=>er.textContent=t;
+  if(!$("cn").value.trim()||!m.querySelector('[data-l="برند و مدل"]').value.trim())return say("نام و برند خودرو را بنویس.");
+  if($("c2").value!=="دارد")return say("بدون بیمه‌نامه آگهی منتشر نمی‌شود.");
+  const d=num($("c3").value);if(!d)return say("تاریخ بیمه را مثل ۱۴۰۶/۰۳/۰۱ بنویس.");if(d<today())return say("بیمه‌نامه تمام شده است.");
+  if(k===2&&$("c6").value!=="دارد")return say("بدون گواهینامه آگهی منتشر نمی‌شود.");
+  const f={"نوع آگهی":T[k]};$("cf").querySelectorAll("[data-l]").forEach(q=>{if(q.value.trim())f[q.dataset.l]=q.value.trim()});
+  if(/(^|\D)\d{10}(\D|$)/.test(fa2en(Object.values(f).join(" | "))))return say("کد ملی یا عدد ۱۰ رقمی در آگهی ننویس.");
+  this.disabled=true;say("در حال ثبت...");
+  try{await window.BB.rpc("bb_ad_new",{p_kind:"car",p_city:S.city,p_name:$("cn").value.trim(),p_phone:D(u.phone).replace(/[\s-]/g,""),p_fields:f});say("✅ ثبت شد و منتظر تأیید مدیر است.")}
+  catch(e){this.disabled=false;say("ثبت نشد: "+e.message)}}};
+if(typeof tab!=="undefined"&&tab==="home")go("home");
+})();
 </script>
 </body>
 </html>
