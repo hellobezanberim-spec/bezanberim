@@ -1859,5 +1859,18 @@ const cat=V.cat;V.cat=function(i){cat.apply(this,arguments);if(!AD(i))return;con
  arrange();
 })();
 </script>
+<style id="pcwidth">
+/* کامپیوتر: منو، کادرها، دکمه‌ها و نقشه در همه‌ی صفحه‌ها یک عرض دارند */
+@media(min-width:900px){
+ #app>#n{width:calc(100% - 60px)!important;max-width:1040px!important;margin-inline:auto!important;box-sizing:border-box}
+ #app>main{scrollbar-gutter:stable both-edges;overflow-x:hidden}
+ #app>main>*{width:100%;max-width:1040px!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box}
+ #app>main>select[hidden]{display:none}
+ #app>main>.back{display:block;text-align:right}
+ /* دکمه‌های کنار هم، ردیف را کامل و مساوی پر می‌کنند؛ تک‌دکمه‌ی جست‌وجو کوچک می‌ماند */
+ #app>main div>button:first-of-type:not(:last-of-type),#app>main div>button:first-of-type~button{flex:1 1 0;min-height:46px}
+ #app>main .bbmap:not(.bbnav):not(.full){width:100%!important;max-width:1040px!important;box-sizing:border-box}
+}
+</style>
 </body>
 </html>
