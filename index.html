@@ -1825,5 +1825,39 @@ async function list(kind,i){hd("آگهی‌ها");const m=el("m");
 const cat=V.cat;V.cat=function(i){cat.apply(this,arguments);if(!AD(i))return;const b=document.createElement("button");b.className="btn";b.textContent="📋 دیدن آگهی‌ها";b.onclick=()=>list(C[i][3],i);const at=el("m").querySelector(".back");at?at.after(b):el("m").prepend(b)};
 })();
 </script>
+<style id="homeorder">
+#m .top3{display:flex;gap:8px;margin-bottom:10px}
+#m .top3>button{flex:1 1 0;width:auto;min-width:0;margin:0}
+#m .menu2{display:none}
+@media(min-width:900px){
+ #m>.top3,#m>.menu2,#m>.reqbtn,#m>.sosc,#m>.grid{width:100%;max-width:1040px;margin-inline:auto;box-sizing:border-box}
+ #m>.menu2,#m>.reqbtn{height:64px;margin-top:0;margin-bottom:12px}
+ #m>.menu2{display:flex;padding:0;align-items:stretch}
+ #app.homepc>#n{display:none!important}
+}
+</style>
+<script>
+/* ترتیب صفحه‌ی اصلی: سه دکمه، منو (فقط کامپیوتر)، درخواست‌ها، دسته‌ها، امداد */
+(function(){
+ var m=document.getElementById("m"),n=document.getElementById("n"),app=document.getElementById("app");
+ function menu(c){var h=n.innerHTML;if(c.dataset.h!==h){c.dataset.h=h;c.innerHTML=h;
+   [].forEach.call(c.children,function(b,i){b.removeAttribute("onclick");b.onclick=function(){n.children[i].click()}})}}
+ function arrange(){
+  var g=m.querySelector(":scope>.grid"),sos=m.querySelector(":scope>.sosc"),wk=m.querySelector("#wk");
+  var req=[].filter.call(m.querySelectorAll(":scope>button"),function(b){return b.textContent.indexOf("درخواست‌ها")>-1})[0];
+  if(!g||!sos||!wk||!req){app.classList.remove("homepc");return}
+  var top=wk.parentNode;
+  var reg=[].filter.call(m.querySelectorAll(":scope>div:not(.top3):not(.sosc):not(.grid)>button"),function(b){return b.textContent.indexOf("ثبت‌نام")>-1})[0];
+  if(reg){var old=reg.parentNode;top.insertBefore(reg,wk);if(!old.children.length)old.remove()}
+  top.classList.add("top3");
+  var c=m.querySelector(":scope>.menu2");
+  if(!c){c=document.createElement("nav");c.className="menu2";req.classList.add("reqbtn");
+   m.insertBefore(top,m.firstChild);top.after(c);c.after(req);m.appendChild(sos)}
+  menu(c);app.classList.add("homepc")}
+ new MutationObserver(arrange).observe(m,{childList:true,subtree:true});
+ new MutationObserver(arrange).observe(n,{childList:true,subtree:true,attributes:true,characterData:true});
+ arrange();
+})();
+</script>
 </body>
 </html>
