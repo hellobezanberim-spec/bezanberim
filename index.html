@@ -213,7 +213,7 @@ DEF=[["بازدید و تعیین هزینه (هزینه‌ی نهایی بعد 
 const tar=s=>s.startsWith("برق")?T1:s.startsWith("لوله")?T2:s.startsWith("قفل")?T3:s.startsWith("نقاش و")?T4:DEF;
 function calcE(s){const it=tar(s);let t=0;it.forEach((x,q)=>t+=x[1]*(+D($("q"+q).value)||0));$("tot").textContent=fa(t)+" تومان";return t}
 const FR={
-doc:"a:نام پزشک یا مطب (جستجو)|;@LOC;n:نام و نام خانوادگی بیمار|;nid:کد ملی|n;ins:شماره بیمه|no;dt:تاریخ نوبت|d",
+doc:"a:نام پزشک یا مطب (جستجو)|;n:نام و نام خانوادگی بیمار|;nid:کد ملی|n;ins:شماره بیمه|no;dt:تاریخ نوبت|d",
 law:"n:نام و نام خانوادگی|;nid:کد ملی|n;cs:شماره پرونده (در صورت نیاز)|o;sn:شماره ثنا یا کد رهگیری (در صورت نیاز)|o;b:توضیحات|t",
 job1:"n:نام و نام خانوادگی|;nid:کد ملی|n;ed:مدرک تحصیلی|;fl:رشته یا شغل مورد نظر|;rs:رزومه کاری|t",
 job2:"a:عنوان شغل|;b:شرح کار و شرایط|t;ed:مدرک یا مهارت مورد نیاز|o;p:حقوق ماهانه (تومان)|n",
@@ -238,7 +238,7 @@ const lb=document.createElement("button");lb.className="loc";lb.onclick=()=>go("
 go=function(t,a,b,c){tab=t;nav.style.display=t=="reg"?"none":"flex";lb.style.display=t=="reg"?"none":"block";lb.textContent="📍 "+S.city;
 const act=["cat","grp","form","rules","loc"].includes(t)?(t=="rules"?"prof":"home"):t=="chat"?"msgs":t;
 nav.innerHTML=TABS.map(x=>`<button class="${x[0]==act?"on":""}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}${x[0]=="msgs"&&unread()?`<i class="dot">${fa(unread())}</i>`:""}</button>`).join("");V[t](a,b,c);m.scrollTop=0};
-V.loc=function(){hd("انتخاب شهر");m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="box">${LS()}<button class="btn" onclick="S.ostan=$('po').value;S.city=$('ct').value.replace(/[^\u0600-\u06FFa-zA-Z0-9 \u200c-]/g,'').trim()||S.city;save();go('home')">تأیید</button></div><div class="note">هر جا سفر کردی، شهر را عوض کن؛ راننده، تعمیرکار یا نظافتچی همان‌جا درخواست می‌گیرد. برای نوبت پزشک در شهر دیگر، شهر پزشک را داخل فرم نوبت انتخاب کن.</div>`;fillC(S.city)};
+V.loc=function(){hd("انتخاب شهر");m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="box">${LS()}<button class="btn" onclick="S.ostan=$('po').value;S.city=$('ct').value.replace(/[^\u0600-\u06FFa-zA-Z0-9 \u200c-]/g,'').trim()||S.city;save();go('home')">تأیید</button></div><div class="note">هر جا سفر کردی، شهر را عوض کن؛ راننده، تعمیرکار یا نظافتچی همان‌جا درخواست می‌گیرد.</div>`;fillC(S.city)};
 V.cat=function(i){const c=C[i];hd(c[1]);m.innerHTML=`<button class="back" onclick="go('home')">→ بازگشت</button><div class="grid g2">${c[2].map((s,j)=>`<button class="cat" onclick="go('${s[1][0]=="g"?"grp":"form"}',${i},${j})">${s[0]}<small>${TN[s[1]]}</small></button>`).join("")}</div>`};
 V.grp=function(i,j){const c=C[i],s=c[2][j];hd(s[0]);m.innerHTML=`<button class="back" onclick="go('cat',${i})">→ ${esc(c[1])}</button><div class="grid g2">${s[2].split("~").map((x,k)=>`<button class="cat" onclick="go('form',${i},${j},${k})">${x}</button>`).join("")}</div>`};
 V.form=function(i,j,k){const c=C[i],sb=c[2][j];let s=sb[0],t=sb[1];const g=t[0]=="g";if(g){const it=sb[2].split("~")[k];s=c[3]=="ms"?sb[0]+" · "+it:it;t=t[1]}
@@ -247,7 +247,7 @@ if(t=="s"){m.innerHTML=bk+`<div class="empty"><div>⏳</div><h3>به‌زودی<
 if(t=="f"&&!LIVE.includes(S.city)){const key=s+S.city,on=S.notify.includes(key);m.innerHTML=bk+`<div class="empty"><div>🚫</div><h3>الان راننده‌ای در ${esc(S.city)} نیست</h3><p class="mut">وقتی راننده اومد خبرت می‌کنیم.</p><button class="btn" onclick="S.notify.push('${key}');save();this.textContent='ثبت شد ✓'" ${on?"disabled":""}>${on?"ثبت شد ✓":"خبرم کن"}</button></div>`;return}
 const key=spec(c,s,t),fl=FS[key],hasP=fl.some(f=>f.id=="p");
 m.innerHTML=bk+`<div class="box"><div class="mut">${key=="doc"?"":"شهر: "+esc(S.city)+" · "}${TN[t]}</div>${N[key]?`<div class="note">${N[key]}</div>`:""}${fl.map(f=>f.m=="@LOC"?LS():f.m=="@ITEMS"?tar(s).map((x,q)=>`<div class="row" style="margin-bottom:8px"><span>${x[0]}<div class="mut">${fa(x[1])} تومان</div></span><input id="q${q}" type="number" min="0" value="${tar(s)==DEF?1:0}" style="width:80px;margin:0" oninput="calcE('${s}')"></div>`).join("")+`<div class="three box"><div class="t"><span>جمع</span><span id="tot"></span></div></div>`:`<label>${f.l}${f.f.includes("o")?" (اختیاری)":""}</label>${f.f.includes("t")?`<textarea id="${f.id}" rows="3"></textarea>`:`<input id="${f.id}" ${f.f.includes("d")?'type="date"':f.f.includes("n")?'inputmode="numeric"':""}>`}`).join("")}${!hasP&&t!="e"&&t!="a"?`<div class="note">${key=="law"&&t=="q"?"قیمت را وکیل بعد از بررسی پیشنهاد می‌دهد.":"قیمت را خود ارائه‌دهنده تعیین کرده: "+fa(150000+j*10000)+" تومان"}</div>`:""}${t!="a"&&t!="f"?INST:""}<button class="btn" onclick="sub(${i},${j},${k===undefined?"undefined":k})">${t=="a"?"انتشار آگهی":"ثبت درخواست"}</button></div>`;
-if(key=="doc")fillC(S.city);if(t=="e")calcE(s)};
+if(t=="e")calcE(s)};
 function sub(i,j,k){const c=C[i],sb=c[2][j];let s=sb[0],t=sb[1];if(t[0]=="g"){const it=sb[2].split("~")[k];s=c[3]=="ms"?sb[0]+" · "+it:it;t=t[1]}
 const key=spec(c,s,t),fl=FS[key],v=id=>$(id)?D($(id).value.trim()):"",er=x=>{m.insertAdjacentHTML("afterbegin",`<div class="note" style="color:#ff8a8a">${x}</div>`)};
 for(const f of fl){if(f.m||f.f.includes("o"))continue;const x=v(f.id);if(!x)return er("«"+f.l+"» را پر کن");if(f.id=="nid"&&!/^\d{10}$/.test(x))return er("کد ملی باید ۱۰ رقم باشد");if(f.f.includes("n")&&f.id!="nid"&&!(f.id=="km"?+x>=0:+x>0))return er("«"+f.l+"» باید عدد باشد")}
@@ -1448,7 +1448,7 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
   x.innerHTML=head+(busy?'<p class="mut">درخواستت در انتظار تأیید مدیر است.</p>':'<div class="mut">در چه کاری فعالیت می‌کنی؟</div>'+all.map(n=>box(esc(n),esc(n))).join(""))+'</div><div id="dx"></div>';$("bk").onclick=list;
   x.querySelectorAll("input[type=checkbox]").forEach(el=>el.onchange=()=>{const dx=$("dx"),sel=()=>[...x.querySelectorAll("input[type=checkbox]:checked")].map(q=>q.value);if(!sel().length){dx.innerHTML="";return}if(dx.firstChild)return;
    const paths=["national_front","national_back","selfie","business_license"];
-   dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+(title==="خدمات فنی و تعمیرات"?'<p class="mut">بعد از تأیید، نام و شماره‌ات برای تماس به مشتری‌ها نشان داده می‌شود.</p>':"")+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
+   dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+(title==="خدمات فنی و تعمیرات"?'<p class="mut">بعد از تأیید، نام و شماره‌ات برای تماس به مشتری‌ها نشان داده می‌شود.</p>':"")+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+(d==="selfie"?' capture="user"':"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
        const med=title==="پزشکی و سلامت",law=title==="حقوقی و پیگیری مجاز",LW=["وکالت و پیگیری پرونده","تنظیم قرارداد و لایحه"];let at=null;
     if(med||law){$("rs").insertAdjacentHTML("beforebegin",'<label>آدرس '+(law?"دفتر وکالت / محل کار":"مطب / محل کار")+'</label><input id="cad" maxlength="200"><div class="mut">'+(law?"برای وکالت و تنظیم قرارداد، محل دفتر را روی نقشه لمس کن.":"مطب را روی نقشه لمس کن. پرستارِ بدون مطب، آدرس و نقشه را خالی بگذارد.")+'</div><div class="bbmap" id="cmap"></div><button class="btn o s" id="cgps">📍 الان در محل کار هستم</button>');
      const set=clinicMap($("cmap"),null,q=>at=q);$("cgps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(g=>{at=[g.coords.latitude,g.coords.longitude];set(at)},()=>{$("re").textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})}
@@ -1537,7 +1537,7 @@ const oldCat=V.cat;V.cat=function(i){const c=C[i];if(!c||i!==0)return oldCat.app
 V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.item);
  m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="note">محل خدمت را روی نقشه بزن.</div><div class="bbmap" id="om"></div><button class="btn o" id="og">📍 موقعیت من</button><div class="box"><label>نام</label><input id="on" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="op" inputmode="tel" value="'+esc(u.phone||"")+'"><label>مشکل یا توضیح</label><textarea id="ot" rows="3" maxlength="500" placeholder="مثلاً: ماشینم روشن نمی‌شود"></textarea><p class="mut">نام، موبایل و محل دقیق فقط به متخصص تأییدشده‌ای که درخواست را قبول کند نشان داده می‌شود.</p><button class="btn" id="os">🔍 جست‌وجوی متخصص</button><div class="mut" id="oe"></div></div>';
  const med=p.skey==="پزشکی و سلامت";
- if(med){$("os").insertAdjacentHTML("beforebegin",'<label>آدرس شما (اختیاری)</label><input id="oa" maxlength="200"><button class="btn o" id="cb">📍 لوکیشن مطب</button><div id="cl"></div><div class="bbmap" id="cm" style="display:none"></div>');
+ if(med){$("os").insertAdjacentHTML("beforebegin",'<button class="btn o" id="cb">📍 لوکیشن مطب</button><div id="cl"></div><div class="bbmap" id="cm" style="display:none"></div>');
   let set=null;$("cb").onclick=async()=>{const l=$("cl");l.textContent="در حال دریافت...";try{const d=await rpc("bb_clinic_list",{p_item:p.item});if(!d.length){l.textContent="هنوز مطب تأییدشده‌ای برای این تخصص ثبت نشده است.";return}
     l.innerHTML="";const show=c=>{$("cm").style.display="block";const q=[c.lat,c.lng];if(set)set(q);else set=clinicMap($("cm"),q);$("cn").innerHTML=esc(c.name)+" · "+esc(c.address)+'<br><a href="https://www.google.com/maps?q='+Number(c.lat)+","+Number(c.lng)+'" target="_blank" rel="noopener">مسیریابی</a>'};
     d.forEach(c=>{const b=document.createElement("button");b.className="btn o s";b.textContent=c.name;b.onclick=()=>show(c);l.appendChild(b)});l.insertAdjacentHTML("beforeend",'<div class="mut" id="cn"></div>');show(d[0])}catch(e){l.textContent="دریافت نشد: "+e.message}}}
@@ -1548,7 +1548,7 @@ V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.it
  $("os").onclick=async()=>{const b=$("os"),er=$("oe"),name=$("on").value.trim(),phone=D($("op").value).replace(/[\s-]/g,"");
   if(!name||!/^09\d{9}$/.test(phone)){er.textContent="نام یا موبایل درست نیست.";return}
   if(!at){er.textContent="اول محل را روی نقشه مشخص کن.";return}
-  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:[med&&$("oa").value.trim()?"آدرس: "+$("oa").value.trim():"",$("ot").value.trim()].filter(Boolean).join("\n")});go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
+  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:["",$("ot").value.trim()].filter(Boolean).join("\n")});go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
 /* پیک، وانت، راننده و امداد خودرو: همان چیدمان صفحه‌ی خودرو (مبدأ و مقصد) */
 const oneSpot=V.ord;
 V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.skey))return oneSpot.apply(this,arguments);
@@ -2131,7 +2131,7 @@ new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
 (function(){const prev=V.form;V.form=function(i,j){const r=prev.apply(this,arguments),c=C[i],sb=c&&c[2][j],m=document.getElementById("m");
  const law=c&&c[1]==="حقوقی و پیگیری مجاز";
  if(!sb||!(c[1]==="پزشکی و سلامت"||law&&["وکالت و پیگیری پرونده","تنظیم قرارداد و لایحه"].includes(sb[0]))||m.querySelector("#kb"))return r;
- const sb1=m.querySelector('button[onclick^="sub("]');if(sb1)sb1.insertAdjacentHTML("beforebegin",'<label>آدرس شما (اختیاری)</label><input maxlength="200">');
+ 
  const box=document.createElement("div");box.className="box";box.innerHTML='<button type="button" class="btn o" id="kb">📍 لوکیشن '+(law?"دفتر وکیل":"مطب / محل")+'</button><div id="kl" class="mut"></div><div class="bbmap" id="km" style="display:none"></div>';m.appendChild(box);
  const q=s=>box.querySelector(s);let set=null;
  q("#kb").onclick=async()=>{const l=q("#kl");l.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_office_list",{p_service:c[1],p_item:sb[0]});
@@ -2157,6 +2157,65 @@ new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
  const q=box.querySelector("#tls");box.querySelector("#tl").onclick=async()=>{q.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_tech_list",{p_item:it});
   q.innerHTML=d&&d.length?d.map(x=>'<a class="btn o s" href="tel:'+esc(x.phone)+'">📞 '+esc(x.name)+'</a>').join(" "):"هنوز متخصص تأییدشده‌ای برای «"+esc(it)+"» ثبت نشده است."}catch(e){q.textContent="دریافت نشد؛ دوباره امتحان کن."}};
  return r}})();
+</script>
+<script>
+/* فرم دامپزشک، یک نقشه در هر فرم */
+(function(){
+const M=()=>document.getElementById("m");
+const L=(t,h)=>'<label>'+t+'</label>'+h;
+const prev=V.form;V.form=function(i,j,k){const r=prev.apply(this,arguments),c=C[i],sb=c&&c[2][j],m=M();if(!sb)return r;
+  const send=m.querySelector('button[onclick^="sub("]');if(!send)return r;const box=send.closest(".box");
+  if(c[3]==="vet"){
+    const pay=box.querySelector("#im");if(!pay)return r;
+    let stop=pay.previousElementSibling;if(!stop||stop.tagName!=="LABEL")stop=pay;
+    const old=[...box.children];for(const el of old){if(el===stop)break;if(el.matches("label,input,textarea,select,datalist"))el.remove()}
+    box.querySelectorAll(".note").forEach(n=>{if(/قیمت/.test(n.textContent))n.remove()});
+    const visit=sb[0]==="ویزیت در محل",date=sb[1]==="b";
+    stop.insertAdjacentHTML("beforebegin",
+      (date?'<input type="hidden" id="n" value="'+esc((S.user||{}).name||"-")+'">':"")+
+      L("نام دامپزشک (اختیاری)",'<input id="vd" maxlength="80">')+
+      L("نوع حیوان",'<select id="vk"><option value="">انتخاب کن</option><option>🐦 پرنده</option><option>🐶 حیوان خانگی (سگ، گربه، خرگوش و...)</option><option>🐄 دام (گاو، گوسفند، اسب و...)</option><option>🐠 آبزی (ماهی، لاک‌پشت آبی و...)</option><option>سایر</option></select>')+
+      L("سن (چند ماه یا چند سال)",'<input id="va" maxlength="30" placeholder="مثلاً ۳ ماه یا ۲ سال">')+
+      L("اسم حیوان (اگر دارد)",'<input id="vn" maxlength="50">')+
+      L("تاریخ تولد (اگر می‌دانی)",'<input id="vb" maxlength="10" placeholder="مثلاً ۱۴۰۳/۰۵/۱۲">')+
+      (date?L("تاریخ نوبت",'<input id="dt" type="date">'):"")+
+      (visit?L("آدرس محل ویزیت",'<input id="vadr" maxlength="200">'):""));
+    return r}
+  const fm=m.querySelector("#fm"),adr=m.querySelector("#wpl");if(!fm||!adr)return r;
+  if(String(sb[2]||"").split("~")[k]==="مکانیک خودرو"){const l=adr.previousElementSibling;if(l)l.remove();adr.remove()}
+  else{fm.style.display="none";box.querySelectorAll('button[onclick^="getG("],button[onclick="placeG()"],#gn').forEach(x=>x.style.display="none")}
+  return r};
+const sub0=window.sub;window.sub=function(i){
+  if(C[i][3]==="vet"){const m=M(),need=[["vk","نوع حیوان"],["va","سن حیوان"],["vadr","آدرس محل ویزیت"]];
+    for(const [id,n] of need){const e=m.querySelector("#"+id);if(e&&!e.value.trim()){bbAsk("«"+n+"» را پر کن",1);return}}}
+  return sub0.apply(this,arguments)};
+})();
+</script>
+<script>
+/* عکس متخصص: با دوربین گرفته می‌شود و فقط به مشتریِ درخواستِ قبول‌شده نشان داده می‌شود (photos.sql) */
+(function(){
+if(!window.BB||!window.BB.rpc)return;
+const raw=window.BB.rpc,num=p=>D(String(p||"")).replace(/[\s-]/g,"");
+const thumb=file=>new Promise((ok,no)=>{const i=new Image(),u=URL.createObjectURL(file);i.onerror=no;i.onload=()=>{const c=document.createElement("canvas"),n=Math.min(i.width,i.height);c.width=c.height=240;
+  c.getContext("2d").drawImage(i,(i.width-n)/2,(i.height-n)/2,n,n,0,0,240,240);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.7))};i.src=u});
+const send=phone=>S.photo&&phone?raw("bb_photo_set",{p_phone:num(phone),p_img:S.photo}):Promise.resolve();
+const want=new Set(),cache=new Map();
+window.BB.rpc=async function(n,a){
+  if(/^bb_(order_accept|form_accept|pro_apply|apply)$/.test(n)&&a&&a.p_phone)try{await send(a.p_phone)}catch(e){}
+  const r=await raw.apply(this,arguments);
+  if(/^bb_(order_mine|form_mine|my_ride)$/.test(n))[].concat(r||[]).forEach(x=>{if(x&&/accepted|arrived|started|riding|ongoing/.test(x.status)){const p=x.pphone||x.provider_phone||x.driver_phone;if(p){want.add(num(p));setTimeout(paint,100)}}});
+  return r};
+function paint(){document.querySelectorAll('#m a[href^="tel:"]').forEach(a=>{const p=num(a.getAttribute("href").slice(4));if(!want.has(p)||a.dataset.ph)return;a.dataset.ph="1";
+  if(!cache.has(p))cache.set(p,raw("bb_photo_of",{p_phone:p}).catch(()=>{cache.delete(p);return null}));
+  cache.get(p).then(src=>{if(typeof src!=="string"||!src.startsWith("data:image/jpeg;base64,")){return}const i=new Image();i.src=src;i.alt="عکس متخصص";i.style.cssText="display:block;width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #f2b84b;margin:8px auto";a.before(i)})})}
+new MutationObserver(paint).observe(document.getElementById("m"),{childList:true,subtree:true});
+document.addEventListener("change",async e=>{const t=e.target;if(!t.matches||!t.matches('input[type=file][data-p="personal/selfie"]')||!t.files[0])return;try{S.photo=await thumb(t.files[0]);save()}catch(x){}});
+const prof=V.prof;V.prof=function(){const r=prof.apply(this,arguments);if(!S.user)return r;
+  document.getElementById("m").insertAdjacentHTML("beforeend",'<div class="box" id="myph"><b>📷 عکس من (مخصوص متخصص‌ها)</b><div class="mut">وقتی درخواستی را قبول کنی، مشتری این عکس را می‌بیند.</div><img alt="" style="width:110px;height:110px;border-radius:50%;margin:8px auto;display:none"><label class="btn o" style="display:block;text-align:center">گرفتن عکس با دوربین<input type="file" accept="image/*" capture="user" hidden></label><div class="mut" role="status"></div></div>');
+  const b=document.getElementById("myph"),img=b.querySelector("img"),msg=b.querySelector("[role=status]"),show=()=>{if(S.photo){img.src=S.photo;img.style.display="block"}};show();
+  b.querySelector("input").onchange=async function(){if(!this.files[0])return;msg.textContent="در حال ذخیره...";try{S.photo=await thumb(this.files[0]);save();show();await send(S.user.phone);msg.textContent="✅ عکس ذخیره شد."}catch(x){msg.textContent="عکس روی سرور ذخیره نشد؛ دوباره امتحان کن."}};
+  return r};
+})();
 </script>
 </body>
 </html>
