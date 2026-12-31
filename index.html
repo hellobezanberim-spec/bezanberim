@@ -1449,12 +1449,12 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
   x.querySelectorAll("input[type=checkbox]").forEach(el=>el.onchange=()=>{const dx=$("dx"),sel=()=>[...x.querySelectorAll("input[type=checkbox]:checked")].map(q=>q.value);if(!sel().length){dx.innerHTML="";return}if(dx.firstChild)return;
    const paths=["national_front","national_back","selfie","business_license"];
    dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
-       const med=title==="پزشکی و سلامت";let at=null;
-    if(med){$("rs").insertAdjacentHTML("beforebegin",'<label>آدرس مطب / محل کار</label><input id="cad" maxlength="200"><div class="mut">مطب را روی نقشه لمس کن. پرستارِ بدون مطب، آدرس و نقشه را خالی بگذارد.</div><div class="bbmap" id="cmap"></div><button class="btn o s" id="cgps">📍 الان در مطب هستم</button>');
+       const med=title==="پزشکی و سلامت",law=title==="حقوقی و پیگیری مجاز",LW=["وکالت و پیگیری پرونده","تنظیم قرارداد و لایحه"];let at=null;
+    if(med||law){$("rs").insertAdjacentHTML("beforebegin",'<label>آدرس '+(law?"دفتر وکالت / محل کار":"مطب / محل کار")+'</label><input id="cad" maxlength="200"><div class="mut">'+(law?"برای وکالت و تنظیم قرارداد، محل دفتر را روی نقشه لمس کن.":"مطب را روی نقشه لمس کن. پرستارِ بدون مطب، آدرس و نقشه را خالی بگذارد.")+'</div><div class="bbmap" id="cmap"></div><button class="btn o s" id="cgps">📍 الان در محل کار هستم</button>');
      const set=clinicMap($("cmap"),null,q=>at=q);$("cgps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(g=>{at=[g.coords.latitude,g.coords.longitude];set(at)},()=>{$("re").textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})}
     $("rs").onclick=async()=>{const b=$("rs"),er=$("re"),name=$("rname").value.trim(),phone=lat($("rphone").value),files=[...dx.querySelectorAll("[data-p]")];
-     const adr=med?$("cad").value.trim():"",home=med&&!at&&!adr&&sel().every(v=>v==="پرستار");
-     if(med&&!home&&(!adr||!at)){er.textContent="آدرس مطب را بنویس و روی نقشه مشخص کن.";return}
+     const adr=med||law?$("cad").value.trim():"",need=med?!(!at&&!adr&&sel().every(v=>v==="پرستار")):law&&sel().some(v=>LW.includes(v));
+     if(need&&(!adr||!at)){er.textContent="آدرس محل کار را بنویس و روی نقشه مشخص کن.";return}
     if(!name||!/^09\d{9}$/.test(phone)){er.textContent="نام یا موبایل درست نیست.";return}
     const opt=f=>f.dataset.p.endsWith("business_license")&&sel().every(v=>BASIC.includes(v));
     if(files.some(f=>!f.files[0]&&!opt(f))){er.textContent="عکس مدارک را کامل انتخاب کن.";return}
@@ -1462,7 +1462,7 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
     if(!noSh&&!/^IR\d{24}$/.test(sheba)){er.textContent="شماره شبا درست نیست.";return}
     if(files.some(f=>f.files.length>4)){er.textContent="حداکثر ۴ عکس برای مدارک.";return}
     b.disabled=true;try{let n=0;for(const f of files){if(!f.files[0])continue;er.textContent="در حال آپلود عکس "+fa(++n)+"...";let blob=f.files.length>1?await join([...f.files]):await small(f.files[0]);if(sheba&&f.dataset.p.endsWith("national_front"))blob=await stamp(blob,"شبا: "+sheba);await window.BB.doc(f.dataset.p,blob)}
-     if(med&&!home)await window.BB.rpc("bb_clinic_set",{p_address:adr,p_lat:at[0],p_lng:at[1]});
+     if(need)await window.BB.rpc("bb_office_set",{p_service:title,p_address:adr,p_lat:at[0],p_lng:at[1]});
       await window.BB.rpc("bb_pro_apply",{p_service:title,p_items:sel(),p_name:name,p_phone:phone});try{localStorage.setItem("bbit:"+title,JSON.stringify(sel()))}catch(e){}await bbAsk("ثبت شد. منتظر تأیید مدیر بمان.",1);register()}catch(e){b.disabled=false;er.textContent="انجام نشد: "+e.message}}})}
  function pick(title,i){const head=top+'<button class="btn o s" id="bk">→ '+(i<0?"همهٔ خدمت‌ها":"سرویس‌های سفر")+'</button><div class="box"><b>'+esc(title)+'</b>';
   if(i<0){proForm(title,head);return}
@@ -1506,7 +1506,7 @@ const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const l
  async function pros(){let box=$("plist");if(!box){box=document.createElement("div");box.id="plist";list.after(box)}const p_code=ac.value;
   try{const d=await window.BB.rpc("bb_pro_list",{p_code});const cs=await window.BB.rpc("bb_clinic_admin",{p_code}).catch(()=>[]);box.innerHTML="<h3>متخصص‌های بقیه‌ی خدمت‌ها</h3>"+(d.length?"":'<p class="mut">کسی ثبت‌نام نکرده.</p>');
    d.forEach(a=>{const c=document.createElement("div");c.className="box";c.innerHTML="<b>"+esc(a.name)+'</b> <span class="tag">'+ST[a.status]+'</span><div class="mut">'+esc(a.phone)+"</div><div>"+esc(a.service)+": "+esc(a.items.join("، "))+"</div>";
-    const k=a.service==="پزشکی و سلامت"&&cs.find(x=>x.uid===a.uid);if(k)c.insertAdjacentHTML("beforeend",'<div class="mut">مطب: '+esc(k.address)+' · <a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">دیدن روی نقشه</a></div>');
+    const k=cs.find(x=>x.uid===a.uid&&x.service===a.service);if(k)c.insertAdjacentHTML("beforeend",'<div class="mut">محل کار: '+esc(k.address)+' · <a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">دیدن روی نقشه</a></div>');
     const add=(t,fn,o)=>{const b=document.createElement("button");b.className="btn s"+(o?" o":"");b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){bbAsk("انجام نشد: "+e.message,1)}};c.appendChild(b);c.append(" ")};
     const act=async(action,reason)=>{await window.BB.rpc("bb_pro_set",{p_code,p_uid:a.uid,p_service:a.service,p_action:action,p_reason:reason||null});pros()};
     if(a.status==="approved")add("لغو تأیید",async()=>{if(await bbAsk("لغو تأیید "+a.name+"؟"))await act("cancel")},1);
@@ -2129,11 +2129,12 @@ new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
 <script>
 /* لوکیشن مطب در همهٔ صفحه‌های پزشکی و سلامت */
 (function(){const prev=V.form;V.form=function(i,j){const r=prev.apply(this,arguments),c=C[i],sb=c&&c[2][j],m=document.getElementById("m");
- if(!sb||c[1]!=="پزشکی و سلامت"||m.querySelector("#kb"))return r;
+ const law=c&&c[1]==="حقوقی و پیگیری مجاز";
+ if(!sb||!(c[1]==="پزشکی و سلامت"||law&&["وکالت و پیگیری پرونده","تنظیم قرارداد و لایحه"].includes(sb[0]))||m.querySelector("#kb"))return r;
  const sb1=m.querySelector('button[onclick^="sub("]');if(sb1)sb1.insertAdjacentHTML("beforebegin",'<label>آدرس شما (اختیاری)</label><input maxlength="200">');
- const box=document.createElement("div");box.className="box";box.innerHTML='<button type="button" class="btn o" id="kb">📍 لوکیشن مطب / محل</button><div id="kl" class="mut"></div><div class="bbmap" id="km" style="display:none"></div>';m.appendChild(box);
+ const box=document.createElement("div");box.className="box";box.innerHTML='<button type="button" class="btn o" id="kb">📍 لوکیشن '+(law?"دفتر وکیل":"مطب / محل")+'</button><div id="kl" class="mut"></div><div class="bbmap" id="km" style="display:none"></div>';m.appendChild(box);
  const q=s=>box.querySelector(s);let set=null;
- q("#kb").onclick=async()=>{const l=q("#kl");l.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_clinic_list",{p_item:sb[0]});
+ q("#kb").onclick=async()=>{const l=q("#kl");l.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_office_list",{p_service:c[1],p_item:sb[0]});
   if(!d||!d.length){l.textContent="هنوز محل تأییدشده‌ای برای «"+sb[0]+"» ثبت نشده است.";return}
   l.innerHTML="";const info=document.createElement("div");const show=k=>{q("#km").style.display="block";const at=[k.lat,k.lng];if(set)set(at);else set=window.clinicMap(q("#km"),at);
    info.innerHTML=esc(k.name)+" · "+esc(k.address)+'<br><a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">مسیریابی</a>'};
