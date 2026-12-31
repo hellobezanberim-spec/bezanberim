@@ -1422,6 +1422,10 @@ const reqBox=t=>REQ[t]?'<div class="note" style="text-align:right"><b>مدارک
 const BASIC=["نظافت منزل","بسته‌بندی","کارجو هستم","کارگر روزمزد","نوبت و پیگیری (نوبت‌گیر محلی)"];
 async function join(files){const im=[];for(const f of files){const b=await small(f),i=new Image();i.src=URL.createObjectURL(b);await i.decode();im.push(i)}const c=document.createElement("canvas");c.width=Math.max(...im.map(i=>i.width));c.height=im.reduce((a,i)=>a+i.height,0);const g=c.getContext("2d");let y=0;for(const i of im){g.drawImage(i,0,y);y+=i.height;URL.revokeObjectURL(i.src)}return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error("عکس خوانده نشد")),"image/jpeg",.8))}
 async function stamp(b,t){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();const c=document.createElement("canvas"),h=Math.round(i.width*.08);c.width=i.width;c.height=i.height+h;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(i,0,0);URL.revokeObjectURL(i.src);g.fillStyle="#000";g.font=Math.round(h*.45)+"px sans-serif";g.textAlign="center";g.direction="rtl";g.fillText(t,c.width/2,i.height+h*.65);return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(Error("عکس خوانده نشد")),"image/jpeg",.85))}
+/* لوکیشن مطب */
+window.clinicMap=function(el,at,click){let map,mk;const put=q=>{if(!map)return;if(mk)mk.setLatLng(q);else mk=L.marker(q,{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:#ff5a5a"></i>'})}).addTo(map);map.setView(q,16)};let cur=at;
+ if(window.nmLoad)window.nmLoad(()=>{if(!document.body.contains(el)||map)return;map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:cur||[27.1865,56.2808],zoom:14});if(click)map.on("click",e=>{const q=[e.latlng.lat,e.latlng.lng];put(q);click(q)});if(cur)put(cur)});
+ return q=>{cur=q;put(q)}};
 async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="box">در حال دریافت...</div>';
  let mine,vips,pro;try{[mine,vips,pro]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_vip_list",{}),window.BB.rpc("bb_pro_mine",{}).catch(()=>null)])}catch(e){x.textContent="خطا: "+e.message;return}
  const st={};mine.forEach(r=>st[r.service]=r);
@@ -1445,7 +1449,12 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
   x.querySelectorAll("input[type=checkbox]").forEach(el=>el.onchange=()=>{const dx=$("dx"),sel=()=>[...x.querySelectorAll("input[type=checkbox]:checked")].map(q=>q.value);if(!sel().length){dx.innerHTML="";return}if(dx.firstChild)return;
    const paths=["national_front","national_back","selfie","business_license"];
    dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
-   $("rs").onclick=async()=>{const b=$("rs"),er=$("re"),name=$("rname").value.trim(),phone=lat($("rphone").value),files=[...dx.querySelectorAll("[data-p]")];
+       const med=title==="پزشکی و سلامت";let at=null;
+    if(med){$("rs").insertAdjacentHTML("beforebegin",'<label>آدرس مطب / محل کار</label><input id="cad" maxlength="200"><div class="mut">مطب را روی نقشه لمس کن. پرستارِ بدون مطب، آدرس و نقشه را خالی بگذارد.</div><div class="bbmap" id="cmap"></div><button class="btn o s" id="cgps">📍 الان در مطب هستم</button>');
+     const set=clinicMap($("cmap"),null,q=>at=q);$("cgps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(g=>{at=[g.coords.latitude,g.coords.longitude];set(at)},()=>{$("re").textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})}
+    $("rs").onclick=async()=>{const b=$("rs"),er=$("re"),name=$("rname").value.trim(),phone=lat($("rphone").value),files=[...dx.querySelectorAll("[data-p]")];
+     const adr=med?$("cad").value.trim():"",home=med&&!at&&!adr&&sel().every(v=>v==="پرستار");
+     if(med&&!home&&(!adr||!at)){er.textContent="آدرس مطب را بنویس و روی نقشه مشخص کن.";return}
     if(!name||!/^09\d{9}$/.test(phone)){er.textContent="نام یا موبایل درست نیست.";return}
     const opt=f=>f.dataset.p.endsWith("business_license")&&sel().every(v=>BASIC.includes(v));
     if(files.some(f=>!f.files[0]&&!opt(f))){er.textContent="عکس مدارک را کامل انتخاب کن.";return}
@@ -1453,7 +1462,8 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
     if(!noSh&&!/^IR\d{24}$/.test(sheba)){er.textContent="شماره شبا درست نیست.";return}
     if(files.some(f=>f.files.length>4)){er.textContent="حداکثر ۴ عکس برای مدارک.";return}
     b.disabled=true;try{let n=0;for(const f of files){if(!f.files[0])continue;er.textContent="در حال آپلود عکس "+fa(++n)+"...";let blob=f.files.length>1?await join([...f.files]):await small(f.files[0]);if(sheba&&f.dataset.p.endsWith("national_front"))blob=await stamp(blob,"شبا: "+sheba);await window.BB.doc(f.dataset.p,blob)}
-     await window.BB.rpc("bb_pro_apply",{p_service:title,p_items:sel(),p_name:name,p_phone:phone});try{localStorage.setItem("bbit:"+title,JSON.stringify(sel()))}catch(e){}await bbAsk("ثبت شد. منتظر تأیید مدیر بمان.",1);register()}catch(e){b.disabled=false;er.textContent="انجام نشد: "+e.message}}})}
+     if(med&&!home)await window.BB.rpc("bb_clinic_set",{p_address:adr,p_lat:at[0],p_lng:at[1]});
+      await window.BB.rpc("bb_pro_apply",{p_service:title,p_items:sel(),p_name:name,p_phone:phone});try{localStorage.setItem("bbit:"+title,JSON.stringify(sel()))}catch(e){}await bbAsk("ثبت شد. منتظر تأیید مدیر بمان.",1);register()}catch(e){b.disabled=false;er.textContent="انجام نشد: "+e.message}}})}
  function pick(title,i){const head=top+'<button class="btn o s" id="bk">→ '+(i<0?"همهٔ خدمت‌ها":"سرویس‌های سفر")+'</button><div class="box"><b>'+esc(title)+'</b>';
   if(i<0){proForm(title,head);return}
   const taxi=i===0,items=SV[i][1].filter(v=>v[0]!=="taxi_intercity");
@@ -1494,8 +1504,9 @@ const oldAdmin=V.admin;V.admin=function(){oldAdmin.apply(this,arguments);const l
    if(a.blocked)add("رفع مسدودی",async()=>{await window.BB.rpc("bb_admin_block",{p_code,p_id:a.id,p_block:false});load()},1);
    c.appendChild(box);list.appendChild(c)})}catch(e){list.textContent=e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+e.message}}
  async function pros(){let box=$("plist");if(!box){box=document.createElement("div");box.id="plist";list.after(box)}const p_code=ac.value;
-  try{const d=await window.BB.rpc("bb_pro_list",{p_code});box.innerHTML="<h3>متخصص‌های بقیه‌ی خدمت‌ها</h3>"+(d.length?"":'<p class="mut">کسی ثبت‌نام نکرده.</p>');
+  try{const d=await window.BB.rpc("bb_pro_list",{p_code});const cs=await window.BB.rpc("bb_clinic_admin",{p_code}).catch(()=>[]);box.innerHTML="<h3>متخصص‌های بقیه‌ی خدمت‌ها</h3>"+(d.length?"":'<p class="mut">کسی ثبت‌نام نکرده.</p>');
    d.forEach(a=>{const c=document.createElement("div");c.className="box";c.innerHTML="<b>"+esc(a.name)+'</b> <span class="tag">'+ST[a.status]+'</span><div class="mut">'+esc(a.phone)+"</div><div>"+esc(a.service)+": "+esc(a.items.join("، "))+"</div>";
+    const k=a.service==="پزشکی و سلامت"&&cs.find(x=>x.uid===a.uid);if(k)c.insertAdjacentHTML("beforeend",'<div class="mut">مطب: '+esc(k.address)+' · <a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">دیدن روی نقشه</a></div>');
     const add=(t,fn,o)=>{const b=document.createElement("button");b.className="btn s"+(o?" o":"");b.textContent=t;b.onclick=async()=>{try{await fn()}catch(e){bbAsk("انجام نشد: "+e.message,1)}};c.appendChild(b);c.append(" ")};
     const act=async(action,reason)=>{await window.BB.rpc("bb_pro_set",{p_code,p_uid:a.uid,p_service:a.service,p_action:action,p_reason:reason||null});pros()};
     if(a.status==="approved")add("لغو تأیید",async()=>{if(await bbAsk("لغو تأیید "+a.name+"؟"))await act("cancel")},1);
@@ -1525,6 +1536,11 @@ const oldCat=V.cat;V.cat=function(i){const c=C[i];if(!c||i!==0)return oldCat.app
    pick={i,skey:i===0?CAR[it]:c[1],title:i===0?sb[0]:c[1],item:it};go("ord")},1))})};
 V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.item);
  m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="note">محل خدمت را روی نقشه بزن.</div><div class="bbmap" id="om"></div><button class="btn o" id="og">📍 موقعیت من</button><div class="box"><label>نام</label><input id="on" value="'+esc(u.name||"")+'"><label>موبایل</label><input id="op" inputmode="tel" value="'+esc(u.phone||"")+'"><label>مشکل یا توضیح</label><textarea id="ot" rows="3" maxlength="500" placeholder="مثلاً: ماشینم روشن نمی‌شود"></textarea><p class="mut">نام، موبایل و محل دقیق فقط به متخصص تأییدشده‌ای که درخواست را قبول کند نشان داده می‌شود.</p><button class="btn" id="os">🔍 جست‌وجوی متخصص</button><div class="mut" id="oe"></div></div>';
+ const med=p.skey==="پزشکی و سلامت";
+ if(med){$("os").insertAdjacentHTML("beforebegin",'<label>آدرس شما (اختیاری)</label><input id="oa" maxlength="200"><button class="btn o" id="cb">📍 لوکیشن مطب</button><div id="cl"></div><div class="bbmap" id="cm" style="display:none"></div>');
+  let set=null;$("cb").onclick=async()=>{const l=$("cl");l.textContent="در حال دریافت...";try{const d=await rpc("bb_clinic_list",{p_item:p.item});if(!d.length){l.textContent="هنوز مطب تأییدشده‌ای برای این تخصص ثبت نشده است.";return}
+    l.innerHTML="";const show=c=>{$("cm").style.display="block";const q=[c.lat,c.lng];if(set)set(q);else set=clinicMap($("cm"),q);$("cn").innerHTML=esc(c.name)+" · "+esc(c.address)+'<br><a href="https://www.google.com/maps?q='+Number(c.lat)+","+Number(c.lng)+'" target="_blank" rel="noopener">مسیریابی</a>'};
+    d.forEach(c=>{const b=document.createElement("button");b.className="btn o s";b.textContent=c.name;b.onclick=()=>show(c);l.appendChild(b)});l.insertAdjacentHTML("beforeend",'<div class="mut" id="cn"></div>');show(d[0])}catch(e){l.textContent="دریافت نشد: "+e.message}}}
  const el=$("om");let map=null,mk=null,at=null;
  const set=q=>{at=q;if(!map)return;if(mk)mk.setLatLng(q);else mk=L.marker(q,{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,15],html:'<i style="display:block;width:18px;height:18px;margin:4px;border-radius:50%;border:2px solid #fff;background:#f2b84b"></i>'})}).addTo(map)};
  if(window.nmLoad)window.nmLoad(()=>{if(!document.body.contains(el)||map)return;map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:at||[27.1865,56.2808],zoom:14});map.on("click",e=>set([e.latlng.lat,e.latlng.lng]));if(at){set(at);map.setView(at,16)}});
@@ -1532,7 +1548,7 @@ V.ord=function(){const p=pick;if(!p)return go("home");const u=S.user||{};hd(p.it
  $("os").onclick=async()=>{const b=$("os"),er=$("oe"),name=$("on").value.trim(),phone=D($("op").value).replace(/[\s-]/g,"");
   if(!name||!/^09\d{9}$/.test(phone)){er.textContent="نام یا موبایل درست نیست.";return}
   if(!at){er.textContent="اول محل را روی نقشه مشخص کن.";return}
-  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:$("ot").value.trim()});go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
+  b.disabled=true;try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:phone,p_lat:at[0],p_lng:at[1],p_note:[med&&$("oa").value.trim()?"آدرس: "+$("oa").value.trim():"",$("ot").value.trim()].filter(Boolean).join("\n")});go("jobs")}catch(e){b.disabled=false;er.textContent=errText(e)}}};
 /* پیک، وانت، راننده و امداد خودرو: همان چیدمان صفحه‌ی خودرو (مبدأ و مقصد) */
 const oneSpot=V.ord;
 V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.skey))return oneSpot.apply(this,arguments);
@@ -2109,6 +2125,21 @@ new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
  document.addEventListener("touchend",function(e){if(!s)return;var p=e.changedTouches[0],b=s.b,ok=Math.abs(p.clientX-s.x)<20&&Math.abs(p.clientY-s.y)<20;s=null;
   if(!ok||!b.isConnected||b.disabled)return;e.preventDefault();b.click()},{capture:true,passive:false});
 })();
+</script>
+<script>
+/* لوکیشن مطب در همهٔ صفحه‌های پزشکی و سلامت */
+(function(){const prev=V.form;V.form=function(i,j){const r=prev.apply(this,arguments),c=C[i],sb=c&&c[2][j],m=document.getElementById("m");
+ if(!sb||c[1]!=="پزشکی و سلامت"||m.querySelector("#kb"))return r;
+ const sb1=m.querySelector('button[onclick^="sub("]');if(sb1)sb1.insertAdjacentHTML("beforebegin",'<label>آدرس شما (اختیاری)</label><input maxlength="200">');
+ const box=document.createElement("div");box.className="box";box.innerHTML='<button type="button" class="btn o" id="kb">📍 لوکیشن مطب / محل</button><div id="kl" class="mut"></div><div class="bbmap" id="km" style="display:none"></div>';m.appendChild(box);
+ const q=s=>box.querySelector(s);let set=null;
+ q("#kb").onclick=async()=>{const l=q("#kl");l.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_clinic_list",{p_item:sb[0]});
+  if(!d||!d.length){l.textContent="هنوز محل تأییدشده‌ای برای «"+sb[0]+"» ثبت نشده است.";return}
+  l.innerHTML="";const info=document.createElement("div");const show=k=>{q("#km").style.display="block";const at=[k.lat,k.lng];if(set)set(at);else set=window.clinicMap(q("#km"),at);
+   info.innerHTML=esc(k.name)+" · "+esc(k.address)+'<br><a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">مسیریابی</a>'};
+  d.forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn o s";b.textContent=k.name;b.onclick=()=>show(k);l.appendChild(b)});l.appendChild(info);show(d[0])}
+  catch(e){l.textContent="دریافت نشد؛ دوباره امتحان کن."}};
+ return r}})();
 </script>
 </body>
 </html>
