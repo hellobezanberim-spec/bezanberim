@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>مدیر بزن بریم</title>
 <style>body{font-family:Tahoma,sans-serif;background:#0b0a14;color:#f6ecd8;max-width:720px;margin:auto;padding:14px}input,button{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #f2b84b66}input{width:100%;box-sizing:border-box;background:#121420;color:inherit}button{background:#f2b84b;color:#000}article{background:#121420;border-radius:12px;padding:10px;margin:10px 0}</style>
-<h2>ورود مدیر</h2><form id="f"><input id="e" type="email" placeholder="ایمیل" required><input id="p" type="password" placeholder="رمز" required><button>ورود</button></form><p id="s" role="status"></p><div id="m" hidden><button id="bd">درخواست راننده‌ها</button> <button id="bc">آگهی‌های خودرو</button></div><div id="l"></div>
+<h2>ورود مدیر</h2><form id="f"><input id="e" type="email" placeholder="ایمیل" required><input id="p" type="password" placeholder="رمز" required><button>ورود</button></form><p id="s" role="status"></p><div id="m" hidden><button id="bd">درخواست راننده‌ها</button> <button id="bc">آگهی‌های خودرو</button> <button id="ba">آگهی‌های ملک و خریدوفروش</button></div><div id="l"></div>
 <script>
 const SB="https://fvzzxnywdycamjspkbpu.supabase.co",KEY="sb_publishable_PqjV5AzgWhn74KPFZ1UhQw_kMAkLOlR",$=id=>document.getElementById(id);let tk="";
 const post=async(path,b)=>{const r=await fetch(SB+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",...(tk?{Authorization:"Bearer "+tk}:{})},body:JSON.stringify(b)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null};
@@ -10,7 +10,7 @@ async function load(){const rows=await post("/rest/v1/rpc/bb_drv_list",{});$("l"
   for(const[k,v]of Object.entries(r.data))line((N[k]||k)+": "+v);
   for(const[st,label]of[["approved","تأیید"],["rejected","رد"]]){const b=document.createElement("button");b.textContent=label;b.onclick=async()=>{try{await post("/rest/v1/rpc/bb_drv_set",{p_id:r.id,p_status:st});await load()}catch(e){$("s").textContent="انجام نشد."}};a.append(b," ")}
   $("l").append(a)}}
-const safe=fn=>async()=>{$("s").textContent="";try{await fn()}catch(e){$("s").textContent=/bb_car_manage/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"انجام نشد. دوباره وارد شو."}};
+const safe=fn=>async()=>{$("s").textContent="";try{await fn()}catch(e){$("s").textContent=/bb_car_manage|bb_ads_manage/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"انجام نشد. دوباره وارد شو."}};
 async function cars(arg){const rows=await post("/rest/v1/rpc/bb_car_manage",arg||{});$("l").textContent=rows.length?"":"آگهی‌ای نیست.";
  for(const r of rows){const a=document.createElement("article");const line=x=>{const d=document.createElement("div");d.textContent=x;a.append(d)};
   line(r.approved?"✅ منتشر شده":"⏳ منتظر تأیید");line(r.name+" · "+r.phone+" · "+r.city);
@@ -20,6 +20,15 @@ async function cars(arg){const rows=await post("/rest/v1/rpc/bb_car_manage",arg|
   if(!r.approved)btn("تأیید",safe(()=>cars({p_id:r.id,p_ok:true})));
   let sure=false;btn("رد و حذف",async ev=>{if(!sure){sure=true;ev.target.textContent="مطمئنی؟ دوباره بزن";return}await safe(async()=>{for(const p of r.photos)await fetch(SB+"/storage/v1/object/bb-car-photos/"+p,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+tk}});await cars({p_id:r.id,p_ok:false})})()});
   $("l").append(a)}}
-$("bd").onclick=safe(load);$("bc").onclick=safe(()=>cars());
+const AK={re:"املاک",car:"خودرو و کالا"};
+async function ads(arg){const rows=await post("/rest/v1/rpc/bb_ads_manage",arg||{});$("l").textContent=rows.length?"":"آگهی‌ای نیست.";
+ for(const r of rows){const a=document.createElement("article");const line=x=>{const d=document.createElement("div");d.textContent=x;a.append(d)};
+  line(r.approved?"✅ منتشر شده":"⏳ منتظر تأیید");line((AK[r.kind]||r.kind)+" · "+r.city);line(r.name+" · "+r.phone);
+  for(const[k,v]of Object.entries(r.fields||{}))line(k+": "+v);
+  const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;a.append(b," ")};
+  if(!r.approved)btn("تأیید",safe(()=>ads({p_id:r.id,p_ok:true})));
+  let sure=false;btn("رد و حذف",async ev=>{if(!sure){sure=true;ev.target.textContent="مطمئنی؟ دوباره بزن";return}await safe(()=>ads({p_id:r.id,p_ok:false}))()});
+  $("l").append(a)}}
+$("ba").onclick=safe(()=>ads());$("bd").onclick=safe(load);$("bc").onclick=safe(()=>cars());
 $("f").onsubmit=async ev=>{ev.preventDefault();$("s").textContent="...";tk="";try{tk=(await post("/auth/v1/token?grant_type=password",{email:$("e").value,password:$("p").value})).access_token;$("p").value="";await load();$("f").hidden=true;$("m").hidden=false;$("s").textContent=""}catch(e){$("s").textContent=/not_admin/.test(e.message)?"این حساب مدیر نیست.":"ورود انجام نشد."}};
 </script></html>
