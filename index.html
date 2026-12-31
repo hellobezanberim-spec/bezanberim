@@ -1364,6 +1364,10 @@ const p1=V.prof;V.prof=function(){p1.apply(this,arguments);const b=m.querySelect
 let code="",timer=null,known=null;
 const msg=e=>e.message==="bad_code"?"رمز اشتباه است.":"خطا: "+esc(e.message);
 let actx=null,siren=null,data=null,err="",checked="";
+let wl=null,lastOk=0;
+async function awake(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&lastOk){awake();if(actx)actx.resume();load()}});
+setInterval(()=>{if(lastOk&&Date.now()-lastOk>30000){err="⚠️ پایش قطع شده؛ اینترنت را بررسی کن.";show();wail()}},10000);
 function wail(){if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!actx)return;try{actx.resume();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type="square";g.gain.value=1;
  for(let i=0;i<4;i++){o.frequency.setValueAtTime(700,t+i*.4);o.frequency.linearRampToValueAtTime(1500,t+i*.4+.3)}o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.6)}catch(e){}}
 function alarm(on){let x=document.getElementById("sosbar");
@@ -1375,10 +1379,10 @@ function card(a){const fresh=!a.closed_at&&!a.seen_at,btn=(act,t,o)=>'<button cl
 function show(){const el=document.getElementById("slist"),er=document.getElementById("serr");if(!el||!er)return;er.textContent=err||(checked?"آخرین بررسی: "+checked:"");if(!data)return;
  const k=JSON.stringify(data);if(el.dataset.k===k)return;el.dataset.k=k;el.innerHTML=data.length?data.map(card).join(""):'<p class="mut">هشداری نیست.</p>';
  el.querySelectorAll("[data-i]").forEach(b=>b.onclick=async()=>{if(b.dataset.a==="hide"&&!await bbAsk("این هشدار از لیست پاک شود؟"))return;try{await window.BB.rpc("bb_sos_admin",{p_code:code,p_id:b.dataset.i,p_action:b.dataset.a});load()}catch(e){err=msg(e);show()}})}
-async function load(){try{data=await window.BB.rpc("bb_sos_list",{p_code:code});err="";checked=new Date().toLocaleTimeString("fa-IR");alarm(data.some(a=>!a.closed_at&&!a.seen_at))}
- catch(e){err=msg(e);if(e.message==="bad_code"){clearInterval(timer);timer=null}}show()}
+async function load(){try{data=await window.BB.rpc("bb_sos_list",{p_code:code});err="";checked=new Date().toLocaleTimeString("fa-IR");lastOk=Date.now();alarm(data.some(a=>!a.closed_at&&!a.seen_at))}
+ catch(e){err=msg(e);if(e.message==="bad_code"){clearInterval(timer);timer=null;lastOk=0}}show()}
 V.sosadm=function(){hd("هشدارهای SOS");m.innerHTML='<button class="back" onclick="go(\'admin\')">→ بازگشت</button><div class="box"><div class="mut">برای شنیدن آژیر، برنامه باید باز و صفحه روشن بماند.</div><input id="scode" type="password" autocomplete="off" placeholder="رمز پشتیبانی SOS"><button class="btn" id="sgo">روشن کردن آژیر و پایش</button><div id="serr" class="mut"></div></div><div id="slist"></div>';
- m.querySelector("#sgo").onclick=()=>{code=m.querySelector("#scode").value||code;try{if(navigator.audioSession)navigator.audioSession.type="playback";actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}clearInterval(timer);load();timer=setInterval(load,5000)};show()};
+ m.querySelector("#sgo").onclick=()=>{code=m.querySelector("#scode").value||code;try{if(navigator.audioSession)navigator.audioSession.type="playback";actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}awake();lastOk=Date.now();clearInterval(timer);load();timer=setInterval(load,5000)};show()};
 V.admin=function(){hd("پشتیبانی");m.innerHTML=back+'<button class="btn" id="tosos">🚨 هشدارهای SOS</button><div class="box"><b>🚖 تأیید راننده‌ها</b><input id="acode" type="password" autocomplete="off" placeholder="رمز تأیید راننده"><button class="btn" id="ago">نمایش راننده‌ها</button><div id="alist"></div></div>';
  m.querySelector("#tosos").onclick=()=>go("sosadm");;
  const list=m.querySelector("#alist"),ac=m.querySelector("#acode");
