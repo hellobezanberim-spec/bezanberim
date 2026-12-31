@@ -1448,7 +1448,7 @@ async function register(){const x=$("rg"),u=S.user||{};x.innerHTML='<div class="
   x.innerHTML=head+(busy?'<p class="mut">درخواستت در انتظار تأیید مدیر است.</p>':'<div class="mut">در چه کاری فعالیت می‌کنی؟</div>'+all.map(n=>box(esc(n),esc(n))).join(""))+'</div><div id="dx"></div>';$("bk").onclick=list;
   x.querySelectorAll("input[type=checkbox]").forEach(el=>el.onchange=()=>{const dx=$("dx"),sel=()=>[...x.querySelectorAll("input[type=checkbox]:checked")].map(q=>q.value);if(!sel().length){dx.innerHTML="";return}if(dx.firstChild)return;
    const paths=["national_front","national_back","selfie","business_license"];
-   dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
+   dx.innerHTML='<div class="box">'+field("rname","نام و نام خانوادگی",u.name)+field("rphone","موبایل",u.phone)+''+field("psheba","شماره شبا (به نام خودت، با IR)")+reqBox(title)+(title==="خدمات فنی و تعمیرات"?'<p class="mut">بعد از تأیید، نام و شماره‌ات برای تماس به مشتری‌ها نشان داده می‌شود.</p>':"")+'<p class="mut">عکس‌ها واضح و کامل باشند.</p>'+paths.map(d=>'<label>'+(d==="business_license"?"پروانه، جواز و بقیه‌ی مدارک بالا (تا ۴ عکس)":DN[d])+'</label><input type="file" accept="image/*" data-p="personal/'+d+'"'+(d==="business_license"?" multiple":"")+'>').join("")+'<button class="btn" id="rs">ارسال برای تأیید</button><div class="mut" id="re"></div></div>';
        const med=title==="پزشکی و سلامت",law=title==="حقوقی و پیگیری مجاز",LW=["وکالت و پیگیری پرونده","تنظیم قرارداد و لایحه"];let at=null;
     if(med||law){$("rs").insertAdjacentHTML("beforebegin",'<label>آدرس '+(law?"دفتر وکالت / محل کار":"مطب / محل کار")+'</label><input id="cad" maxlength="200"><div class="mut">'+(law?"برای وکالت و تنظیم قرارداد، محل دفتر را روی نقشه لمس کن.":"مطب را روی نقشه لمس کن. پرستارِ بدون مطب، آدرس و نقشه را خالی بگذارد.")+'</div><div class="bbmap" id="cmap"></div><button class="btn o s" id="cgps">📍 الان در محل کار هستم</button>');
      const set=clinicMap($("cmap"),null,q=>at=q);$("cgps").onclick=()=>navigator.geolocation&&navigator.geolocation.getCurrentPosition(g=>{at=[g.coords.latitude,g.coords.longitude];set(at)},()=>{$("re").textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})}
@@ -2140,6 +2140,22 @@ new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
    info.innerHTML=esc(k.name)+" · "+esc(k.address)+'<br><a href="https://www.google.com/maps?q='+Number(k.lat)+","+Number(k.lng)+'" target="_blank" rel="noopener">مسیریابی</a>'};
   d.forEach(k=>{const b=document.createElement("button");b.type="button";b.className="btn o s";b.textContent=k.name;b.onclick=()=>show(k);l.appendChild(b)});l.appendChild(info);show(d[0])}
   catch(e){l.textContent="دریافت نشد؛ دوباره امتحان کن."}};
+ return r}})();
+</script>
+<script>
+/* فرم‌های تعمیرات خودرو */
+(function(){const prev=V.form;V.form=function(i,j,k){const r=prev.apply(this,arguments),sb=C[i]&&C[i][2][j],m=document.getElementById("m");
+ if(!sb||sb[0]!=="تعمیرات خودرو"||m.querySelector("#tl"))return r;const it=String(sb[2]).split("~")[k];if(!it)return r;
+ const send=m.querySelector('button[onclick^="sub("]');if(!send)return r;const box=send.closest(".box"),u=S.user||{};
+ const F=(l,v,a)=>'<label>'+l+'</label><input value="'+esc(v||"")+'" '+(a||'maxlength="80"')+'>';
+ const note=box.querySelector("textarea"),first=note&&note.previousElementSibling||box.firstElementChild;
+ first.insertAdjacentHTML("beforebegin",F("نام و نام خانوادگی",u.name)+F("شماره تلفن",u.phone,'inputmode="tel" maxlength="11"'));
+ if(note){if(it==="نقاشی و رنگ خودرو"||it==="تزئینات خودرو"){note.previousElementSibling.style.display=note.style.display="none"}else note.previousElementSibling.textContent="مشکل خودرو"}
+ const pay=box.querySelector("#im"),at=pay&&pay.previousElementSibling||send;
+ at.insertAdjacentHTML("beforebegin",F("برند و مدل خودرو")+(it==="تزئینات خودرو"?"":F("سال ساخت","",'inputmode="numeric" maxlength="4"')));
+ send.insertAdjacentHTML("beforebegin",'<button type="button" class="btn o" id="tl">📞 تماس با متخصص</button><div id="tls" class="mut"></div>');
+ const q=box.querySelector("#tls");box.querySelector("#tl").onclick=async()=>{q.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_tech_list",{p_item:it});
+  q.innerHTML=d&&d.length?d.map(x=>'<a class="btn o s" href="tel:'+esc(x.phone)+'">📞 '+esc(x.name)+'</a>').join(" "):"هنوز متخصص تأییدشده‌ای برای «"+esc(it)+"» ثبت نشده است."}catch(e){q.textContent="دریافت نشد؛ دوباره امتحان کن."}};
  return r}})();
 </script>
 </body>
