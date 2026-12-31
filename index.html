@@ -1541,6 +1541,8 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
   const u0=S.user||{},driver=/^driver_/.test(p.skey),F=(id,l,v,a)=>'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'>';
   if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><div class="mut">بیمه هنوز در برنامه فعال نیست؛ با پیک توافق کنید.</div></div>');
   if(driver)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box">'+F("sn","نام و نام خانوادگی",u0.name)+F("nc","کد ملی","",'inputmode="numeric" maxlength="10"')+'<label><input type="checkbox" id="gr" style="width:auto"> از راننده سفته یا چک ضمانت می‌خواهم</label></div>');
+  if(need){const bf=$("of"),bt=$("ot"),row=bf.parentNode;bf.textContent="📍 آدرس فرستنده";bt.textContent="🏁 آدرس گیرنده";row.insertBefore($("og"),bt);
+   const boxes=[...m.querySelectorAll(":scope>.box")];$("ox").before(...boxes);["sa","ra"].forEach(id=>{$(id).dataset.bbp="1";$(id).placeholder="روی نقشه بزن یا آدرس را بنویس"})}
   const val=id=>$(id)?$(id).value.trim():"";
   const el=$("om"),ox=$("ox");let map=null,from=null,to=null,tt="",mode="from",mf=null,mt=null,line=null,seq=0;
   const alive=()=>tab==="ord"&&document.body.contains(el);
@@ -1564,7 +1566,12 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
     note+="\nکد ملی: "+D(val("nc"))+($("gr").checked?"\nسفته یا چک ضمانت می‌خواهم":"")}
     try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:D(phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
     catch(e){b.disabled=false;err(errText(e))}}
-  const set=(q,label)=>{if(mode==="from"){from=q;setMode("to")}else{to=q;tt=label||"روی نقشه"}if(map)map.panTo(q);err("");show()};
+  const fill=async(id,q)=>{const i=$(id);if(!i)return;const k=i.dataset.k=q.join(",");let a="";try{const d=await window.BB.fn({action:"reverse",lat:q[0],lng:q[1]});a=(d&&d.address)||""}catch(e){}
+   if(alive()&&i.dataset.k===k)i.value=a||"موقعیت روی نقشه: "+q[0].toFixed(6)+", "+q[1].toFixed(6)};
+  const set=(q,label,typed)=>{const side=mode;if(side==="from"){from=q;setMode("to")}else{to=q;tt=label||"روی نقشه"}if(map)map.panTo(q);err("");show();if(need&&!typed)fill(side==="from"?"sa":"ra",q)};
+  if(need)[["sa","from"],["ra","to"]].forEach(([id,side])=>$(id).addEventListener("change",async()=>{const i=$(id),v=i.value.trim();i.dataset.k="";if(v.length<3)return;
+   try{const c=map?map.getCenter():{lat:27.1865,lng:56.2808},d=await window.BB.fn({action:"search",term:v,lat:c.lat,lng:c.lng});if(!alive()||i.value.trim()!==v)return;const x=d.items&&d.items[0];
+    if(!x)return err("آدرس پیدا نشد؛ روی نقشه بزن.");setMode(side);set([x.lat,x.lng],v,true)}catch(e){err("جست‌وجوی آدرس کار نمی‌کند؛ روی نقشه بزن.")}}));
   $("of").onclick=()=>setMode("from");$("ot").onclick=()=>setMode("to");
   const locate=manual=>{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(g=>{if(!alive()||(!manual&&from))return;const q=[g.coords.latitude,g.coords.longitude];setMode("from");set(q,"موقعیت من");if(map)map.setView(q,16)},()=>{if(alive())err("موقعیت پیدا نشد؛ مبدأ را روی نقشه بزن.")},{enableHighAccuracy:true,timeout:12000})};
   $("og").onclick=()=>locate(true);
