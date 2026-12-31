@@ -1539,10 +1539,14 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
   hd(p.item);const need=/^(moto|truck_)/.test(p.skey);
   m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="row"><button class="btn s" id="of">📍 مبدأ</button><button class="btn o s" id="ot">🏁 مقصد</button><button class="btn o s" id="og">موقعیت من</button></div><div id="sb"></div><div class="bbmap" id="om"></div><button class="btn o" id="ob">⛶ نقشه‌ی بزرگ</button><div id="ox"></div><div class="note" id="oe" style="display:none;color:#ff8a8a"></div>';
   const u0=S.user||{},driver=/^driver_/.test(p.skey),F=(id,l,v,a)=>'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'>';
-  if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><div class="mut">بیمه هنوز در برنامه فعال نیست؛ با پیک توافق کنید.</div></div>');
+  if(need){const f=(id,l,v,a,c)=>'<div class="sf '+(c||"")+'"><span>'+l+'</span><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'></div>';
+   const side=(pre,t)=>'<div class="box snp"><b>'+t+'</b>'+(pre==="s"?'<button type="button" class="btn o s" id="myinfo">استفاده از اطلاعات من ↓</button>':"")+f(pre+"n","نام و نام خانوادگی *")+f(pre+"p","شمارهٔ تماس *","",'inputmode="tel" maxlength="11"')+f(pre+"a","آدرس *","","","pen")+'<div class="mut">مانند: نام خیابان، پلاک ساختمان و...</div><div class="two">'+f(pre+"l","پلاک")+f(pre+"v","واحد")+'</div>';
+   $("of").parentNode.insertAdjacentHTML("beforebegin",'<style>.snp .sf{position:relative;margin:16px 0 4px}.snp .sf span{position:absolute;top:-10px;right:14px;background:#121420;padding:0 6px;font-size:12px;color:#c9c3b2;z-index:1}.snp .sf input,.snp .sf select{width:100%;margin:0}.snp .pen:after{content:"✏️";position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none}.snp .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}</style>'
+   +side("s","فرستنده")+f("sd","توضیحات (اختیاری)","",'maxlength="200"')+'<div class="sf"><span>نوع مرسوله</span><select id="pt"><option value="">انتخاب کن</option><option>مدارک</option><option>پوشاک</option><option>خوراکی</option><option>لوازم الکترونیکی</option><option>لوازم منزل</option><option>شکستنی</option><option>سایر</option></select></div></div>'
+   +side("r","گیرنده")+'<div class="sf"><span>مبلغ پوشش بیمه</span><select disabled><option>به‌زودی</option></select></div><div class="mut">پرداخت امن مبلغ کالا: به‌زودی</div></div>')}
   if(driver)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box">'+F("sn","نام و نام خانوادگی",u0.name)+F("nc","کد ملی","",'inputmode="numeric" maxlength="10"')+'<label><input type="checkbox" id="gr" style="width:auto"> از راننده سفته یا چک ضمانت می‌خواهم</label></div>');
   if(need){const bf=$("of"),bt=$("ot"),row=bf.parentNode;bf.textContent="📍 آدرس فرستنده";bt.textContent="🏁 آدرس گیرنده";row.insertBefore($("og"),bt);
-   const boxes=[...m.querySelectorAll(":scope>.box")];$("ox").before(...boxes);["sa","ra"].forEach(id=>{$(id).dataset.bbp="1";$(id).placeholder="روی نقشه بزن یا آدرس را بنویس"})}
+   const boxes=[...m.querySelectorAll(":scope>.box")];$("ox").before(...boxes);$("myinfo").onclick=()=>{const u=S.user;if(!u)return go("reg");$("sn").value=u.name||"";$("sp").value=u.phone||""};["sa","ra"].forEach(id=>{$(id).dataset.bbp="1";$(id).placeholder="روی نقشه بزن یا آدرس را بنویس"})}
   const val=id=>$(id)?$(id).value.trim():"";
   const el=$("om"),ox=$("ox");let map=null,from=null,to=null,tt="",mode="from",mf=null,mt=null,line=null,seq=0;
   const alive=()=>tab==="ord"&&document.body.contains(el);
@@ -1554,16 +1558,17 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
     if(!from||(need&&!to)){ox.innerHTML='<div class="note">'+(need?"مبدأ و مقصد":"مبدأ (و در صورت نیاز مقصد)")+' را روی نقشه یا با جست‌وجو انتخاب کن.</div>';return}
     let trip=null;if(to){ox.innerHTML='<div class="note">در حال محاسبه‌ی مسیر...</div>';try{trip=await window.BB.route(from,to)}catch(e){}}
     if(n!==seq||!alive())return;if(trip&&map)line=window.bbGlow(trip.pts).addTo(map);
-    ox.innerHTML='<div class="note">'+(trip?window.BB.info(trip)+"<br>":"")+'کرایه: توافقی (پیش از شروع با متخصص توافق کن)</div><button class="btn" id="os">ثبت درخواست</button>';
+    ox.innerHTML='<div class="note">'+(trip?window.BB.info(trip)+"<br>":"")+'کرایه: توافقی (پیش از شروع با متخصص توافق کن)</div><button class="btn" id="os">'+(need?"تأیید و ادامه":"ثبت درخواست")+'</button>';
     $("os").onclick=send}
   async function send(){const b=this,u=S.user;if(!u)return go("reg");b.disabled=true;err("");
     let note=to?"مقصد: "+String(tt).slice(0,200)+" 📌"+to[0].toFixed(6)+","+to[1].toFixed(6):"",name=u.name,phone=u.phone;
    const stop=t=>{b.disabled=false;err(t)};
    if(need){name=val("sn");phone=val("sp");if(!name||!val("sa")||!val("rn")||!val("ra"))return stop("نام و آدرس فرستنده و گیرنده را کامل کن.");
     if(![phone,val("rp")].every(v=>/^09\d{9}$/.test(D(v).replace(/[\s-]/g,""))))return stop("شماره تماس درست نیست.");
-    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+($("ins").checked?"\nدرخواست بیمه بسته":"")}
+    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+(($("ins")&&$("ins").checked)?"\nدرخواست بیمه بسته":"")}
    if(driver){name=val("sn");if(!name||!/^\d{10}$/.test(D(val("nc"))))return stop("نام و کد ملی ۱۰ رقمی را درست وارد کن.");
     note+="\nکد ملی: "+D(val("nc"))+($("gr").checked?"\nسفته یا چک ضمانت می‌خواهم":"")}
+    if(need&&val("pt"))note="نوع مرسوله: "+val("pt")+"\n"+(note||"");
     try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:D(phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
     catch(e){b.disabled=false;err(errText(e))}}
   const fill=async(id,q)=>{const i=$(id);if(!i)return;const k=i.dataset.k=q.join(",");let a="";try{const d=await window.BB.fn({action:"reverse",lat:q[0],lng:q[1]});a=(d&&d.address)||""}catch(e){}
