@@ -1345,7 +1345,7 @@ const off=()=>soon("هنوز فعال نیست","ثبت آنلاین این خد
 const f1=V.form;V.form=function(i,j,k){const sb=C[i]&&C[i][2][j],it=sb&&String(sb[2]||"").split("~")[k];
  if(it==="خودرو استاندارد"||it==="خودرو VIP"||it==="خودرو بین‌شهری")return f1.apply(this,arguments);
  if(i>=1&&i<=19){f1.apply(this,arguments);preview();
-  if(window.bbReal&&bbReal(i)){const x=document.createElement("button");x.type="button";x.className="btn";x.style.marginTop="8px";x.textContent="🔍 ثبت درخواست واقعی روی نقشه";x.onclick=()=>bbOrder(i,it||sb[0]);m.appendChild(x)}return}hd(it||sb[0]);m.innerHTML=back+off()};
+  if(window.bbReal&&bbReal(i)&&!m.querySelector('button[onclick^="sub("]')){const x=document.createElement("button");x.type="button";x.className="btn";x.style.marginTop="8px";x.textContent="🔍 ثبت درخواست واقعی روی نقشه";x.onclick=()=>bbOrder(i,it||sb[0]);m.appendChild(x)}return}hd(it||sb[0]);m.innerHTML=back+off()};
 /* فرم‌ها نمایش داده می‌شوند، ولی تا وقتی سرور ندارند چیزی ثبت یا ارسال نمی‌شود */
 const NOSEND="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد.";
 function preview(){const sb=m.querySelector('button[onclick^="sub("]');if(sb&&!/انتشار/.test(sb.textContent))return;
@@ -1796,7 +1796,7 @@ window.sub=async function(i,j,k){
   if(/^q\d+$/.test(el.id)){if(+v>0){const sp=el.closest(".row").querySelector("span");fields[sp.firstChild.textContent.trim()]="تعداد "+v;count++}return}
   const p=el.previousElementSibling;let l=(p&&p.tagName==="LABEL"?p.textContent:el.placeholder||el.id||"مورد").trim();
   while(l in fields)l+=" ۲";fields[l]=v});
- if(t=="e"&&!count)return fail("حداقل یک مورد را انتخاب کن");
+ if(t=="e"&&!count&&$("q0"))return fail("حداقل یک مورد را انتخاب کن");
  if(typeof PLG!=="undefined"&&PLG){const a=PLG.lat!=null?[PLG.lat,PLG.lng]:PLG;if(Array.isArray(a)&&a.length>1)fields["موقعیت روی نقشه"]=a[0]+","+a[1]}
  const u=S.user;if(!u)return go("reg");
  btn.disabled=true;er.textContent="";
@@ -2215,6 +2215,55 @@ const prof=V.prof;V.prof=function(){const r=prof.apply(this,arguments);if(!S.use
   const b=document.getElementById("myph"),img=b.querySelector("img"),msg=b.querySelector("[role=status]"),show=()=>{if(S.photo){img.src=S.photo;img.style.display="block"}};show();
   b.querySelector("input").onchange=async function(){if(!this.files[0])return;msg.textContent="در حال ذخیره...";try{S.photo=await thumb(this.files[0]);save();show();await send(S.user.phone);msg.textContent="✅ عکس ذخیره شد."}catch(x){msg.textContent="عکس روی سرور ذخیره نشد؛ دوباره امتحان کن."}};
   return r};
+})();
+</script>
+<script>
+/* خدمات فنی: فرم لوازم یدکی، فرم موتورسیکلت، و تماس با متخصص بالای ثبت درخواست */
+(function(){
+const L=(t,h)=>'<label>'+t+'</label>'+h;
+const prev=V.form;V.form=function(i,j,k){const r=prev.apply(this,arguments),c=C[i],sb=c&&c[2][j],m=document.getElementById("m");
+  if(!sb||c[1]!=="خدمات فنی و تعمیرات")return r;
+  const send=m.querySelector('button[onclick^="sub("]');if(!send)return r;const box=send.closest(".box"),u=S.user||{};
+  const pay=box.querySelector("#im"),payL=pay&&pay.previousElementSibling;
+  const parts=sb[0]==="لوازم یدکی خودرو",moto=sb[0]==="تعمیرات موتورسیکلت";
+  if((parts||moto)&&payL){
+    for(const el of [...box.children]){if(el===payL)break;if(el.matches("label,input,textarea,select,datalist"))el.remove()}
+    box.querySelectorAll('.row,.three').forEach(x=>{if(x.querySelector('[id^="q"],#tot'))x.remove()});
+    box.querySelectorAll(".note").forEach(n=>{if(/قیمت|تعرفه/.test(n.textContent))n.remove()});
+    const year=L("سال ساخت",'<input id="fy" inputmode="numeric" maxlength="4">');
+    payL.insertAdjacentHTML("beforebegin",parts?
+      L("برند و مدل خودرو",'<input id="fbm" maxlength="80">')+year+
+      L("نام قطعه",'<input id="fpart" maxlength="100">')+
+      L("تعداد",'<input id="fnum" inputmode="numeric" maxlength="3" value="1">')+
+      L("تحویل‌گیرنده",'<input id="fwho" maxlength="80" value="'+esc(u.name||"")+'">')+
+      L("روش دریافت قطعه",'<select id="fhow"><option value="">انتخاب کن</option><option>با پیک برایم بفرستید</option><option>خودم می‌آیم تحویل می‌گیرم</option></select>')+
+      '<div id="fadr" style="display:none">'+L("آدرس تحویل",'<input id="fa" maxlength="200">')+'</div>'+
+      L("مبلغ پیشنهادی (تومان، اختیاری)",'<input id="fprice" inputmode="numeric" maxlength="14">'):
+      L("نام و نام خانوادگی",'<input id="fname" maxlength="80" value="'+esc(u.name||"")+'">')+
+      L("شماره تلفن",'<input id="ftel" inputmode="tel" maxlength="11" value="'+esc(u.phone||"")+'">')+
+      L("مشکل موتورسیکلت",'<textarea id="b" rows="3"></textarea>')+
+      L("برند و مدل موتورسیکلت",'<input id="fbm" maxlength="80">')+year);
+    const fm=box.querySelector("#fm"),w=box.querySelector("#wpl");
+    if(w){const l=w.previousElementSibling;if(l)l.remove();w.remove()}
+    if(fm){fm.style.display=parts?"none":"";box.querySelectorAll('button[onclick^="getG("],button[onclick="placeG()"],#gn').forEach(x=>x.style.display=parts?"none":"")}
+    if(parts){
+      /* لوازم یدکی: تاکسی و اشتراک موقعیت لازم نیست */
+      box.querySelectorAll("#txw,#shr").forEach(x=>{const d=x.closest("div");if(d)d.remove()});
+      box.querySelectorAll(".note").forEach(n=>{if(/نقشه/.test(n.textContent))n.remove()});
+      box.querySelector("#fhow").onchange=e=>{box.querySelector("#fadr").style.display=/پیک/.test(e.target.value)?"":"none"}}
+  }
+  if(!box.querySelector("#tl")){
+    const it=sb[2]?String(sb[2]).split("~")[k]:sb[0];
+    send.insertAdjacentHTML("beforebegin",'<button type="button" class="btn o" id="tl">📞 تماس با متخصص</button><div id="tls" class="mut"></div>');
+    const q=box.querySelector("#tls");box.querySelector("#tl").onclick=async()=>{q.textContent="در حال دریافت...";try{const d=await window.BB.rpc("bb_tech_list",{p_item:it});
+      q.innerHTML=d&&d.length?d.map(x=>'<a class="btn o s" href="tel:'+esc(x.phone)+'">📞 '+esc(x.name)+'</a>').join(" "):"هنوز متخصص تأییدشده‌ای برای «"+esc(it)+"» ثبت نشده است."}catch(e){q.textContent="دریافت نشد؛ دوباره امتحان کن."}}}
+  return r};
+const sub0=window.sub;window.sub=function(){const m=document.getElementById("m"),g=id=>m.querySelector("#"+id);
+  const need=g("fpart")?[["fbm","برند و مدل خودرو"],["fy","سال ساخت"],["fpart","نام قطعه"],["fnum","تعداد"],["fwho","تحویل‌گیرنده"],["fhow","روش دریافت قطعه"]]:
+    g("ftel")?[["fname","نام و نام خانوادگی"],["ftel","شماره تلفن"],["b","مشکل موتورسیکلت"],["fbm","برند و مدل موتورسیکلت"],["fy","سال ساخت"]]:[];
+  if(g("fhow")&&/پیک/.test(g("fhow").value))need.push(["fa","آدرس تحویل"]);
+  for(const [id,n] of need)if(!g(id).value.trim()){bbAsk("«"+n+"» را پر کن",1);return}
+  return sub0.apply(this,arguments)};
 })();
 </script>
 </body>
