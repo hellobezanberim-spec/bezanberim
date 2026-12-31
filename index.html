@@ -377,14 +377,14 @@ function fmCtx(){if(!$("fm"))return null;var ct=$("ct"),lab=m.querySelector(".bo
  else{var wp=$("wpl");O.place={city:S.city,label:wp&&wp.value.trim()||"محل انجام کار",gps:PLG}}
  return O}
 function ptsO(O){return O.from?[sp(O.from,"me"),sp(O.to,"place")]:[sp(O.me,"me"),sp(O.place,"place")]}
-window.fmU=function(){var el=$("fm"),O=fmCtx();if(el&&O){var P=ptsO(O);el.innerHTML=mapHTML(P)+dist(P)}};
+window.fmU=function(){var el=$("fm"),O=fmCtx();if(el&&O){var P=ptsO(O);el.innerHTML=""}};
 m.addEventListener("input",window.fmU);m.addEventListener("change",window.fmU);
 var f0=V.form;V.form=function(i,j,k){f0.apply(this,arguments);
  if(/استخدام نیرو/.test(C[i][2][j][0]))return V.wk();
  var bt=m.querySelector(".box > button.btn:last-child");if(!bt)return;
  if(MAPK.indexOf(C[i][3])<0)return;var sb0=C[i][2][j],t0=sb0[1];if(t0[0]=="g")t0=t0[1];
  PLG=null;var rt=/مبدأ/.test((m.querySelector(".box label")||{}).textContent||"")||!!$("b2");
- bt.insertAdjacentHTML("beforebegin",'<div class="note">📍 مکان‌ها روی نقشه</div>'+(rt?"":'<label>آدرس محل انجام کار</label><input id="wpl" placeholder="آدرس یا نشانه‌ی محل">')+'<div id="fm"></div><button class="btn o s" onclick="getG(\'fmU\')">📍 موقعیت GPS من</button> '+(rt?"":'<button class="btn o s" onclick="placeG()">📍 محل کار همین‌جاست</button> ')+'<span id="gn" class="mut"></span><div style="margin:8px 0"><label><input type="checkbox" id="shr" checked>پس از قبول شدن، موقعیت من به ارائه‌دهنده نمایش داده شود</label></div>'+(!rt&&/^[qbe]$/.test(t0)?'<div style="margin:8px 0"><label><input type="checkbox" id="txw"><b>🚕 تاکسی می‌خوام</b></label><div class="mut" style="font-size:12px">با تیک این گزینه، به‌محض قبول شدن درخواست، تاکسی خودکار فعال می‌شود: مبدأ موقعیت ارائه‌دهنده، مقصد همین آدرس محل کار.</div></div>':""));
+ bt.insertAdjacentHTML("beforebegin",'<div class="note">📍 محل را روی نقشه بزن یا آدرس را بنویس</div>'+(rt?"":'<label>آدرس محل انجام کار</label><input id="wpl" placeholder="آدرس یا نشانه‌ی محل">')+'<div id="fm"></div><button class="btn o s" onclick="getG(\'fmU\')">📍 موقعیت GPS من</button> '+(rt?"":'<button class="btn o s" onclick="placeG()">📍 محل کار همین‌جاست</button> ')+'<span id="gn" class="mut"></span><div style="margin:8px 0"><label><input type="checkbox" id="shr" checked>پس از قبول شدن، موقعیت من به ارائه‌دهنده نمایش داده شود</label></div>'+(!rt&&/^[qbe]$/.test(t0)?'<div style="margin:8px 0"><label><input type="checkbox" id="txw"><b>🚕 تاکسی می‌خوام</b></label><div class="mut" style="font-size:12px">با تیک این گزینه، به‌محض قبول شدن درخواست، تاکسی خودکار فعال می‌شود: مبدأ موقعیت ارائه‌دهنده، مقصد همین آدرس محل کار.</div></div>':""));
  window.fmU()};
 window.placeG=function(){gps(function(ok){var n=$("gn");if(ok)PLG=S.gps;if(n)n.textContent=ok?"محل کار روی موقعیت GPS تو ثبت شد ✓":"دسترسی به موقعیت ممکن نشد.";window.fmU()})};
 var s0=window.sub;window.sub=function(){var O=null;try{O=fmCtx()}catch(e){}var n=S.reqs.length;s0.apply(this,arguments);if(O&&S.reqs.length>n){S.reqs[0].map=O;save()}};
@@ -1914,7 +1914,7 @@ new MutationObserver(paint).observe(document.documentElement,{childList:true,sub
 <script>
 (function(){const f=V.form;V.form=function(i,j){const sb=C[i]&&C[i][2][j];if(!sb||sb[0]!=="استخدام نیرو")return f.apply(this,arguments);
  hd(sb[0]);const F=(l,a)=>'<label>'+l+'</label><input '+(a||"")+'>';
- m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div class="box">'+F("نام و نام خانوادگی")+F("نام پدر")+F("کد ملی",'inputmode="numeric" maxlength="10"')+F("تحصیلات")+'<label>تجربه کاری یا رزومه</label><textarea rows="4"></textarea><div class="mut">مدارک بعد از توافق دو طرف رد و بدل می‌شود.</div><button class="btn" id="hs">ثبت</button><div class="note" id="he" role="alert"></div></div>';
+ m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div class="box">'+F("نام و نام خانوادگی")+F("نام پدر")+F("کد ملی",'inputmode="numeric" maxlength="10"')+F("تحصیلات")+'<label>تجربه کاری یا رزومه</label><textarea rows="4"></textarea><label>آدرس محل کار</label><input><div class="mut">مدارک بعد از توافق دو طرف رد و بدل می‌شود.</div><button class="btn" id="hs">ثبت</button><div class="note" id="he" role="alert"></div></div>';
  m.querySelector("#hs").onclick=()=>{m.querySelector("#he").textContent="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد."}}})();
 </script>
 <script>
@@ -2019,13 +2019,57 @@ const prev=V.carad;V.carad=function(k){const r=prev.apply(this,arguments),m=docu
  const y=q("سال ساخت");if(y){const s=document.createElement("select"),opt=(a,b)=>Array.from({length:a-b+1},(_,i)=>{const v=String(a-i).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);return"<option>"+v+"</option>"}).join("");s.dataset.l="سال ساخت";s.innerHTML='<option value="">سال ساخت را انتخاب کن</option><optgroup label="شمسی">'+opt(1405,1360)+'</optgroup><optgroup label="میلادی">'+opt(2027,1990)+'</optgroup>';y.replaceWith(s)}
  m.querySelectorAll("input[data-l]").forEach(i=>{if(!/مبلغ|دستمزد|قیمت/.test(i.dataset.l))return;i.inputMode="numeric";i.placeholder="به تومان، فقط عدد";const h=document.createElement("div");h.className="note";h.textContent="مبلغ به تومان";i.after(h);
   i.addEventListener("input",()=>{const d=en(i.value).replace(/\D/g,"").slice(0,13);i.value=d.replace(/\B(?=(\d{3})+(?!\d))/g,"٬");h.textContent=+d?words(+d)+" تومان":"مبلغ به تومان"})});
- const area=q("محدوده تحویل")||q("محدوده فعالیت");if(area){const pos=document.createElement("input");pos.type="hidden";pos.dataset.l="موقعیت تحویل";const b=document.createElement("button");b.type="button";b.className="btn o s";b.textContent="📍 انتخاب روی نقشه";const box=document.createElement("div");area.after(b,box,pos);
-  b.onclick=()=>{if(!window.nmLoad){b.textContent="نقشه در دسترس نیست";return}b.disabled=true;box.innerHTML='<div class="note">روی محل بزن. این محل در آگهی دیده می‌شود؛ خانه‌ات را انتخاب نکن.</div><div style="height:300px"></div>';const el=box.lastChild;
-   window.nmLoad(()=>{const map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,center:[27.1865,56.2808],zoom:13});let mk;const set=(a,c)=>{if(mk)mk.remove();mk=L.marker([a,c],{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,28],html:'<div style="font-size:28px">📍</div>'})}).addTo(map);pos.value=a.toFixed(6)+","+c.toFixed(6);b.textContent="✅ محل انتخاب شد"};
-    map.on("click",e=>set(e.latlng.lat,e.latlng.lng))})}}
  const er=document.getElementById("ce"),cs=document.getElementById("cs");cs.after(er);
  new MutationObserver(()=>{const t=er.textContent;if(!t)return;if(t.startsWith("✅")){m.innerHTML='<div class="box" style="text-align:center"><h2>⏳ در انتظار تأیید مدیر</h2><div>آگهی ثبت شد. بعد از تأیید منتشر می‌شود.</div><button class="btn" onclick="go(\'cars\')">دیدن آگهی‌ها</button></div>';m.scrollTop=0;return}er.style.cssText="font-size:17px;color:#ffb4b4;border:2px solid #ff8a8a";er.scrollIntoView({block:"center"})}).observe(er,{childList:true,characterData:true,subtree:true});
  return r};
+})();
+</script>
+<script>
+/* انتخاب محل: با نوشتن آدرس یا یک کلیک روی نقشه */
+(function(){
+const root=document.getElementById("m");if(!root)return;
+const YES=/آدرس|نشانی|مبدأ|مقصد|محل (انجام|کار|خدمت|مراسم|جمع|تحویل)|محدوده (تحویل|فعالیت)/,NO=/ایمیل|شهر |تاریخ|ساعت/;
+const css=document.createElement("style");css.textContent=".bbp{margin:4px 0 10px}.bbpm{height:260px;border-radius:12px;background:#0b0d16;direction:ltr;position:relative;z-index:0;isolation:isolate;margin:6px 0}.bbp.full{position:fixed;inset:0;z-index:60;background:#0b0d16;margin:0;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}.bbp.full .bbpm{flex:1 0 50vh}.bbpr button{display:block;width:100%;text-align:right}";
+document.head.appendChild(css);
+const text=(tag,cls,t)=>{const x=document.createElement(tag);x.className=cls;x.textContent=t;if(tag==="button")x.type="button";return x};
+const labelOf=i=>{let p=i.previousElementSibling;return((p&&p.tagName==="LABEL"?p.textContent:"")||i.dataset.l||i.placeholder||"").trim()};
+function remember(v,at){v=(v||"").trim();if(!v||!at)return;try{S.loc=S.loc||{};S.loc[S.city+"|"+v]=at;save()}catch(e){}}
+function attach(input,label,openNow){
+ const box=text("div","bbp",""),open=text("button","btn o s","📍 انتخاب روی نقشه"),body=text("div","","");body.hidden=true;
+ const info=text("div","mut","روی نقشه بزن، یا آدرس را بنویس و «نمایش روی نقشه» را بزن."),el=text("div","bbpm",""),
+  find=text("button","btn o s","🔍 نمایش آدرس روی نقشه"),me=text("button","btn o s","📍 موقعیت من"),big=text("button","btn o s","⛶ تمام‌صفحه"),list=text("div","bbpr",""),
+  pos=document.createElement("input");pos.hidden=true;pos.dataset.l=pos.placeholder=/محدوده تحویل/.test(label)?"موقعیت تحویل":"موقعیت "+label.slice(0,30);
+ body.append(info,el,find," ",me," ",big,list,pos);box.append(open,body);input.after(box);
+ let map=null,mk=null,at=null,seq=0,hole=null;
+ const put=v=>{const max=input.maxLength;input.value=max>0?v.slice(0,max):v;input.dispatchEvent(new Event("input",{bubbles:true}))};
+ const mark=q=>{at=[+q[0].toFixed(6),+q[1].toFixed(6)];pos.value=at.join(",");if(map){if(mk)mk.remove();mk=L.marker(at,{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,28],html:'<div style="font-size:28px;line-height:30px">📍</div>'})}).addTo(map)}remember(input.value,at)};
+ async function pick(q){const n=++seq;list.textContent="";mark(q);info.textContent="✅ محل علامت خورد. در حال گرفتن آدرس...";
+  let a="";try{const d=await window.BB.fn({action:"reverse",lat:at[0],lng:at[1]});a=(d&&d.address)||""}catch(e){}
+  if(n!==seq)return;
+  if(a){put(a);info.textContent="✅ محل و آدرس ثبت شد. در صورت نیاز پلاک و واحد را اضافه کن."}
+  else{if(!input.value.trim()||/^موقعیت روی نقشه/.test(input.value))put("موقعیت روی نقشه: "+at.join(", "));info.textContent="✅ محل علامت خورد. آدرس خودکار الان در دسترس نیست؛ خودت آدرس را بنویس."}
+  remember(input.value,at)}
+ function show(){if(!body.hidden)return;body.hidden=false;open.hidden=true;
+  if(!window.nmLoad){info.textContent="نقشه در دسترس نیست؛ آدرس را بنویس.";return}
+  window.nmLoad(()=>{if(map||!document.body.contains(el))return;let c=[27.1865,56.2808];try{c=(window.CC&&CC[S.city])||c}catch(e){}
+   map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:at||c,zoom:14});
+   map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));if(at)mark(at)})}
+ async function search(){const q=input.value.trim();show();if(q.length<3||/^موقعیت روی نقشه/.test(q))return;const n=++seq;list.textContent="در حال جست‌وجو...";
+  try{const c=map?map.getCenter():{lat:27.1865,lng:56.2808},d=await window.BB.fn({action:"search",term:q,lat:c.lat,lng:c.lng});if(n!==seq)return;
+   list.textContent=d.items.length?"":"چیزی پیدا نشد؛ روی نقشه بزن.";
+   d.items.slice(0,5).forEach(x=>{const b=text("button","btn o s",x.title+" — "+(x.address||""));b.onclick=()=>{seq++;list.textContent="";mark([x.lat,x.lng]);if(map)map.setView(at,16);info.textContent="✅ محل آدرس علامت خورد. اگر دقیق نیست روی نقشه بزن."};list.append(b)})}
+  catch(e){if(n===seq)list.textContent="جست‌وجوی آدرس الان کار نمی‌کند؛ روی نقشه بزن."}}
+ open.onclick=show;find.onclick=search;
+ input.addEventListener("change",()=>{if(!body.hidden)search()});
+ input.addEventListener("input",()=>remember(input.value,at));
+ me.onclick=()=>{if(!navigator.geolocation)return;info.textContent="در حال پیدا کردن موقعیت...";navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];pick(q);if(map)map.setView(q,16)},()=>{info.textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})};
+ const small=()=>{box.classList.remove("full");document.body.style.overflow="";window.nmClose=null;big.textContent="⛶ تمام‌صفحه";if(hole&&hole.parentNode)hole.parentNode.replaceChild(box,hole);else box.remove();hole=null;if(map)map.invalidateSize()};
+ big.onclick=()=>{if(hole)return small();hole=document.createElement("div");box.before(hole);document.body.appendChild(box);box.classList.add("full");document.body.style.overflow="hidden";big.textContent="✓ تأیید و کوچک کردن";window.nmClose=()=>{small();return true};if(map)map.invalidateSize();
+  const h=hole,t=setInterval(()=>{if(hole!==h)return clearInterval(t);if(!document.body.contains(h)){clearInterval(t);small()}},500)};
+ if(openNow)show()}
+function scan(){let first=!root.querySelector(".bbp");
+ root.querySelectorAll("input:not([type]),input[type=text],textarea").forEach(i=>{if(i.dataset.bbp||i.hidden||i.closest(".bbp,.bbs,.nm"))return;const l=labelOf(i);if(!YES.test(l)||NO.test(l))return;i.dataset.bbp="1";attach(i,l,first);first=false})}
+new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
 })();
 </script>
 </body>
