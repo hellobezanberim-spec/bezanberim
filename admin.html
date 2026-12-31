@@ -1,34 +1,198 @@
-<!DOCTYPE html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>مدیر بزن بریم</title>
-<style>body{font-family:Tahoma,sans-serif;background:#0b0a14;color:#f6ecd8;max-width:720px;margin:auto;padding:14px}input,button{font:inherit;padding:10px;margin:4px 0;border-radius:10px;border:1px solid #f2b84b66}input{width:100%;box-sizing:border-box;background:#121420;color:inherit}button{background:#f2b84b;color:#000}article{background:#121420;border-radius:12px;padding:10px;margin:10px 0}</style>
-<h2>ورود مدیر</h2><form id="f"><input id="e" type="email" placeholder="ایمیل" required><input id="p" type="password" placeholder="رمز" required><button>ورود</button></form><p id="s" role="status"></p><div id="m" hidden><button id="bd">درخواست راننده‌ها</button> <button id="bc">آگهی‌های خودرو</button> <button id="ba">آگهی‌های ملک و خریدوفروش</button></div><div id="l"></div>
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0a14">
+<title>مدیریت بزن بریم</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:Vazirmatn,Tahoma,sans-serif;color:#f6ecd8;background:radial-gradient(120% 60% at 50% 0,#1d1640 0,#0b0a14 60%) fixed #0b0a14;-webkit-text-size-adjust:100%}
+.wrap{max-width:1040px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+header img{width:46px;height:46px;border-radius:50%;border:2px solid #f2b84b}
+h1{font-size:20px;margin:0;color:#f2b84b;flex:1}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;padding:11px 16px;font-weight:700;background:linear-gradient(#f8cd6b,#e3a634);color:#231a05;box-shadow:0 4px 0 #8a6418}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #8a6418}
+button:disabled{opacity:.6}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6fdcff;outline-offset:2px}
+button.ghost{background:#1b1e30;color:#f6ecd8;box-shadow:0 4px 0 #05060b;border:1px solid #f2b84b44}
+button.no{background:#2a1720;color:#ffb4b4;box-shadow:0 4px 0 #0d0609;border:1px solid #ff8a8a66}
+.panel{background:linear-gradient(160deg,#1c2033,#11131f);border:1px solid #f2b84b40;border-radius:22px;padding:18px;box-shadow:0 8px 0 #00000055}
+#f{max-width:420px;margin:8vh auto 0}
+#f h2{margin:0 0 6px;font-size:22px}
+#f p{margin:0 0 14px;color:#aab2c8;font-size:14px}
+label{display:block;margin:10px 0 6px;font-size:14px;color:#d8cfbb}
+input{width:100%;padding:13px;border-radius:14px;border:1px solid #f2b84b55;background:#07080e;color:inherit;direction:ltr;text-align:right}
+#f button{width:100%;margin-top:18px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.tabs button{background:#171a29;color:#f6ecd8;border:1px solid #f2b84b33;box-shadow:0 5px 0 #05060b;padding:14px 6px;line-height:1.7;font-size:13px}
+.tabs button b{display:block;font-size:26px;color:#f2b84b}
+.tabs button[aria-pressed=true]{background:linear-gradient(#f8cd6b,#e3a634);color:#231a05}
+.tabs button[aria-pressed=true] b{color:#231a05}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.bar button{padding:8px 14px;font-size:13px}
+.bar .on{border-color:#f2b84b;color:#f2b84b}
+.bar .end{margin-inline-start:auto}
+#s{min-height:1.4em;text-align:center;color:#ffcf7a;margin:10px 0}
+#l{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));align-items:start}
+article{background:linear-gradient(160deg,#1c2033,#11131f);border:1px solid #f2b84b33;border-radius:20px;overflow:hidden;box-shadow:0 6px 0 #00000055}
+article .in{padding:14px}
+.photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;background:#05060b}
+.photos img{width:100%;flex:0 0 100%;height:220px;object-fit:cover;scroll-snap-align:start}
+.tag{display:inline-block;border-radius:20px;padding:3px 12px;font-size:12px;background:#3a2c0d;color:#ffd577}
+.tag.ok{background:#0f3324;color:#7ce8ad}.tag.bad{background:#3a1520;color:#ffb4b4}
+h3{margin:10px 0 2px;font-size:17px}
+.mut{color:#aab2c8;font-size:13px}
+dl{margin:10px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+dt{color:#aab2c8}dd{margin:0;overflow-wrap:anywhere}
+a{color:#6fdcff}
+a.call{display:inline-block;margin-top:6px;text-decoration:none;direction:ltr}
+.acts{display:flex;gap:10px;margin-top:12px}.acts button{flex:1}
+textarea{width:100%;margin-top:10px;padding:11px;border-radius:14px;border:1px solid #f2b84b55;background:#07080e;color:inherit;font:inherit}
+.docs img{width:100%;border-radius:12px;margin:4px 0 10px}
+.acts{flex-wrap:wrap}
+#cf{grid-column:1/-1;max-width:420px;margin:auto;width:100%}#cf button{width:100%;margin-top:14px}
+.empty{grid-column:1/-1;text-align:center;padding:40px 10px;color:#aab2c8}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="icon-180.png" alt=""><h1>مدیریت بزن بریم</h1><button id="out" class="ghost" type="button" hidden>خروج</button></header>
+
+<form id="f" class="panel">
+ <h2>ورود مدیر</h2><p>این صفحه فقط برای مدیر است.</p>
+ <label for="e">ایمیل</label><input id="e" type="email" autocomplete="username" required>
+ <label for="p">رمز</label><input id="p" type="password" autocomplete="current-password" required>
+ <button>ورود</button>
+</form>
+
+<main id="m" hidden>
+ <nav class="tabs">
+  <button type="button" data-tab="car"><b>–</b>آگهی خودرو</button>
+  <button type="button" data-tab="ads"><b>–</b>ملک و کالا</button>
+  <button type="button" data-tab="pro"><b>–</b>متخصصین</button>
+  <button type="button" data-tab="drv"><b>–</b>فرم‌های راننده</button>
+ </nav>
+ <div class="bar">
+  <button type="button" class="ghost on" data-f="new">منتظر تأیید</button>
+  <button type="button" class="ghost" data-f="all">همه</button>
+  <button type="button" class="ghost end" id="rf">↻ تازه‌سازی</button>
+ </div>
+</main>
+<p id="s" role="status"></p>
+<div id="l" hidden></div>
+</div>
 <script>
-const SB="https://fvzzxnywdycamjspkbpu.supabase.co",KEY="sb_publishable_PqjV5AzgWhn74KPFZ1UhQw_kMAkLOlR",$=id=>document.getElementById(id);let tk="";
-const post=async(path,b)=>{const r=await fetch(SB+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",...(tk?{Authorization:"Bearer "+tk}:{})},body:JSON.stringify(b)});const t=await r.text();if(!r.ok)throw new Error(t);return t?JSON.parse(t):null};
-const N={hourly:"ساعتی",intercity:"بین‌شهری",monthly:"ماهانه",event:"مراسم",name:"نام",nid:"کد ملی",phone:"موبایل",licence:"گواهینامه",pay:"دریافت دستمزد",sheba:"شبا",new:"منتظر بررسی",approved:"تأیید شده",rejected:"رد شده"};
-async function load(){const rows=await post("/rest/v1/rpc/bb_drv_list",{});$("l").textContent=rows.length?"":"درخواستی نیست.";
- for(const r of rows){const a=document.createElement("article");const line=x=>{const d=document.createElement("div");d.textContent=x;a.append(d)};line((N[r.kind]||r.kind)+" · "+(N[r.status]||r.status));
-  for(const[k,v]of Object.entries(r.data))line((N[k]||k)+": "+v);
-  for(const[st,label]of[["approved","تأیید"],["rejected","رد"]]){const b=document.createElement("button");b.textContent=label;b.onclick=async()=>{try{await post("/rest/v1/rpc/bb_drv_set",{p_id:r.id,p_status:st});await load()}catch(e){$("s").textContent="انجام نشد."}};a.append(b," ")}
-  $("l").append(a)}}
-const safe=fn=>async()=>{$("s").textContent="";try{await fn()}catch(e){$("s").textContent=/bb_car_manage|bb_ads_manage/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"انجام نشد. دوباره وارد شو."}};
-async function cars(arg){const rows=await post("/rest/v1/rpc/bb_car_manage",arg||{});$("l").textContent=rows.length?"":"آگهی‌ای نیست.";
- for(const r of rows){const a=document.createElement("article");const line=x=>{const d=document.createElement("div");d.textContent=x;a.append(d)};
-  line(r.approved?"✅ منتشر شده":"⏳ منتظر تأیید");line(r.name+" · "+r.phone+" · "+r.city);
-  for(const p of r.photos){const i=document.createElement("img");i.src=SB+"/storage/v1/object/public/bb-car-photos/"+p;i.style.cssText="width:100%;border-radius:10px;margin:4px 0";a.append(i)}
-  for(const[k,v]of Object.entries(r.fields))line(k+": "+v);
-  const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;a.append(b," ")};
-  if(!r.approved)btn("تأیید",safe(()=>cars({p_id:r.id,p_ok:true})));
-  let sure=false;btn("رد و حذف",async ev=>{if(!sure){sure=true;ev.target.textContent="مطمئنی؟ دوباره بزن";return}await safe(async()=>{for(const p of r.photos)await fetch(SB+"/storage/v1/object/bb-car-photos/"+p,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+tk}});await cars({p_id:r.id,p_ok:false})})()});
-  $("l").append(a)}}
-const AK={re:"املاک",car:"خودرو و کالا"};
-async function ads(arg){const rows=await post("/rest/v1/rpc/bb_ads_manage",arg||{});$("l").textContent=rows.length?"":"آگهی‌ای نیست.";
- for(const r of rows){const a=document.createElement("article");const line=x=>{const d=document.createElement("div");d.textContent=x;a.append(d)};
-  line(r.approved?"✅ منتشر شده":"⏳ منتظر تأیید");line((AK[r.kind]||r.kind)+" · "+r.city);line(r.name+" · "+r.phone);
-  for(const[k,v]of Object.entries(r.fields||{}))line(k+": "+v);
-  const btn=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;a.append(b," ")};
-  if(!r.approved)btn("تأیید",safe(()=>ads({p_id:r.id,p_ok:true})));
-  let sure=false;btn("رد و حذف",async ev=>{if(!sure){sure=true;ev.target.textContent="مطمئنی؟ دوباره بزن";return}await safe(()=>ads({p_id:r.id,p_ok:false}))()});
-  $("l").append(a)}}
-$("ba").onclick=safe(()=>ads());$("bd").onclick=safe(load);$("bc").onclick=safe(()=>cars());
-$("f").onsubmit=async ev=>{ev.preventDefault();$("s").textContent="...";tk="";try{tk=(await post("/auth/v1/token?grant_type=password",{email:$("e").value,password:$("p").value})).access_token;$("p").value="";await load();$("f").hidden=true;$("m").hidden=false;$("s").textContent=""}catch(e){$("s").textContent=/not_admin/.test(e.message)?"این حساب مدیر نیست.":"ورود انجام نشد."}};
-</script></html>
+const SB="https://fvzzxnywdycamjspkbpu.supabase.co",KEY="sb_publishable_PqjV5AzgWhn74KPFZ1UhQw_kMAkLOlR",$=id=>document.getElementById(id);
+let tk="",tab="car",filter="new",code="",codeErr="";const data={},fail={};
+const SV=[["خودرو",[["taxi_standard","استاندارد"],["taxi_vip","VIP"],["taxi_intercity","بین‌شهری"]]],["پیک موتوری",[["moto","بدون باکس"],["moto_box","باکس‌دار"]]],
+["وانت و بار",[["truck_500","پراید ۵۰۰ کیلو"],["truck_1t","ایران‌خودرو ۱ تن"],["truck_2t","نیسان ۲ تن"],["truck_3t","ایسوزو ۳ تن"],["truck_5t","خاور ۵ تن"],["truck_10t","کامیون ۱۰ تن به بالا"]]],
+["راننده برای ماشین من",[["driver_hourly","ساعتی درون‌شهری"],["driver_intercity","سفر بین‌شهری"],["driver_event","مراسم و عروسی"],["driver_monthly","ماهانه و دائمی"]]],["خدمات خودرو",[["roadside","امداد خودرو"],["carwash","کارواش"],["oil_service","تعویض روغن و سرویس"]]]];
+const NM={};SV.forEach(g=>g[1].forEach(s=>NM[s[0]]=g[0]+" · "+s[1]));
+const DN={national_front:"روی کارت ملی",national_back:"پشت کارت ملی",selfie:"عکس خودت",license_front:"روی گواهینامه",license_back:"پشت گواهینامه",clearance:"گواهی عدم سوءپیشینه",business_license:"جواز کسب یا مدرک مهارت",car_card:"کارت خودرو یا برگ سبز",insurance:"بیمه‌نامه",front:"وسیله از جلو (با پلاک)",back:"وسیله از عقب (با پلاک)",left:"وسیله از چپ",right:"وسیله از راست",inspection:"معاینه فنی (اگر دارد)"};
+const grp=s=>s.startsWith("taxi")?"taxi":s.startsWith("moto")?"moto":s.startsWith("truck")?s:"";
+const gname=g=>g==="taxi"?"خودرو":g==="moto"?"موتور":NM[g];
+const need=list=>{const k=new Set(["personal/national_front","personal/national_back","personal/selfie"]);list.forEach(s=>{const g=grp(s),dr=s.startsWith("driver");
+ if(g||dr){k.add("personal/license_front");k.add("personal/license_back")}if(g==="taxi"||dr)k.add("personal/clearance");
+ if(g)["car_card","insurance","front","back","left","right"].concat(g==="moto"?[]:["inspection"]).forEach(d=>k.add(g+"/"+d));else if(!dr)k.add("personal/business_license")});return[...k]};
+const label=p=>{const[g,d]=p.split("/");return DN[d]+(g==="personal"?"":" — "+gname(g))};
+const ST={pending:"⏳ منتظر تأیید",approved:"✅ تأیید شده",rejected:"رد شده",cancelled:"لغو تأیید"};
+const say=t=>$("s").textContent=t||"";
+const post=async(path,b)=>{const r=await fetch(SB+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",...(tk?{Authorization:"Bearer "+tk}:{})},body:JSON.stringify(b)});const t=await r.text();if(!r.ok){const e=new Error(t);e.status=r.status;throw e}return t?JSON.parse(t):null};
+const RPC={car:"bb_car_manage",ads:"bb_ads_manage",drv:"bb_drv_list"};
+const N={hourly:"ساعتی",intercity:"بین‌شهری",monthly:"ماهانه",event:"مراسم",name:"نام",nid:"کد ملی",phone:"موبایل",licence:"گواهینامه",pay:"دریافت دستمزد",sheba:"شبا",re:"املاک",car:"خودرو و کالا"};
+const isNew=(t,r)=>t==="drv"?r.status==="new":t==="pro"?r.status==="pending":!r.approved;
+const el=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x};
+function why(e){
+ if(e.status===401||/JWT/.test(e.message))return"زمان ورود تمام شده؛ خارج شو و دوباره وارد شو.";
+ if(/not_admin/.test(e.message))return"این حساب مدیر نیست.";
+ if(/PGRST202|bb_(car|ads)_manage/.test(e.message))return"این بخش هنوز روی سرور فعال نشده است.";
+ return"انجام نشد. اینترنت را بررسی کن و دوباره بزن."}
+
+async function fetchTab(t){try{data[t]=await post("/rest/v1/rpc/"+RPC[t],{});delete fail[t]}catch(e){delete data[t];fail[t]=why(e)}}
+async function refresh(){say("در حال دریافت...");await Promise.all([...Object.keys(RPC).map(fetchTab),fetchPro()]);say("");paint()}
+
+async function fetchPro(){if(!code){delete data.pro;return}
+ try{const apps=await post("/rest/v1/rpc/bb_admin_applications",{p_code:code});let pros=[];delete fail.pro;
+  try{pros=await post("/rest/v1/rpc/bb_pro_list",{p_code:code})}catch(e){fail.pro="متخصص‌های خدمت‌های دیگر دریافت نشدند."}
+  data.pro=[];for(const p of apps)for(const s of p.services||[])data.pro.push({kind:"svc",p,service:s.service,status:s.status,s});
+  for(const p of pros)data.pro.push({kind:"pro",p,service:p.service,status:p.status});codeErr=""}
+ catch(e){delete data.pro;code="";codeErr=/bad_code/.test(e.message)?"رمز اشتباه است.":why(e)}}
+function codeForm(){const f=el("form","panel");f.id="cf";f.append(el("h3","","تأیید متخصصین"),el("div","mut","همان «رمز تأیید راننده» که در پشتیبانی می‌زنی."));
+ const i=el("input");i.type="password";i.autocomplete="off";i.required=true;i.setAttribute("aria-label","رمز تأیید راننده");const b=el("button","","نمایش متخصصین");f.append(i,b,el("div","mut",codeErr));
+ f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;code=i.value;await fetchPro();paint()};return f}
+async function proDo(fn,args,btn){btn.disabled=true;say("");
+ try{await post("/rest/v1/rpc/"+fn,{p_code:code,...args});await fetchPro();paint();say("✅ انجام شد.")}
+ catch(e){btn.disabled=false;say(e.message.includes("active_ride")?"این راننده الان مسافر دارد؛ بعد از سفر دوباره بزن.":/blocked/.test(e.message)?"اول رفع مسدودی کن.":why(e))}}
+async function showDocs(box,r){box.textContent="در حال دریافت عکس‌ها...";const out=[],uid=r.kind==="svc"?r.p.id:r.p.uid;
+ const paths=r.kind==="svc"?need((r.p.services||[]).map(s=>s.service)):["national_front","national_back","selfie","business_license"].map(d=>"personal/"+d);
+ for(const p of paths){const d=el("div","mut",label(p));try{const x=await fetch(SB+"/storage/v1/object/bb-docs/"+uid+"/"+p,{headers:{apikey:KEY,Authorization:"Bearer "+tk}});
+   if(x.ok){const i=el("img");i.src=URL.createObjectURL(await x.blob());i.alt=label(p);d.append(i)}else d.textContent+=" — باز نشد یا ارسال نشده"}catch(e){d.textContent+=" — باز نشد"}out.push(d)}
+ box.textContent="";box.append(...out)}
+function proCard(r){const a=el("article"),box=el("div","in"),p=r.p,name=r.kind==="svc"?(NM[r.service]||r.service):r.service;
+ box.append(el("span","tag"+(r.status==="approved"?" ok":r.status==="pending"?"":" bad"),ST[r.status]||r.status));if(p.blocked)box.append(" ",el("span","tag bad","مسدود"));
+ box.append(el("h3","",p.name),el("div","mut",name));
+ const info={};if(r.kind==="pro"&&p.items)info["کارها"]=p.items.join("، ");if(r.s&&r.s.plate)info["پلاک"]=r.s.plate;if(r.s&&r.s.model)info["مدل"]=r.s.model;if(p.sheba)info["شبا"]=p.sheba;
+ box.append(details(info),phoneLink(p.phone));
+ const acts=el("div","acts"),btn=(t,cls,fn)=>{const b=el("button",cls,t);b.type="button";b.onclick=()=>fn(b);acts.append(b);return b};
+ const set=(action,reason,b)=>r.kind==="svc"?proDo("bb_admin_service",{p_id:p.id,p_service:r.service,p_action:action,p_reason:reason},b):proDo("bb_pro_set",{p_uid:p.uid,p_service:r.service,p_action:action,p_reason:reason},b);
+ const twice=(t,fn)=>{let sure=false;btn(t,"no",b=>{if(!sure){sure=true;b.textContent="مطمئنی؟ دوباره بزن";return}fn(b)})};
+ const why2=el("div");
+ if(r.status!=="approved")btn("تأیید","",b=>set("approve",null,b));
+ if(r.status==="approved")twice("لغو تأیید",b=>set("cancel",null,b));
+ if(r.status==="pending")btn("رد","no",()=>{if(why2.firstChild)return;const t=el("textarea");t.placeholder="دلیل رد را بنویس";const ok=el("button","no","ثبت رد");ok.type="button";ok.onclick=()=>{const v=t.value.trim();if(!v)return t.focus();set("reject",v,ok)};why2.append(t,ok);t.focus()});
+ if(r.kind==="svc"){if(p.blocked)btn("رفع مسدودی","ghost",b=>proDo("bb_admin_block",{p_id:p.id,p_block:false},b));else twice("مسدود کردن",b=>proDo("bb_admin_block",{p_id:p.id,p_block:true},b))}
+ const docs=el("div","docs"),db=el("button","ghost","📄 مدارک");db.type="button";db.onclick=()=>showDocs(docs,r);const row=el("div","acts");row.append(db);
+ box.append(acts,why2,row,docs);a.append(box);return a}
+function phoneLink(p){const a=el("a","call","📞 "+p);a.href="tel:"+String(p).replace(/[^\d+]/g,"");return a}
+function details(obj){const d=el("dl");for(const[k,v]of Object.entries(obj||{})){d.append(el("dt","",N[k]||k));const dd=el("dd");
+ if(/^موقعیت/.test(k)&&/^-?[\d.]+,-?[\d.]+$/.test(v)){const a=el("a","","📍 دیدن روی نقشه");a.target="_blank";a.rel="noopener";a.href="https://www.google.com/maps?q="+v;dd.append(a)}else dd.textContent=v;d.append(dd)}return d}
+
+async function act(t,r,ok,btn){btn.disabled=true;say("");
+ try{
+  if(t==="drv")await post("/rest/v1/rpc/bb_drv_set",{p_id:r.id,p_status:ok?"approved":"rejected"});
+  else{if(t==="car"&&!ok)for(const p of r.photos||[])await fetch(SB+"/storage/v1/object/bb-car-photos/"+p,{method:"DELETE",headers:{apikey:KEY,Authorization:"Bearer "+tk}});
+   await post("/rest/v1/rpc/"+RPC[t],{p_id:r.id,p_ok:ok})}
+  await fetchTab(t);paint();say(ok?"✅ تأیید شد.":"رد شد.")
+ }catch(e){btn.disabled=false;say(why(e))}}
+
+function card(t,r){const a=el("article"),box=el("div","in");
+ if(t==="car"&&r.photos&&r.photos.length){const g=el("div","photos");for(const p of r.photos){const i=el("img");i.src=SB+"/storage/v1/object/public/bb-car-photos/"+p;i.alt="عکس خودرو";i.loading="lazy";g.append(i)}a.append(g)}
+ const pending=isNew(t,r);
+ box.append(el("span","tag"+(pending?"":r.status==="rejected"?" bad":" ok"),pending?"⏳ منتظر تأیید":r.status==="rejected"?"رد شده":t==="drv"?"✅ تأیید شده":"✅ منتشر شده"));
+ if(t==="drv"){box.append(el("h3","",(r.data&&r.data.name)||"راننده"),el("div","mut",N[r.kind]||r.kind),details(r.data));if(r.data&&r.data.phone)box.append(phoneLink(r.data.phone))}
+ else{const f=r.fields||{};box.append(el("h3","",f["برند و مدل"]||Object.values(f)[0]||"آگهی"),el("div","mut",(t==="ads"?(N[r.kind]||r.kind)+" · ":"")+r.city+" · "+r.name),details(f),phoneLink(r.phone))}
+ const acts=el("div","acts");
+ if(t==="drv"||pending){const y=el("button","","تأیید");y.type="button";y.onclick=()=>act(t,r,true,y);if(!(t==="drv"&&r.status==="approved"))acts.append(y)}
+ if(!(t==="drv"&&r.status==="rejected")){const n=el("button","no",t==="drv"?"رد":"رد و حذف");n.type="button";let sure=false;n.onclick=()=>{if(!sure){sure=true;n.textContent="مطمئنی؟ دوباره بزن";return}act(t,r,false,n)};acts.append(n)}
+ box.append(acts);a.append(box);return a}
+
+function paint(){
+ for(const b of document.querySelectorAll("[data-tab]")){const t=b.dataset.tab;b.setAttribute("aria-pressed",t===tab);b.firstChild.textContent=data[t]?data[t].filter(r=>isNew(t,r)).length.toLocaleString("fa-IR"):"–"}
+ for(const b of document.querySelectorAll("[data-f]"))b.classList.toggle("on",b.dataset.f===filter);
+ const l=$("l");l.textContent="";
+ if(tab==="pro"&&!code)return l.append(codeForm());
+ if(tab==="pro"&&fail.pro)l.append(el("div","empty",fail.pro));
+ else if(fail[tab])return l.append(el("div","empty",fail[tab]));
+ const rows=(data[tab]||[]).filter(r=>filter==="all"||isNew(tab,r));
+ if(!rows.length)return l.append(el("div","empty",filter==="new"?"🎉 چیزی منتظر تأیید نیست.":"هنوز چیزی ثبت نشده است."));
+ for(const r of rows)l.append(tab==="pro"?proCard(r):card(tab,r))}
+
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;say("");paint()});
+document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;paint()});
+$("rf").onclick=refresh;
+$("out").onclick=()=>location.reload();
+$("f").onsubmit=async ev=>{ev.preventDefault();say("در حال ورود...");tk="";const btn=ev.target.querySelector("button");btn.disabled=true;
+ try{tk=(await post("/auth/v1/token?grant_type=password",{email:$("e").value,password:$("p").value})).access_token;$("p").value="";
+  await post("/rest/v1/rpc/bb_drv_list",{});
+  $("f").hidden=true;$("m").hidden=$("l").hidden=$("out").hidden=false;await refresh()}
+ catch(e){tk="";say(/not_admin/.test(e.message)?"این حساب مدیر نیست.":"ورود انجام نشد. ایمیل و رمز را بررسی کن.")}
+ btn.disabled=false};
+</script>
+</body>
+</html>
