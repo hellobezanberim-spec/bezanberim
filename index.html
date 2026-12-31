@@ -1297,6 +1297,9 @@ function panel(){if(!al)return;const sf=S.safe||{},cs=[sf.c1,sf.c2,sf.c3].filter
  cs.map((c,i)=>'<a class="btn o" data-sms="'+esc(c)+'" style="display:block;text-align:center;text-decoration:none;margin-top:8px">💬 پیامک به آشنای '+fa(i+1)+'</a>').join("")+
  (cs.length?'<div class="mut" style="font-size:12px">پیامک خودکار ارسال نمی‌شود؛ دکمه را بزن و در برنامه‌ی پیامک «ارسال» را بزن.</div>':'<div class="note">آشنایی ثبت نکرده‌ای؛ از «تنظیمات ایمنی» اضافه کن.</div>')+
  '<button class="btn o" style="margin-top:12px" id="sosmin">بستن پنجره (هشدار روشن می‌ماند)</button><button class="btn" style="margin-top:10px" id="sosend">من امن هستم؛ پایان هشدار</button>');
+ if(cs.length){const g=document.createElement("a");g.className="btn";g.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:8px";g.textContent="📨 پیامک موقعیت به هر "+fa(cs.length)+" آشنا";
+ const set=()=>{const l=cs.map(c=>String(c).replace(/[^0-9+]/g,"")).join(",");g.href=(/iPhone|iPad/.test(navigator.userAgent)?"sms:/open?addresses="+l+"&body=":"sms:"+l+"?body=")+smsText()};set();g.onclick=set;$("sst").before(g);
+ cs.forEach((c,i)=>{const t=document.createElement("a");t.className="btn o";t.style.cssText="display:block;text-align:center;text-decoration:none;margin-top:8px";t.textContent="📞 تماس با آشنای "+fa(i+1);t.href="tel:"+String(c).replace(/[^0-9+]/g,"");$("sst").before(t)})}
  $("sosmin").onclick=close;$("sosend").onclick=async()=>{if(await bbAsk("هشدار و ضبط صدا تمام شود؟"))finish()};draw()}
 function draw(){const x=$("sst");if(!x||!al)return;
  x.innerHTML=(al.seen?"✅ <b>پشتیبانی هشدار را دید.</b>":al.sent?"✅ هشدار در سرور ثبت شد. <b>هنوز پشتیبانی تأیید نکرده؛ منتظر نمان و تماس بگیر.</b>":al.fail?"⚠️ <b>هشدار هنوز به سرور نرسیده!</b> دوباره تلاش می‌شود. همین حالا تماس بگیر.":"⏳ در حال ارسال هشدار به سرور…")+"<br>"+locMsg+"<br>"+micMsg+(chunks.length?"<br>⏳ "+fa(chunks.length)+" تکه صدا در صف ارسال":"");
@@ -1535,6 +1538,10 @@ const oneSpot=V.ord;
 V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.skey))return oneSpot.apply(this,arguments);
   hd(p.item);const need=/^(moto|truck_)/.test(p.skey);
   m.innerHTML=back("go('cat',"+p.i+")","بازگشت")+'<div class="row"><button class="btn s" id="of">📍 مبدأ</button><button class="btn o s" id="ot">🏁 مقصد</button><button class="btn o s" id="og">موقعیت من</button></div><div id="sb"></div><div class="bbmap" id="om"></div><button class="btn o" id="ob">⛶ نقشه‌ی بزرگ</button><div id="ox"></div><div class="note" id="oe" style="display:none;color:#ff8a8a"></div>';
+  const u0=S.user||{},driver=/^driver_/.test(p.skey),F=(id,l,v,a)=>'<label>'+l+'</label><input id="'+id+'" value="'+esc(v||"")+'" '+(a||"")+'>';
+  if(need)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box"><b>فرستنده</b>'+F("sn","نام و نام خانوادگی",u0.name)+F("sp","شماره تماس",u0.phone,'inputmode="tel"')+F("sa","آدرس")+F("sl","پلاک")+F("sv","واحد")+'<label>توضیحات</label><textarea id="sd" rows="2" maxlength="200"></textarea></div><div class="box"><b>گیرنده</b>'+F("rn","نام و نام خانوادگی")+F("rp","شماره تماس","",'inputmode="tel"')+F("ra","آدرس")+F("rl","پلاک")+F("rv","واحد")+'<label><input type="checkbox" id="ins" style="width:auto"> می‌خواهم بسته بیمه شود</label><div class="mut">بیمه هنوز در برنامه فعال نیست؛ با پیک توافق کنید.</div></div>');
+  if(driver)$("of").parentNode.insertAdjacentHTML("beforebegin",'<div class="box">'+F("sn","نام و نام خانوادگی",u0.name)+F("nc","کد ملی","",'inputmode="numeric" maxlength="10"')+'<label><input type="checkbox" id="gr" style="width:auto"> از راننده سفته یا چک ضمانت می‌خواهم</label></div>');
+  const val=id=>$(id)?$(id).value.trim():"";
   const el=$("om"),ox=$("ox");let map=null,from=null,to=null,tt="",mode="from",mf=null,mt=null,line=null,seq=0;
   const alive=()=>tab==="ord"&&document.body.contains(el);
   const err=t=>{const e=$("oe");if(!e)return;e.textContent=t;e.style.display=t?"block":"none"};
@@ -1548,8 +1555,14 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
     ox.innerHTML='<div class="note">'+(trip?window.BB.info(trip)+"<br>":"")+'کرایه: توافقی (پیش از شروع با متخصص توافق کن)</div><button class="btn" id="os">ثبت درخواست</button>';
     $("os").onclick=send}
   async function send(){const b=this,u=S.user;if(!u)return go("reg");b.disabled=true;err("");
-    const note=to?"مقصد: "+String(tt).slice(0,200)+" 📌"+to[0].toFixed(6)+","+to[1].toFixed(6):"";
-    try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:u.name,p_phone:D(u.phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
+    let note=to?"مقصد: "+String(tt).slice(0,200)+" 📌"+to[0].toFixed(6)+","+to[1].toFixed(6):"",name=u.name,phone=u.phone;
+   const stop=t=>{b.disabled=false;err(t)};
+   if(need){name=val("sn");phone=val("sp");if(!name||!val("sa")||!val("rn")||!val("ra"))return stop("نام و آدرس فرستنده و گیرنده را کامل کن.");
+    if(![phone,val("rp")].every(v=>/^09\d{9}$/.test(D(v).replace(/[\s-]/g,""))))return stop("شماره تماس درست نیست.");
+    note+="\nفرستنده: "+val("sa")+" · پلاک "+val("sl")+" · واحد "+val("sv")+"\nتوضیحات: "+val("sd")+"\nگیرنده: "+val("rn")+" "+val("rp")+" · "+val("ra")+" · پلاک "+val("rl")+" · واحد "+val("rv")+($("ins").checked?"\nدرخواست بیمه بسته":"")}
+   if(driver){name=val("sn");if(!name||!/^\d{10}$/.test(D(val("nc"))))return stop("نام و کد ملی ۱۰ رقمی را درست وارد کن.");
+    note+="\nکد ملی: "+D(val("nc"))+($("gr").checked?"\nسفته یا چک ضمانت می‌خواهم":"")}
+    try{await rpc("bb_order_new",{p_skey:p.skey,p_title:p.title,p_item:p.item,p_name:name,p_phone:D(phone).replace(/[\s-]/g,""),p_lat:from[0],p_lng:from[1],p_note:note});go("jobs")}
     catch(e){b.disabled=false;err(errText(e))}}
   const set=(q,label)=>{if(mode==="from"){from=q;setMode("to")}else{to=q;tt=label||"روی نقشه"}if(map)map.panTo(q);err("");show()};
   $("of").onclick=()=>setMode("from");$("ot").onclick=()=>setMode("to");
@@ -1632,7 +1645,7 @@ const old=V.cat;V.cat=function(i){old.apply(this,arguments);const c=C[i],m=docum
 <script>
 /* بخش جدای خدمات خودرو: کارواش، تعویض روغن، پیک بنزین */
 (function(){
-let svc=false;const re=/^(کارواش|تعویض روغن و سرویس)$/,el=id=>document.getElementById(id);
+let svc=false;const re=/^(امداد خودرو|کارواش|تعویض روغن و سرویس)/,el=id=>document.getElementById(id);
 window.openSvc=()=>{svc=true;go("cat",0)};
 window.openCars=()=>{svc=false;go("cat",0)};
 const h=V.home;V.home=function(){svc=false;h.apply(this,arguments);const g=el("m").querySelector(".grid");
@@ -1910,6 +1923,167 @@ new MutationObserver(paint).observe(document.documentElement,{childList:true,sub
 #sosov .box,#sosov .btn,#m.sosflat .box,#m.sosflat .btn,#m.sosflat #sfp{transform:none!important;transform-style:flat!important;will-change:auto!important;animation:none!important}
 #sosov button,#sosov a{position:relative;z-index:1;touch-action:manipulation}
 </style>
+<script>
+(function(){const f=V.form;V.form=function(i,j){const sb=C[i]&&C[i][2][j];if(!sb||sb[0]!=="استخدام نیرو")return f.apply(this,arguments);
+ hd(sb[0]);const F=(l,a)=>'<label>'+l+'</label><input '+(a||"")+'>';
+ m.innerHTML='<button class="back" onclick="go(\'cat\','+i+')">→ بازگشت</button><div class="box">'+F("نام و نام خانوادگی")+F("نام پدر")+F("کد ملی",'inputmode="numeric" maxlength="10"')+F("تحصیلات")+'<label>تجربه کاری یا رزومه</label><textarea rows="4"></textarea><label>آدرس محل کار</label><input><div class="mut">مدارک بعد از توافق دو طرف رد و بدل می‌شود.</div><button class="btn" id="hs">ثبت</button><div class="note" id="he" role="alert"></div></div>';
+ m.querySelector("#hs").onclick=()=>{m.querySelector("#he").textContent="ثبت آنلاین این خدمت هنوز فعال نیست؛ چیزی ذخیره یا ارسال نشد."}}})();
+</script>
+<script>
+/* خدمات خودرو + سه آگهی خودرو (تأیید با همان کد مدیر آگهی) */
+(function(){
+const T=["خودرو بدون راننده (اجاره)","درخواست راننده برای خودروی من","ارائه خودرو با راننده"];
+const F=[["مدت اجاره","تاریخ شروع","محدوده تحویل","مبلغ اجاره","مبلغ ودیعه"],["تمام‌وقت یا پاره‌وقت","دستمزد پیشنهادی","مدت همکاری","تاریخ شروع","محدوده فعالیت"],["نوع خدمات","محدوده فعالیت","قیمت پیشنهادی"]];
+const CAR=["نوع خودرو","برند و مدل","سال ساخت","رنگ"];
+const cat=V.cat;V.cat=function(i){const r=cat.apply(this,arguments),box=document.getElementById("cl");if(box&&i===0&&!document.getElementById("h").textContent.includes("خدمات خودرو"))box.insertAdjacentHTML("beforeend",'<button class="btn" style="margin-top:8px" onclick="go(\'cars\')">🚘 آگهی‌های خودرو</button>'+T.map((t,k)=>'<button class="btn o" style="margin-top:8px" onclick="go(\'carad\','+k+')">📣 '+t+'</button>').join(""));return r};
+const fa2en=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const num=v=>{const p=fa2en(v).split(/[\/\-.]/).map(Number);return p.length===3&&p[0]>1300&&p[1]>=1&&p[1]<=12&&p[2]>=1&&p[2]<=31?p[0]*10000+p[1]*100+p[2]:0};
+const today=()=>num(new Intl.DateTimeFormat("en-US-u-ca-persian",{year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()).filter(x=>["year","month","day"].includes(x.type)).sort((a,b)=>["year","month","day"].indexOf(a.type)-["year","month","day"].indexOf(b.type)).map(x=>x.value).join("/"));
+const inp=(l,id)=>'<label>'+l+'</label><input '+(id?'id="'+id+'" ':'')+'data-l="'+l+'" maxlength="80">';
+const yn=(l,id)=>'<label>'+l+'</label><select id="'+id+'" data-l="'+l+'"><option value="">انتخاب کن</option><option>دارد</option><option>ندارد</option></select>';
+V.carad=function(k){hd(T[k]);const m=document.getElementById("m");
+ m.innerHTML='<button class="back" onclick="go(\'cat\',0)">→ بازگشت</button><div class="note">آگهی بعد از تأیید مدیر در «آگهی‌های خودرو» نمایش داده می‌شود. نام و موبایل شما دیده می‌شود. کد ملی و پلاک نگیر و ننویس. مدارک توسط بزن بریم بررسی نشده است.</div><div class="box" id="cf">'
+ +inp("نام یا نام شرکت","cn")+CAR.concat(F[k]).map(l=>inp(l)).join("")
+ +yn("کارت خودرو","c1")+yn("بیمه‌نامه","c2")+inp("پایان اعتبار بیمه (مثلاً ۱۴۰۶/۰۳/۰۱)","c3")+yn("کارت سوخت","c4")+yn("معاینه فنی","c5")
+ +(k===2?yn("گواهینامه راننده","c6"):'<div class="note">خودرو را فقط به کسی بده که گواهینامهٔ معتبرش را دیده‌ای.</div>')
+ +inp("توضیحات")+'<label>عکس واقعی خودرو (۱ تا ۵ عکس، بدون نمایش پلاک و مدارک)</label><input type="file" id="cph" accept="image/*" multiple>'+'<div class="note" id="ce" role="alert"></div><button class="btn" id="cs">انتشار آگهی</button></div>';
+ const $=id=>document.getElementById(id),er=$("ce");
+ $("cs").onclick=async function(){const u=S.user;if(!u)return go("reg");const say=t=>er.textContent=t;
+  if(!$("cn").value.trim()||!m.querySelector('[data-l="برند و مدل"]').value.trim())return say("نام و برند خودرو را بنویس.");
+  if($("c2").value!=="دارد")return say("بدون بیمه‌نامه آگهی منتشر نمی‌شود.");
+  const d=num($("c3").value);if(!d)return say("تاریخ بیمه را مثل ۱۴۰۶/۰۳/۰۱ بنویس.");if(d<today())return say("بیمه‌نامه تمام شده است.");
+  if(k===2&&$("c6").value!=="دارد")return say("بدون گواهینامه آگهی منتشر نمی‌شود.");
+  const f={"نوع آگهی":T[k]};$("cf").querySelectorAll("[data-l]").forEach(q=>{if(q.value.trim())f[q.dataset.l]=q.value.trim()});
+  if(/(^|\D)\d{10}(\D|$)/.test(fa2en(Object.values(f).join(" | "))))return say("کد ملی یا عدد ۱۰ رقمی در آگهی ننویس.");
+  const ph=[...$("cph").files];if(!ph.length||ph.length>5)return say("۱ تا ۵ عکس واقعی از خودرو انتخاب کن.");
+  this.disabled=true;say("در حال آپلود عکس‌ها...");
+  try{await window.bbCarSend(k,$("cn").value.trim(),D(u.phone).replace(/[\s-]/g,""),f,ph);say("✅ ثبت شد و منتظر تأیید مدیر است.")}
+  catch(e){this.disabled=false;say("ثبت نشد: "+e.message)}}};
+if(typeof tab!=="undefined"&&tab==="home")go("home");
+})();
+</script>
+<script>
+/* چهار فرم راننده: ذخیره روی سرور، فقط مدیر می‌بیند */
+(function(){
+const en=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
+const K={"ساعتی درون‌شهری":["hourly","ساعت شروع,ساعت پایان,مبدأ,مقصد"],"سفر بین‌شهری":["intercity","شهر مبدأ,شهر مقصد,تاریخ حرکت,ساعت حرکت"],
+"ماهانه و دائمی":["monthly","ساعت کاری,روزهای کاری,تاریخ شروع همکاری,محدوده فعالیت"],"مراسم و عروسی":["event","تاریخ مراسم,ساعت شروع و پایان,محل مراسم,مقصد یا مسیر"]};
+const f0=V.form;V.form=function(i,j,k){const r=f0.apply(this,arguments),s=C[i]&&C[i][2][j];if(!s||s[0]!=="راننده برای ماشین من")return r;
+ const title=String(s[2]).split("~")[k],t=K[title];if(!t)return r;const kind=t[0],m=document.getElementById("m");
+ const inp=(l,id)=>'<label>'+l+'</label><input id="'+(id||"")+'" data-l="'+l+'" maxlength="100">';
+ m.innerHTML='<button class="back" onclick="go(\'home\')">→ بازگشت</button><div class="note">ثبت‌نام راننده. کد ملی و شبا فقط برای مدیر است و منتشر نمی‌شود. کمیسیون بزن بریم ۱۰٪ است.</div><div class="box" id="df4">'
+ +inp("نام و نام خانوادگی","fn")+inp("کد ملی","fi")+inp("شماره موبایل","fp")+(kind==="event"?"":inp(kind==="monthly"?"شماره شبا":"شماره شبا (اختیاری)","fs"))
+ +'<label>گواهینامه</label><select id="fl"><option value="">انتخاب کن</option><option>دارد</option><option>ندارد</option></select>'+t[1].split(",").map(l=>inp(l)).join("")
+ +'<label>دریافت دستمزد</label><select id="fy"><option>نقدی</option><option>کارت‌به‌کارت</option><option>کارت کشیدن</option><option disabled>آنلاین (به‌زودی)</option></select><div class="note" id="fe" role="alert"></div><button class="btn" id="fb">ثبت</button></div>';
+ const $=id=>document.getElementById(id),say=x=>$("fe").textContent=x;
+ $("fb").onclick=async function(){const d={name:$("fn").value.trim(),nid:en($("fi").value),phone:en($("fp").value),licence:$("fl").value,pay:$("fy").value};
+  if(!d.name)return say("نام را بنویس.");if(!/^\d{10}$/.test(d.nid))return say("کد ملی باید ۱۰ رقم باشد.");if(!/^09\d{9}$/.test(d.phone))return say("شماره موبایل درست نیست.");
+  if(d.licence!=="دارد")return say("بدون گواهینامه ثبت نمی‌شود.");
+  if($("fs")){const h=en($("fs").value).replace(/\s/g,"").toUpperCase();if(h&&!/^IR\d{24}$/.test(h))return say("شبا باید IR و ۲۴ رقم باشد.");if(!h&&kind==="monthly")return say("شماره شبا لازم است.");d.sheba=h}
+  for(const q of $("df4").querySelectorAll("[data-l]"))if(!q.id){if(!q.value.trim())return say(q.dataset.l+" را بنویس.");d[q.dataset.l]=q.value.trim()}
+  this.disabled=true;say("در حال ثبت...");
+  try{await window.BB.rpc("bb_drv_new",{p_kind:kind,p_data:d});say("✅ ثبت شد و منتظر بررسی مدیر است.")}
+  catch(e){this.disabled=false;say(/bb_drv/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":"ثبت نشد. دوباره امتحان کن.")}};
+ return r};
+})();
+</script>
+<style>.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;perspective:900px;margin-top:10px}.cc{background:linear-gradient(150deg,#262b45,#10121d);border:1px solid #f2b84b66;border-radius:18px;overflow:hidden;box-shadow:0 8px 0 #4a360d,0 18px 28px #000c;transition:transform .15s;cursor:pointer}.cc img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.cc div{padding:8px;font-size:13px}.cc b{color:#f2b84b;display:block}</style>
+<script>
+(function(){
+const SB="https://fvzzxnywdycamjspkbpu.supabase.co",KEY="sb_publishable_PqjV5AzgWhn74KPFZ1UhQw_kMAkLOlR",P=SB+"/storage/v1/object/";
+const T=["اجاره بدون راننده","درخواست راننده","خودرو با راننده"],PR=["مبلغ اجاره","دستمزد پیشنهادی","قیمت پیشنهادی"];
+const x=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),rpc=(n,a)=>window.BB.rpc(n,a||{}),$=id=>document.getElementById(id);
+const tok=()=>JSON.parse(localStorage.getItem("bbsb")).a,H=()=>({apikey:KEY,Authorization:"Bearer "+tok()});
+const small=file=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const r=Math.min(1,1920/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*r;c.height=i.height*r;c.getContext("2d").drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);c.toBlob(b=>b?ok(b):no(Error("image")),"image/jpeg",.88)};i.onerror=()=>no(Error("image"));i.src=URL.createObjectURL(file)});
+window.bbCarSend=async(k,name,phone,f,files)=>{await rpc("bb_car_mine");const uid=JSON.parse(atob(tok().split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub,ph=[];
+ for(const file of files){const path=uid+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";const r=await fetch(P+"bb-car-photos/"+path,{method:"POST",headers:{...H(),"Content-Type":"image/jpeg"},body:await small(file)});if(!r.ok)throw Error("آپلود عکس ناموفق بود");ph.push(path)}
+ await rpc("bb_car_new",{p_kind:k,p_city:S.city,p_name:name,p_phone:phone,p_fields:f,p_photos:ph})};
+const img=p=>'<img loading="lazy" alt="عکس خودرو" src="'+P+'public/bb-car-photos/'+x(p)+'">';
+const title=a=>x((a.fields["برند و مدل"]||"خودرو")+" "+(a.fields["سال ساخت"]||""));
+let rows=[],mode="all",code="";
+V.cars=async function(){hd("آگهی‌های خودرو");mode="all";const m=$("m");
+ m.innerHTML='<button class="back" onclick="go(\'cat\',0)">→ بازگشت</button><input id="cq" placeholder="جست‌وجوی برند، مدل، رنگ"><select id="cf2"><option value="">همه‌ی انواع</option>'+T.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join("")+'</select><button class="btn o s" id="mine">آگهی‌های من</button><div id="cl2">...</div><div class="box"><input id="cc2" type="password" placeholder="کد مدیر آگهی"><button class="btn o s" id="cad">بررسی (مدیر)</button></div>';
+ const out=$("cl2"),fail=e=>out.textContent=/bb_car/.test(e.message)?"این بخش هنوز روی سرور فعال نشده است.":/bad_code/.test(e.message)?"کد مدیر درست نیست.":"انجام نشد.";
+ const paint=()=>{const q=$("cq").value.trim(),t=$("cf2").value,l=rows.filter(a=>(t===""||a.kind==t)&&(!q||Object.values(a.fields).join(" ").includes(q)));
+  out.innerHTML=l.length?'<div class="cg">'+l.map(a=>'<div class="cc" data-id="'+a.id+'">'+img(a.photos[0])+'<div><b>'+title(a)+'</b>'+T[a.kind]+'<br>'+x(a.fields[PR[a.kind]]?a.fields[PR[a.kind]]+(/\d|[۰-۹]/.test(a.fields[PR[a.kind]])?" تومان":""):"توافقی")+' · '+x(a.city)+(mode!=="all"?'<br>'+(a.approved?"✅ منتشر":"⏳ منتظر تأیید")+(a.active?"":" · غیرفعال"):"")+'</div></div>').join("")+'</div>':'<div class="note">آگهی‌ای نیست.</div>'};
+ const load=async(md,args)=>{try{mode=md;rows=await rpc(md==="all"?"bb_car_list":md==="mine"?"bb_car_mine":"bb_car_admin",md==="all"?{p_city:S.city}:md==="mine"?{}:{p_code:code,...args});paint()}catch(e){fail(e)}};
+ const detail=a=>{const b=(d,t)=>'<button class="btn o s" data-do="'+d+'" data-id="'+a.id+'">'+t+'</button> ';
+  out.innerHTML='<div class="box">'+a.photos.map(p=>'<div class="cc" style="cursor:default;margin-bottom:10px">'+img(p)+'</div>').join("")+'<b>'+title(a)+'</b><div>'+T[a.kind]+'</div>'+Object.entries(a.fields).map(([k,v])=>(k==="موقعیت تحویل"&&/^-?[\d.]+,-?[\d.]+$/.test(v)?'<a class="btn o s" target="_blank" rel="noopener" href="https://www.google.com/maps?q='+v+'">📍 دیدن محل روی نقشه</a>':'<div class="mut">'+x(k)+': '+x(v)+'</div>')).join("")+'<div class="note">مدارک توسط بزن بریم بررسی نشده است.</div>'+(mode==="all"?'<a class="btn" href="tel:'+x(a.phone)+'">📞 تماس با '+x(a.name)+'</a>':mode==="mine"?b("edit","ویرایش توضیحات")+b("toggle",a.active?"غیرفعال کن":"فعال کن")+b("renew","تمدید ۳۰ روز")+b("delete","حذف"):'<div>'+x(a.name)+' · '+x(a.phone)+'</div>'+b("yes","تأیید")+b("no","رد و حذف"))+'</div>'};
+ out.onclick=async e=>{const d=e.target.closest("[data-do]");if(!d){const c=e.target.closest(".cg .cc");if(c)detail(rows.find(a=>a.id==c.dataset.id));return}
+  const id=+d.dataset.id,w=d.dataset.do;try{if(w==="yes"||w==="no")return load("admin",{p_id:id,p_ok:w==="yes"});let text="";
+   if(w==="edit"){if(!$("ed")){d.insertAdjacentHTML("beforebegin",'<textarea id="ed" maxlength="500" placeholder="توضیحات جدید، بعد دوباره «ویرایش»"></textarea>');return}text=$("ed").value}
+   if(w==="delete"){if(window.bbAsk&&!await bbAsk("آگهی حذف شود؟"))return;const a=rows.find(r=>r.id===id);for(const p of a.photos)await fetch(P+"bb-car-photos/"+p,{method:"DELETE",headers:H()})}
+   await rpc("bb_car_own",{p_id:id,p_do:w,p_text:text});load("mine")}catch(err){fail(err)}};
+ out.onpointermove=e=>{const c=e.target.closest(".cg .cc");if(!c)return;const r=c.getBoundingClientRect();c.style.transform="rotateY("+((e.clientX-r.left)/r.width-.5)*16+"deg) rotateX("+(.5-(e.clientY-r.top)/r.height)*16+"deg)"};
+ out.onpointerout=e=>{const c=e.target.closest(".cc");if(c)c.style.transform=""};
+ $("cq").oninput=$("cf2").onchange=paint;$("mine").onclick=()=>load("mine");$("cad").onclick=()=>{code=$("cc2").value;load("admin")};load("all")};
+})();
+</script>
+<script>
+/* فرم آگهی خودرو: مبلغ خوانا، سال ساخت، نقشه، پیام روشن */
+(function(){
+const en=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+const O=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه","ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"],T=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"],H=["","صد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"];
+const three=n=>[H[n/100|0],n%100<20?O[n%100]:T[n%100/10|0],n%100<20?"":O[n%10]].filter(Boolean).join(" و ");
+const words=n=>["","هزار","میلیون","میلیارد","هزار میلیارد"].map((u,i)=>{const g=Math.floor(n/1000**i)%1000;return g?three(g)+(u?" "+u:""):""}).reverse().filter(Boolean).join(" و ");
+const prev=V.carad;V.carad=function(k){const r=prev.apply(this,arguments),m=document.getElementById("m"),q=l=>m.querySelector('[data-l="'+l+'"]');
+ const cn=document.getElementById("cn"),lab=cn.previousElementSibling,L1="نام و نام خانوادگی یا نام شرکت";cn.dataset.l=L1;if(lab)lab.lastChild.textContent=L1;
+ const y=q("سال ساخت");if(y){const s=document.createElement("select"),opt=(a,b)=>Array.from({length:a-b+1},(_,i)=>{const v=String(a-i).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);return"<option>"+v+"</option>"}).join("");s.dataset.l="سال ساخت";s.innerHTML='<option value="">سال ساخت را انتخاب کن</option><optgroup label="شمسی">'+opt(1405,1360)+'</optgroup><optgroup label="میلادی">'+opt(2027,1990)+'</optgroup>';y.replaceWith(s)}
+ m.querySelectorAll("input[data-l]").forEach(i=>{if(!/مبلغ|دستمزد|قیمت/.test(i.dataset.l))return;i.inputMode="numeric";i.placeholder="به تومان، فقط عدد";const h=document.createElement("div");h.className="note";h.textContent="مبلغ به تومان";i.after(h);
+  i.addEventListener("input",()=>{const d=en(i.value).replace(/\D/g,"").slice(0,13);i.value=d.replace(/\B(?=(\d{3})+(?!\d))/g,"٬");h.textContent=+d?words(+d)+" تومان":"مبلغ به تومان"})});
+ const er=document.getElementById("ce"),cs=document.getElementById("cs");cs.after(er);
+ new MutationObserver(()=>{const t=er.textContent;if(!t)return;if(t.startsWith("✅")){m.innerHTML='<div class="box" style="text-align:center"><h2>⏳ در انتظار تأیید مدیر</h2><div>آگهی ثبت شد. بعد از تأیید منتشر می‌شود.</div><button class="btn" onclick="go(\'cars\')">دیدن آگهی‌ها</button></div>';m.scrollTop=0;return}er.style.cssText="font-size:17px;color:#ffb4b4;border:2px solid #ff8a8a";er.scrollIntoView({block:"center"})}).observe(er,{childList:true,characterData:true,subtree:true});
+ return r};
+})();
+</script>
+<script>
+/* انتخاب محل: با نوشتن آدرس یا یک کلیک روی نقشه */
+(function(){
+const root=document.getElementById("m");if(!root)return;
+const YES=/آدرس|نشانی|مبدأ|مقصد|محل (انجام|کار|خدمت|مراسم|جمع|تحویل)|محدوده (تحویل|فعالیت)/,NO=/ایمیل|شهر |تاریخ|ساعت/;
+const css=document.createElement("style");css.textContent=".bbp{margin:4px 0 10px}.bbpm{height:260px;border-radius:12px;background:#0b0d16;direction:ltr;position:relative;z-index:0;isolation:isolate;margin:6px 0}.bbp.full{position:fixed;inset:0;z-index:60;background:#0b0d16;margin:0;padding:calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;overflow:auto}.bbp.full .bbpm{flex:1 0 50vh}.bbpr button{display:block;width:100%;text-align:right}";
+document.head.appendChild(css);
+const text=(tag,cls,t)=>{const x=document.createElement(tag);x.className=cls;x.textContent=t;if(tag==="button")x.type="button";return x};
+const labelOf=i=>{let p=i.previousElementSibling;return((p&&p.tagName==="LABEL"?p.textContent:"")||i.dataset.l||i.placeholder||"").trim()};
+function remember(v,at){v=(v||"").trim();if(!v||!at)return;try{S.loc=S.loc||{};S.loc[S.city+"|"+v]=at;save()}catch(e){}}
+function attach(input,label,openNow){
+ const box=text("div","bbp",""),open=text("button","btn o s","📍 انتخاب روی نقشه"),body=text("div","","");body.hidden=true;
+ const info=text("div","mut","روی نقشه بزن، یا آدرس را بنویس و «نمایش روی نقشه» را بزن."),el=text("div","bbpm",""),
+  find=text("button","btn o s","🔍 نمایش آدرس روی نقشه"),me=text("button","btn o s","📍 موقعیت من"),big=text("button","btn o s","⛶ تمام‌صفحه"),list=text("div","bbpr",""),
+  pos=document.createElement("input");pos.hidden=true;pos.dataset.l=pos.placeholder=/محدوده تحویل/.test(label)?"موقعیت تحویل":"موقعیت "+label.slice(0,30);
+ body.append(info,el,find," ",me," ",big,list,pos);box.append(open,body);input.after(box);
+ let map=null,mk=null,at=null,seq=0,hole=null;
+ const put=v=>{const max=input.maxLength;input.value=max>0?v.slice(0,max):v;input.dispatchEvent(new Event("input",{bubbles:true}))};
+ const mark=q=>{at=[+q[0].toFixed(6),+q[1].toFixed(6)];pos.value=at.join(",");if(map){if(mk)mk.remove();mk=L.marker(at,{icon:L.divIcon({className:"",iconSize:[30,30],iconAnchor:[15,28],html:'<div style="font-size:28px;line-height:30px">📍</div>'})}).addTo(map)}remember(input.value,at)};
+ async function pick(q){const n=++seq;list.textContent="";mark(q);info.textContent="✅ محل علامت خورد. در حال گرفتن آدرس...";
+  let a="";try{const d=await window.BB.fn({action:"reverse",lat:at[0],lng:at[1]});a=(d&&d.address)||""}catch(e){}
+  if(n!==seq)return;
+  if(a){put(a);info.textContent="✅ محل و آدرس ثبت شد. در صورت نیاز پلاک و واحد را اضافه کن."}
+  else{if(!input.value.trim()||/^موقعیت روی نقشه/.test(input.value))put("موقعیت روی نقشه: "+at.join(", "));info.textContent="✅ محل علامت خورد. آدرس خودکار الان در دسترس نیست؛ خودت آدرس را بنویس."}
+  remember(input.value,at)}
+ function show(){if(!body.hidden)return;body.hidden=false;open.hidden=true;
+  if(!window.nmLoad){info.textContent="نقشه در دسترس نیست؛ آدرس را بنویس.";return}
+  window.nmLoad(()=>{if(map||!document.body.contains(el))return;let c=[27.1865,56.2808];try{c=(window.CC&&CC[S.city])||c}catch(e){}
+   map=new L.Map(el,{key:window.nmKey,maptype:"standard-night",poi:true,traffic:false,center:at||c,zoom:14});
+   map.on("click",e=>pick([e.latlng.lat,e.latlng.lng]));if(at)mark(at)})}
+ async function search(){const q=input.value.trim();show();if(q.length<3||/^موقعیت روی نقشه/.test(q))return;const n=++seq;list.textContent="در حال جست‌وجو...";
+  try{const c=map?map.getCenter():{lat:27.1865,lng:56.2808},d=await window.BB.fn({action:"search",term:q,lat:c.lat,lng:c.lng});if(n!==seq)return;
+   list.textContent=d.items.length?"":"چیزی پیدا نشد؛ روی نقشه بزن.";
+   d.items.slice(0,5).forEach(x=>{const b=text("button","btn o s",x.title+" — "+(x.address||""));b.onclick=()=>{seq++;list.textContent="";mark([x.lat,x.lng]);if(map)map.setView(at,16);info.textContent="✅ محل آدرس علامت خورد. اگر دقیق نیست روی نقشه بزن."};list.append(b)})}
+  catch(e){if(n===seq)list.textContent="جست‌وجوی آدرس الان کار نمی‌کند؛ روی نقشه بزن."}}
+ open.onclick=show;find.onclick=search;
+ input.addEventListener("change",()=>{if(!body.hidden)search()});
+ input.addEventListener("input",()=>remember(input.value,at));
+ me.onclick=()=>{if(!navigator.geolocation)return;info.textContent="در حال پیدا کردن موقعیت...";navigator.geolocation.getCurrentPosition(g=>{const q=[g.coords.latitude,g.coords.longitude];pick(q);if(map)map.setView(q,16)},()=>{info.textContent="موقعیت پیدا نشد؛ روی نقشه بزن."},{enableHighAccuracy:true,timeout:10000})};
+ const small=()=>{box.classList.remove("full");document.body.style.overflow="";window.nmClose=null;big.textContent="⛶ تمام‌صفحه";if(hole&&hole.parentNode)hole.parentNode.replaceChild(box,hole);else box.remove();hole=null;if(map)map.invalidateSize()};
+ big.onclick=()=>{if(hole)return small();hole=document.createElement("div");box.before(hole);document.body.appendChild(box);box.classList.add("full");document.body.style.overflow="hidden";big.textContent="✓ تأیید و کوچک کردن";window.nmClose=()=>{small();return true};if(map)map.invalidateSize();
+  const h=hole,t=setInterval(()=>{if(hole!==h)return clearInterval(t);if(!document.body.contains(h)){clearInterval(t);small()}},500)};
+ if(openNow)show()}
+function scan(){let first=!root.querySelector(".bbp");
+ root.querySelectorAll("input:not([type]),input[type=text],textarea").forEach(i=>{if(i.dataset.bbp||i.hidden||i.closest(".bbp,.bbs,.nm"))return;const l=labelOf(i);if(!YES.test(l)||NO.test(l))return;i.dataset.bbp="1";attach(i,l,first);first=false})}
+new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
+})();
+</script>
 <script>
 /* هر لمسِ دکمه در SOS و تنظیمات ایمنی حتماً یک کلیک می‌شود (فقط یک بار) */
 (function(){
