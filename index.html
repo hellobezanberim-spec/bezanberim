@@ -1087,7 +1087,8 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
   if(f)dot(M,f,"#5aa9ff","مبدأ");if(t)dot(M,t,"#f2b84b","مقصد");
   if(trip)window.bbGlow(trip.pts).addTo(M.layer);
   if(ride&&ride.driver_lat)car(M,[ride.driver_lat,ride.driver_lng],"راننده")};
- async function quote(){trip=null;draw();if(!from||!to){lx.innerHTML=note("مبدأ و مقصد را روی نقشه یا با جست‌وجو انتخاب کن.");return}
+ async function quote(){trip=null;draw();if(!from||!to){lx.innerHTML=note("مبدأ و مقصد را روی نقشه یا با جست‌وجو انتخاب کن.")+btn("lr","ثبت درخواست خودرو")+'<div id="lw" role="alert"></div>';
+  $("lr").onclick=()=>{$("lw").innerHTML=note("اول "+(!from?"مبدأ":"مقصد")+" را مشخص کن: روی نقشه بزن یا آدرس را جست‌وجو کن"+(!from?"، یا «موقعیت من» را بزن.":"."),1)};return}
   lx.innerHTML=note("در حال محاسبه‌ی مسیر...");const f=from,t=to;
   try{trip=await route(f,t)}catch(e){trip=null}
   if(!alive()||f!==from||t!==to||ride)return;draw();
@@ -1571,7 +1572,8 @@ V.ord=function(){const p=pick;if(!p||!/^(moto|truck_|driver_|roadside)/.test(p.s
   const mark=(old,q,t,c)=>{if(old)old.remove();return L.marker(q,{icon:pin(c,t)}).addTo(map)};
   const draw=()=>{if(!map)return;if(from)mf=mark(mf,from,"📍","#f2b84b");if(to)mt=mark(mt,to,"🏁","#4cd98a")};
   async function show(){const n=++seq;draw();if(line){line.remove();line=null}
-    if(!from||(need&&!to)){ox.innerHTML='<div class="note">'+(need?"مبدأ و مقصد":"مبدأ (و در صورت نیاز مقصد)")+' را روی نقشه یا با جست‌وجو انتخاب کن.</div>';return}
+    if(!from||(need&&!to)){ox.innerHTML='<div class="note">'+(need?"مبدأ و مقصد":"مبدأ (و در صورت نیاز مقصد)")+' را روی نقشه یا با جست‌وجو انتخاب کن.</div><button class="btn" id="os">'+(need?"تأیید و ادامه":"ثبت درخواست")+'</button>';
+      $("os").onclick=()=>{err("اول "+(!from?(need?"آدرس فرستنده":"مبدأ"):"آدرس گیرنده")+" را روی نقشه یا با جست‌وجو مشخص کن.");$("oe").scrollIntoView({block:"center"})};return}
     let trip=null;if(to){ox.innerHTML='<div class="note">در حال محاسبه‌ی مسیر...</div>';try{trip=await window.BB.route(from,to)}catch(e){}}
     if(n!==seq||!alive())return;if(trip&&map)line=window.bbGlow(trip.pts).addTo(map);
     ox.innerHTML='<div class="note">'+(trip?window.BB.info(trip)+"<br>":"")+'کرایه: توافقی (پیش از شروع با متخصص توافق کن)</div><button class="btn" id="os">'+(need?"تأیید و ادامه":"ثبت درخواست")+'</button>';
