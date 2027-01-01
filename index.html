@@ -2489,5 +2489,44 @@ button.av{flex:none!important;width:54px!important;height:54px!important;min-hei
   [].forEach.call(m.querySelectorAll("#fj h3"),function(h){if(h.textContent==="درخواست‌های فرم من"){h.style.display="none";if(h.nextElementSibling&&h.nextElementSibling.className==="mut")h.nextElementSibling.style.display="none"}})}).observe(m,{childList:true,subtree:true});
 })();
 </script>
+<script>
+/* قیمت سه‌رقمی + حروف، و اخطار قرمز فرم‌ها */
+(function(){
+const PR=/قیمت|مبلغ|بودجه|دستمزد|ودیعه|اجاره|کرایه/,OPT=/اختیاری|اگر دارد|سوءپیشینه|مهارت|جواز/;
+const lab=e=>{const p=e.previousElementSibling;return((p&&p.tagName==="LABEL"?p.textContent:"")||e.placeholder||"").trim()};
+const isPrice=e=>e.tagName==="INPUT"&&!["file","checkbox","radio","hidden"].includes(e.type)&&PR.test(lab(e))&&!/نوع/.test(lab(e));
+const raw=v=>v.replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[\s,٬،]/g,"");
+const O=["","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه","ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده"],T=["","","بیست","سی","چهل","پنجاه","شصت","هفتاد","هشتاد","نود"],H=["","صد","دویست","سیصد","چهارصد","پانصد","ششصد","هفتصد","هشتصد","نهصد"],S=["","هزار","میلیون","میلیارد","هزار میلیارد"];
+const three=n=>[H[n/100|0],n%100<20?O[n%100]:[T[n%100/10|0],O[n%10]].filter(Boolean).join(" و ")].filter(Boolean).join(" و ");
+function words(s){let n=Number(s),a=[],i=0;if(!n)return"صفر";while(n){const g=n%1000;if(g)a.unshift((three(g)+" "+S[i]).trim());n=Math.floor(n/1000);i++}return a.join(" و ")}
+function under(e,cls,text){let d=e.nextElementSibling;while(d&&d.classList.contains("fx")){if(d.classList.contains(cls))break;d=d.nextElementSibling}
+ if(!d||!d.classList.contains(cls)){d=document.createElement("div");d.className="fx "+cls;d.style.cssText="font-size:13px;margin:4px 0;color:"+(cls==="er"?"#ff6b6b":"#ecc56b");e.after(d)}d.textContent=text}
+function money(e){const r=raw(e.value);
+ if(!r){under(e,"wd","");return}
+ if(!/^\d{1,15}$/.test(r)){under(e,"wd","فقط عدد بنویس.");return}
+ e.type="text";e.inputMode="numeric";e.value=r.replace(/\B(?=(\d{3})+$)/g,"٬").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);under(e,"wd",words(r)+" تومان")}
+document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#m"))return;const x=t.parentNode.querySelectorAll;
+ let d=t.nextElementSibling;while(d&&d.classList.contains("fx")){if(d.classList.contains("er"))d.textContent="";d=d.nextElementSibling}
+ if(isPrice(t))money(t)},true);
+function problem(e){const l=lab(e);
+ if(e.type==="file")return!e.files.length&&!OPT.test(l)&&!/business_license/.test(e.dataset.p||"")?"این عکس انتخاب نشده است.":"";
+ const v=e.value.trim();
+ if(!v)return OPT.test(l)?"":"این کادر خالی است.";
+ if(/موبایل/.test(l)&&!/^09\d{9}$/.test(raw(v)))return"موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود.";
+ if(/شبا/.test(l)&&!/^IR\d{24}$/i.test(raw(v)))return"شبا باید IR و ۲۴ رقم باشد.";
+ if(isPrice(e)&&!/^\d+$/.test(raw(v)))return"در این کادر فقط عدد بنویس.";
+ return""}
+document.addEventListener("click",ev=>{const b=ev.target.closest&&ev.target.closest('#rs,button.btn');
+ if(!b||!b.closest("#m")||!(b.id==="rs"||/ارسال برای|انتشار|ثبت درخواست|ثبت‌نام|ارسال درخواست/.test(b.textContent)))return;
+ const box=b.closest(".box");if(!box)return;
+ const f=[...box.querySelectorAll("input,select,textarea")].filter(e=>!["hidden","checkbox","radio","button"].includes(e.type)&&e.offsetParent);
+ if(!f.length)return;
+ const bad=f.filter(e=>{const p=problem(e);under(e,"er",p);return p});
+ let s=b.parentNode.querySelector(".sum");if(!s){s=document.createElement("div");s.className="sum";s.setAttribute("role","alert");s.style.cssText="color:#ff6b6b;margin-top:8px";b.after(s)}
+ s.textContent=bad.length?"⚠️ این‌ها را درست کن: "+bad.map(e=>lab(e)||"کادر خالی").join("، "):"";
+ if(bad.length){ev.preventDefault();ev.stopImmediatePropagation();bad[0].scrollIntoView({block:"center"});return}
+ const pr=f.filter(isPrice);pr.forEach(e=>e.value=raw(e.value));setTimeout(()=>pr.forEach(money),0)},true);
+})();
+</script>
 </body>
 </html>
