@@ -1173,6 +1173,8 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
  makeMap(el,set).then(x=>{M=x;draw();big(el,M,$("lf"));watchMe()});
  const inp=$("sb").querySelector("input");
  $("sb").insertAdjacentHTML("beforeend",'<div id="pl"></div><div class="xbar"><button type="button" class="chip" id="x_d">➕ مسیر بعدی</button><button type="button" class="chip" id="x_s">⏸ توقف در مسیر</button><button type="button" class="chip" id="x_r">🔁 رفت و برگشت</button><button type="button" class="chip" id="x_o">👤 برای دیگران</button><button type="button" class="chip" id="x_h">🧾 سفرهای من</button></div><div id="xl"></div><div id="x_ob" style="display:none"><input id="x_ph" inputmode="tel" placeholder="شماره‌ی مسافر (09...)"></div><select id="x_hr"><option value="0">سفر معمولی</option>'+[1,2,3,4,5,6,8,10,12].map(h=>'<option value="'+h+'">تاکسی ساعتی: '+fa(h)+' ساعت</option>').join("")+'</select><div class="xbar"><input id="x_nm" placeholder="نام مکان، مثلاً خونه مجید" style="flex:1"><button type="button" class="chip" id="x_sf">⭐ ذخیره‌ی مبدأ</button><button type="button" class="chip" id="x_st">⭐ ذخیره‌ی مقصد</button></div>');
+ {const d=document.createElement("details");d.className="xmore";d.innerHTML='<summary>⚙️ گزینه‌های سفر</summary><div class="xg"></div>';const g=d.lastChild;
+  ["x_d","x_s","x_r","x_o"].forEach(k=>g.appendChild($(k)));g.append($("x_ob"),$("x_hr"),$("x_nm").parentNode);const h=$("x_h");h.parentNode.remove();h.textContent="🧾 سفرهای من";g.appendChild(h);$("lp").appendChild(d)}
  const redraw=BBX.places($("pl"),(p,t)=>set(p,t),()=>from);
  $("x_d").onclick=()=>addMode("d");$("x_s").onclick=()=>addMode("s");
  $("x_r").onclick=function(){rt=!rt;this.classList.toggle("on",rt);quote()};
@@ -2357,5 +2359,10 @@ const sub0=window.sub;window.sub=function(){const m=document.getElementById("m")
   if(!txt)return;var d=document.getElementById("myrate");if(!d){d=document.createElement("div");d.id="myrate";d.className="note";m.insertBefore(d,m.firstChild)}if(d.textContent!==txt)d.textContent=txt}
  new MutationObserver(paint).observe(m,{childList:true})})();
 </script>
+<style id="xtidy">
+.xmore{margin:6px 0}.xmore summary{list-style:none;cursor:pointer;text-align:center;border:1px solid #f2b84b66;border-radius:12px;padding:11px;background:#171a2b;color:#f2b84b;font:700 14px Vazirmatn,Tahoma,sans-serif}.xmore summary::-webkit-details-marker{display:none}
+.xmore .xg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.xmore .chip{min-height:44px;margin:0}.xmore input,.xmore select{margin:0;width:100%;box-sizing:border-box;min-height:44px}
+.xmore #x_ob,.xmore select,.xmore .xbar,.xmore #x_h{grid-column:1/-1}.xmore .xbar{display:grid;grid-template-columns:1fr 1fr;margin:0}.xmore #x_nm{grid-column:1/-1}
+</style>
 </body>
 </html>
