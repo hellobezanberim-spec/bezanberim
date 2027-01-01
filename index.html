@@ -850,7 +850,15 @@ var Map=function(el,o){var me=this,c=XY(o.center),d=o.night?false:day();
  b.onclick=function(e){e.stopPropagation();var f=g.getPitch()>5;try{localStorage.setItem("bbflat",f?"1":"0")}catch(x){}g.easeTo(f?{pitch:0,bearing:0,duration:500}:{pitch:50,duration:500})};
  g.on("pitchend",label);el.appendChild(b);
  g.on("dragstart",function(e){if(e.originalEvent)me._pause()});g.on("rotatestart",function(e){if(e.originalEvent)me._pause()});
- [120,600].forEach(function(t){setTimeout(function(){if(!me._dead)g.resize()},t)});all.push(this)};
+ [120,600].forEach(function(t){setTimeout(function(){if(!me._dead)g.resize()},t)});all.push(this);
+  var bad=false,wait=0,fix=null;g.on("error",function(){bad=true});
+  function offer(){if(fix||me._dead)return;fix=document.createElement("button");fix.type="button";fix.textContent="⚠️ نقشه نیامد؟ نقشه‌ی ساده";fix.style.cssText="position:absolute;top:8px;right:8px;z-index:4;border:0;border-radius:18px;padding:9px 14px;background:#f2b84b;color:#111;font:700 13px Vazirmatn,Tahoma,sans-serif";
+   fix.onclick=function(e){e.stopPropagation();try{sessionStorage.setItem("bbraster","1")}catch(x){}location.reload()};el.appendChild(fix)}
+  try{g.getCanvas().addEventListener("webglcontextlost",offer)}catch(e){}
+  var iv=setInterval(function(){if(me._dead){clearInterval(iv);return}if(!document.body.contains(el))return;var ok=false;try{ok=me._ready&&g.areTilesLoaded()}catch(e){}
+   if(ok){wait=0;if(fix){fix.remove();fix=null}return}
+   if(bad&&me._ready){bad=false;try{var s=g.style.sourceCaches;for(var k in s)s[k].reload()}catch(e){}}
+   if(++wait>=3)offer()},5000)};
 Map.prototype={
  _do:function(f){if(this._dead)return;this._ready?f():this._q.push(f)},
  _buildings:function(d){var g=this.gl;g.getStyle().layers.forEach(function(l){if(l.type!=="fill-extrusion")return;try{
@@ -969,7 +977,7 @@ window.bbNav={
 (function(){var SEARCH_URL=""; /* Supabase function URL (never the service key) */
 var KEY="web.d1be740fdb344927b74216e69c725fb4",B="https://static.neshan.org/sdk/leaflet/v1.9.4/neshan-sdk/v1.0.8/index.",V="https://static.neshan.org/sdk/mapboxgl/v1.13.2/neshan-sdk/v1.1.3/index.",old=false,st=0,maps=[];
 function webgl(){try{var c=document.createElement("canvas");return!!(window.WebGLRenderingContext&&(c.getContext("webgl")||c.getContext("experimental-webgl")))}catch(e){return false}}
-function load(){if(st)return;st=1;var vec=!old&&webgl(),base=vec?V:B,c=document.createElement("link");c.rel="stylesheet";c.href=base+"css";document.head.appendChild(c);
+function load(){if(st)return;st=1;var raster=false;try{raster=sessionStorage.getItem("bbraster")==="1"}catch(e){}var vec=!old&&!raster&&webgl(),base=vec?V:B,c=document.createElement("link");c.rel="stylesheet";c.href=base+"css";document.head.appendChild(c);
 var j=document.createElement("script");j.src=base+"js";var fail=function(){j.remove();c.remove();st=0;if(vec){old=true;load()}};
 j.onload=function(){if(vec){if(!window.nmp_mapboxgl)return fail();window.L=window.bbVector(window.nmp_mapboxgl)}st=2;draw();waiting.splice(0).forEach(function(f){f()})};j.onerror=fail;document.head.appendChild(j)}
 function draw(){maps=maps.filter(function(m){if(document.body.contains(m.getContainer()))return true;m.remove();return false});
@@ -1183,7 +1191,7 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
  const alive=()=>my===run&&tab==="live"&&document.body.contains(el);
   let sbox=null;const short=t=>t.length>12?t.slice(0,12)+"…":t;
   const sync=()=>{$("mf").textContent="📍 "+(from?short(ft):"مبدأ");$("mt").textContent="🏁 "+(to?short(tt):"مقصد");if(sbox){sbox.setText(mode=="from"?(from?ft:""):mode=="to"?(to?tt:""):"");const i=$("sb").querySelector("input");i.placeholder=mode=="from"?"مبدأ را بنویس...":mode=="to"?"مقصد را بنویس...":i.placeholder}};
- const setMode=v=>{mode=v;$("mf").className="btn s"+(v=="from"?"":" o");$("mt").className="btn s"+(v=="to"?"":" o");sync()};
+ const setMode=v=>{mode=v;if(v!="s"&&v!="d"&&$("pk"))$("pk").remove();$("mf").className="btn s"+(v=="from"?"":" o");$("mt").className="btn s"+(v=="to"?"":" o");sync()};
  const draw=()=>{if(!M)return;M.layer.clearLayers();
   const f=ride?[ride.from_lat,ride.from_lng]:from,t=ride?[ride.to_lat,ride.to_lng]:to;
   if(f)dot(M,f,"#5aa9ff","مبدأ");if(t)dot(M,t,"#f2b84b","مقصد");
@@ -1210,7 +1218,10 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
     try{await rpc(multi?"bb_request_multi":inter||hrs?"bb_request_intercity":vipSel?"bb_request_vip":"bb_request",{...(multi?{p_mode:inter||hrs?"intercity":vipSel?"vip":"standard",p_way:way}:{}),p_name:S.user.name,p_phone:ph,p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:dest,p_distance:dist});tick()}
    catch(e){this.disabled=false;fail(ls,e)}}}
  const list=()=>{const x=$("xl");if(!x)return;x.innerHTML="";let n=1;ex.forEach((e,k)=>{const r=document.createElement("div");r.className="xl";const sp=document.createElement("span");sp.textContent=(e.k=="s"?"⏸ توقف: ":"🏁 مسیر "+fa(++n)+": ")+e.t;const d=document.createElement("button");d.type="button";d.textContent="✕";d.onclick=()=>{ex.splice(k,1);quote()};r.append(sp,d);x.appendChild(r)})};
- const addMode=k=>{if(!from||!to){lx.innerHTML=note("اول مبدأ و مقصد اصلی را انتخاب کن.",1);return}if(ex.filter(e=>e.k==k).length>=3){lx.innerHTML=note("حداکثر ۳ مورد.",1);return}setMode(k);const i=$("sb").querySelector("input");i.placeholder=k=="s"?"محل توقف را بنویس...":"مقصد بعدی را بنویس...";i.focus()};
+ const addMode=k=>{if(!from||!to){lx.innerHTML=note("اول مبدأ و مقصد اصلی را انتخاب کن.",1);return}if(ex.filter(e=>e.k==k).length>=3){lx.innerHTML=note("حداکثر ۳ مورد.",1);return}setMode(k);const i=$("sb").querySelector("input");i.placeholder=k=="s"?"محل توقف را بنویس...":"مقصد بعدی را بنویس...";
+   if($("pk"))$("pk").remove();const d=$("lp").querySelector(".xmore");if(d)d.open=false;
+   el.insertAdjacentHTML("beforebegin",'<div class="box" id="pk"><b>👇 روی نقشه بزن تا '+(k=="s"?"محل توقف":"مقصد بعدی")+' ثبت شود</b><div class="row"><button type="button" class="btn s" id="pk_s">🔍 نوشتن آدرس</button><button type="button" class="btn o s" id="pk_x">انصراف</button></div></div>');
+   $("pk_s").onclick=()=>{i.focus();i.scrollIntoView({block:"center"})};$("pk_x").onclick=()=>setMode("to");$("pk").scrollIntoView({block:"start"})};
  const set=(p,label)=>{if(ride)return;const side=mode,name=label||"نقطه روی نقشه";
   if(side=="s"||side=="d"){const e={k:side,p,t:name};ex.push(e);setMode("to");if(M)M.map.panTo(p);quote();window.bbPlaces.use(p,label).then(n=>{if(n&&alive()){e.t=n;list()}});return}if(side=="from"){from=p;ft=name;setMode("to")}else{to=p;tt=name;sync()}if(M)M.map.panTo(p);quote();
    window.bbPlaces.use(p,label).then(n=>{if(!n||!alive())return;if(side=="from"&&from===p)ft=n;else if(side=="to"&&to===p)tt=n;else return;sync()})};
@@ -1240,7 +1251,7 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
  const T={waiting:"در جست‌وجوی راننده تا شعاع ",accepted:"راننده قبول کرد و در راه است",arrived:"راننده به مبدأ رسید",started:"سفر شروع شد",done:"سفر تمام شد ✓"};
  let n=0;
  async function tick(){if(!alive()||busy)return;busy=true;
-  try{const had=ride&&ride.id;let r=await rpc("bb_my_ride");window.bbTrip("rider",r);BBX.hist(r);if(!alive())return;let gone="";try{gone=localStorage.getItem("bbdone")}catch(e){}if(r&&(r.status=="cancelled"||(r.status=="done"&&String(r.id)===gone)))r=null;ride=r;if(ls.dataset.net){ls.innerHTML="";delete ls.dataset.net}$("lp").style.display=ride&&ride.status!="done"?"none":"";
+  try{const had=ride&&ride.id;let r=await rpc("bb_my_ride");window.bbTrip("rider",r);BBX.hist(r);if(!alive())return;let gone="";try{gone=localStorage.getItem("bbdone")}catch(e){}if(r&&(String(r.id)===quote.dead||r.status=="cancelled"||(r.status=="done"&&String(r.id)===gone)))r=null;ride=r;if(ls.dataset.net){ls.innerHTML="";delete ls.dataset.net}$("lp").style.display=ride&&ride.status!="done"?"none":"";
    if(ride){
     if(ride.id!==shown){shown=ride.id;route([ride.from_lat,ride.from_lng],[ride.to_lat,ride.to_lng]).then(x=>{trip=x;draw()}).catch(()=>{});M&&M.map.setView([ride.from_lat,ride.from_lng],14)}
     if(ride.status=="accepted"&&ride.driver_lat&&Date.now()-etaAt>30000){etaAt=Date.now();route([ride.driver_lat,ride.driver_lng],[ride.from_lat,ride.from_lng]).then(x=>eta="رسیدن راننده: "+info(x)).catch(()=>{})}
@@ -1249,7 +1260,7 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
      (ride.driver_phone&&ride.status!="done"?tel(ride.driver_phone):"")+(["waiting","accepted","arrived"].includes(ride.status)?btn("lc","لغو سفر",1):"")+(ride.status=="done"?'<div class="box" id="rt"></div>'+btn("lnew","سفر جدید"):"");
     if(ride.status=="done")BBX.stars($("rt"),ride.id);
     const nw=$("lnew");if(nw)nw.onclick=()=>{try{localStorage.setItem("bbdone",String(ride.id))}catch(e){}ride=null;from=to=trip=null;ex=[];$("lp").style.display="";setMode("from");quote()};
-    const c=$("lc");if(c)c.onclick=async()=>{const id=ride.id;if(!await bbAsk("سفر لغو شود؟"))return;try{if(await rpc("bb_cancel",{p_ride:id})===false){bbAsk("لغو انجام نشد.",1);return}BBX.hist(ride,"cancelled");ride=null;from=to=trip=null;ex=[];tick()}catch(e){fail(ls,e)}};
+    const c=$("lc");if(c)c.onclick=async()=>{const id=ride.id;if(!await bbAsk("سفر لغو شود؟"))return;try{if(await rpc("bb_cancel",{p_ride:id})===false){bbAsk("لغو انجام نشد.",1);return}BBX.hist(ride,"cancelled");quote.dead=String(id);window.bbTrip("rider",null);ride=null;from=to=trip=null;ex=[];lx.innerHTML="";$("lp").style.display="";setMode("from");quote();tick()}catch(e){fail(ls,e)}};
     draw();
    }else{if(had){ex=[];from=to=trip=null;setMode("from");quote()}
     const c=M?M.map.getCenter():null,p=from||(c?[c.lat,c.lng]:center());
@@ -1258,9 +1269,10 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
  quote();tick();const iv=setInterval(()=>{if(!alive())return clearInterval(iv);tick()},4000)};
 
 /* راننده */
-let online=false,pos=null,data=null,loop=null,err="";
-async function beat(){const p=online?await gps():null;if(p)pos=p;
- try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});window.bbTrip("driver",data&&data.ride||null);err=online&&!p?"موقعیت GPS در دسترس نیست؛ دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
+let online=(()=>{try{return localStorage.getItem("bbonline")==="1"}catch(e){return false}})(),pos=null,posAt=0,data=null,loop=null,err="";
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&online&&window.BB)beat().then(schedule)});
+async function beat(){let p=online?await gps():null;if(p){pos=p;posAt=Date.now()}else if(online&&pos&&Date.now()-posAt<180000)p=pos;
+ try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});window.bbTrip("driver",data&&data.ride||null);err=online&&!p?"موقعیت GPS در دسترس نیست؛ تا روشن نشود درخواستی نمی‌رسد. دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
  if(tab==="drive")paint()}
 function schedule(){clearTimeout(loop);if(!online&&tab!=="drive")return;loop=setTimeout(async()=>{await beat();schedule()},5000)}
 let DM=null,sig="",bbWay={id:null,p:[]};
@@ -1291,7 +1303,7 @@ function paint(){const x=$("dx");if(!x)return;
   x.innerHTML=h;
   if($("nv"))$("nv").onclick=()=>{if(!DM||!pos){alert("هنوز موقعیت شما پیدا نشده است.");return}window.bbNav.open(DM.map);paint()};
    if(!r)window.bbNav.close();
-   $("on").onclick=()=>{online=!online;x.dataset.k="";beat().then(schedule)};
+   $("on").onclick=()=>{online=!online;try{localStorage.setItem("bbonline",online?"1":"0")}catch(e){}x.dataset.k="";beat().then(schedule)};
   const act=async(n,b)=>{try{const ok=await rpc(n,b);if(ok===false)bbAsk("انجام نشد؛ این سفر دیگر در دسترس نیست.",1)}catch(e){bbAsk("خطا: "+e.message,1)}x.dataset.k="";beat()};
   const mode=(c,i)=>{if(!c&&!i){bbAsk("دست‌کم یکی باید روشن باشد.",1);return}act("bb_driver_modes",{p_city:c,p_intercity:i})};
   if($("mc")){$("mc").onclick=()=>mode(!data.city,!!data.intercity);$("mi").onclick=()=>mode(!!data.city,!data.intercity)}
