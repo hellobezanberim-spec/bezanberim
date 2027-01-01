@@ -1018,9 +1018,14 @@ const name=(p,t)=>t&&t!=="مبدأ"&&t!=="مقصد"?t:"نقطه‌ی نقشه "+
 function use(p,t){const L=get("bbx_p");let x=L.find(y=>same(y.p,p));if(x){x.n++;if(t&&t!=="مبدأ"&&t!=="مقصد")x.t=t}else L.unshift(x={p,t:name(p,t),n:1});x.at=Date.now();L.sort((a,b)=>b.at-a.at);put("bbx_p",L.slice(0,60))}
 function places(box,choose,cur){
  const draw=()=>{box.innerHTML="";const row=(icon,title,p,fn,del)=>{const r=el("","xl"),b=document.createElement("button");b.type="button";b.style.flex="1";b.style.textAlign="right";b.textContent=icon+" "+title+(cur()?" · "+km(cur(),p):"");b.onclick=fn;r.appendChild(b);if(del){const d=document.createElement("button");d.type="button";d.textContent="✕";d.onclick=del;r.appendChild(d)}box.appendChild(r)};
-  get("bbx_s").forEach((s,i)=>row("⭐",s.name,s.p,()=>choose(s.p,s.t),()=>{const L=get("bbx_s");L.splice(i,1);put("bbx_s",L);draw()}));
+  get("bbx_s").forEach((s,i)=>{row("⭐",s.name,s.p,()=>choose(s.p,s.t),()=>{const L=get("bbx_s");L.splice(i,1);put("bbx_s",L);draw()});const r=box.lastChild,a=document.createElement("button");a.type="button";a.className="av";a.setAttribute("aria-label","عکس "+s.name);face(a,s.img);a.onclick=()=>photo(img=>{setImg(i,img);draw()});r.insertBefore(a,r.firstChild)});
 };draw();return draw}
-function save(name_,p,t){const L=get("bbx_s");L.unshift({name:name_,p,t});put("bbx_s",L.slice(0,20))}
+function save(name_,p,t,img){const L=get("bbx_s");L.unshift({name:name_,p,t,img:img||""});put("bbx_s",L.slice(0,20))}
+/* عکس دایره‌ای مکان؛ کوچک می‌شود و روی همین گوشی می‌ماند */
+function photo(done){const f=document.createElement("input");f.type="file";f.accept="image/*";f.style.display="none";document.body.appendChild(f);
+ f.onchange=()=>{const file=f.files[0];f.remove();if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(im.width,im.height);c.width=c.height=128;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.8))};im.onerror=()=>alert("این عکس باز نشد؛ عکس دیگری انتخاب کن.");im.src=u};f.click()}
+function face(b,img){b.textContent=img?"":"📷";b.style.backgroundImage=img?"url("+img+")":""}
+function setImg(i,img){const L=get("bbx_s");if(L[i]){L[i].img=img;put("bbx_s",L)}}
 function hist(r,status){if(!r||!r.id)return;const L=get("bbx_h");let x=L.find(y=>y.id===r.id);if(!x)L.unshift(x={id:r.id,at:Date.now()});
  ["from_text","to_text","driver_name","driver_phone","driver_photo","plate","price","status"].forEach(k=>{if(r[k]!=null&&r[k]!=="")x[k]=r[k]});if(status)x.status=status;put("bbx_h",L.slice(0,200))}
 const CR=["تمیزی خودرو","رفتار راننده","رانندگی"];
@@ -1036,7 +1041,7 @@ function show(){hd("🧾 سفرهای من");m.innerHTML='<button class="back" o
   const b=el("","box"),ph=el(x.driver_photo?'<img alt="" src="'+esc(x.driver_photo)+'" style="width:56px;height:56px;border-radius:50%">':'<span style="font-size:40px">👤</span>');b.appendChild(ph);lines.forEach(s=>{const q=el("");q.textContent=s;b.appendChild(q)});
   const c=document.createElement("button");c.className="btn o";c.textContent="📋 کپی رسید";c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText("رسید سفر بزن بریم\n"+lines.join("\n")).then(()=>c.textContent="کپی شد ✓");b.appendChild(c);
   if(x.status==="done"||x.status==="started"){const s=el("");b.appendChild(s);m.appendChild(b);stars(s,x.id)}else m.appendChild(b)})}
-return{use,places,save,hist,stars,show,name}})();
+return{use,places,save,photo,face,setImg,hist,stars,show,name}})();
 </script>
 <script>
 /* ---------- تاکسی آنلاین: سرور Supabase ---------- */
@@ -1080,6 +1085,38 @@ const places={
   if(x){x.n++;x.ts=Date.now()}else list.push({p:[+p[0].toFixed(6),+p[1].toFixed(6)],t:name,a:adr,n:1,ts:Date.now()});
   list.sort((a,b)=>(b.n>1)-(a.n>1)||b.ts-a.ts);list.splice(30);save();return name}};
 window.bbPlaces=places;
+/* صفحه‌ی جداگانه‌ی انتخاب آدرس */
+function bbPick(w,center,choose){
+ if(document.getElementById("bbpk"))return;
+ const title=w.bbTitle?w.bbTitle():"آدرس",o=document.createElement("div");o.id="bbpk";o.dir="rtl";
+ o.innerHTML='<div class="ph"><button type="button" class="px" aria-label="بستن">✕</button><b></b></div><input class="pq"><div class="pl"></div><div class="pf" style="display:none"></div>';
+ o.querySelector("b").textContent=title;document.body.appendChild(o);
+ const q=o.querySelector(".pq"),l=o.querySelector(".pl"),f=o.querySelector(".pf");q.placeholder="جست‌وجوی "+title+"...";
+ o.querySelector(".px").onclick=()=>o.remove();
+ const dist=p=>{const d=places.near(center(),p);return d<1000?fa(Math.round(d))+" متر":fa(Math.round(d/100)/10)+" کیلومتر"};
+ const saved=()=>{try{return JSON.parse(localStorage.getItem("bbx_s"))||[]}catch(e){return[]}};
+ const head=s=>{const h=document.createElement("div");h.className="ph2";h.textContent=s;l.appendChild(h)};
+ const select=(p,name,star)=>{q.blur();f.style.display="";f.innerHTML='<div class="pn"></div><button type="button" class="pok"></button><div class="ps"><button type="button" class="av" aria-label="انتخاب عکس مکان">📷</button><input placeholder="اسم مکان، مثلاً خونه مجید"><button type="button">⭐ ذخیره</button></div>';
+  f.querySelector(".pn").textContent=name;const ok=f.querySelector(".pok"),ni=f.querySelector(".ps input");ok.textContent="✓ تأیید "+title;ok.onclick=()=>{o.remove();choose(p,name)};
+  let pic="";const av=f.querySelector(".ps .av");av.onclick=()=>BBX.photo(img=>{pic=img;BBX.face(av,img)});
+  f.querySelector(".ps button:not(.av)").onclick=function(){const n=ni.value.trim();if(!n){ni.focus();return}BBX.save(n,p,name,pic);this.textContent="ذخیره شد ✓";show()};if(star)ni.focus()};
+ const row=(icon,name,sub,p)=>{const r=document.createElement("div");r.className="pr";const b=document.createElement("button"),s=document.createElement("button");b.type=s.type="button";b.className="pm";s.className="pst";
+  b.innerHTML="<i></i><span><b></b><small></small></span>";b.querySelector("i").textContent=icon;b.querySelector("b").textContent=name;b.querySelector("small").textContent=(sub?sub+" · ":"")+dist(p);
+  s.textContent="☆";s.setAttribute("aria-label","ذخیره‌ی "+name);b.onclick=()=>select(p,name);s.onclick=()=>select(p,name,1);r.append(b,s);l.appendChild(r)};
+ const show=()=>{if(q.value.trim())return;l.textContent="";
+  const pts=w.bbPoints?w.bbPoints():[];if(pts.length){head("انتخاب‌شده روی نقشه (☆ برای ذخیره)");pts.forEach(x=>row("📍",x[2]&&x[2]!==x[0]?x[2]:"نقطه‌ی "+x[0],x[0],x[1]))}
+  const s=saved();if(s.length){head("مکان‌های من (برای عکس، روی دایره بزن)");s.forEach((x,k)=>{row("",x.name,x.t,x.p);const r=l.lastChild,a=document.createElement("button");a.type="button";a.className="av";a.setAttribute("aria-label","عکس "+x.name);BBX.face(a,x.img);a.onclick=()=>BBX.photo(img=>{BBX.setImg(k,img);show()});r.querySelector("i").remove();r.querySelector(".pst").remove();r.insertBefore(a,r.firstChild)})}
+  const all=S.places||[],often=all.filter(x=>x.n>1).slice(0,6),rec=all.filter(x=>x.n<2).slice(0,8);
+  if(often.length){head("پرتکرار");often.forEach(x=>row("🔁",x.t,x.a!==x.t?x.a:"",x.p))}
+  if(rec.length){head("جست‌وجوهای اخیر");rec.forEach(x=>row("🕘",x.t,x.a!==x.t?x.a:"",x.p))}
+  if(!l.firstChild)head("اسم خیابان یا مکان را بنویس.")};
+ let tm,seq=0;const run=async()=>{const s=q.value.trim(),n=++seq;if(s.length<2)return;l.textContent="در حال جست‌وجو...";
+  try{const c=center(),d=await fn({action:"search",term:s,lat:c[0],lng:c[1]});if(n!==seq)return;l.textContent="";if(!d.items.length)head("چیزی پیدا نشد");d.items.forEach(x=>row("📍",x.title,x.address||"",[x.lat,x.lng]))}
+  catch(e){if(n===seq)l.textContent="جست‌وجو انجام نشد؛ اینترنت را بررسی کن."}};
+ q.oninput=()=>{clearTimeout(tm);f.style.display="none";if(!q.value.trim()){seq++;show()}else tm=setTimeout(run,600)};
+ q.onkeydown=e=>{if(e.key==="Enter"){clearTimeout(tm);run()}};
+ show()}
+addEventListener("hashchange",()=>{const o=document.getElementById("bbpk");if(o)o.remove()});
 function searchBox(parent,center,pick){
  const w=document.createElement("div");w.className="bbs";
  w.innerHTML='<div class="bbsr"><input placeholder="جست‌وجوی آدرس..."><button type="button">🔍</button></div><div class="bbsl"></div>';
@@ -1089,7 +1126,7 @@ function searchBox(parent,center,pick){
   [["⭐ ذخیره‌شده",all.filter(x=>x.n>1).slice(0,5)],["🕘 جست‌وجوهای اخیر",all.filter(x=>x.n<2).slice(0,5)]].forEach(([h,arr])=>{if(!arr.length)return;
    const t=document.createElement("div");t.className="mut";t.textContent=h;l.appendChild(t);
    arr.forEach(x=>{const b=document.createElement("button");b.type="button";const d=places.near(c,x.p);b.textContent=x.t+(x.a&&x.a!==x.t?" — "+x.a:"")+" · "+(d<1000?fa(Math.round(d))+" متر":fa(Math.round(d/1000))+" کیلومتر");b.onclick=()=>choose(x.p,x.t);l.appendChild(b)})})};
- i.onfocus=()=>{if(!i.value.trim()||i.value===done)recents()};i.oninput=()=>{if(!i.value.trim())recents();else l.textContent=""};
+ i.onfocus=()=>{i.blur();bbPick(w,center,choose)};i.oninput=()=>{if(!i.value.trim())recents();else l.textContent=""};
  w.setText=v=>{i.value=v;done=v;l.textContent=""};
  /* متنی که نوشته شده ولی از فهرست انتخاب نشده: اولین نتیجه ثبت می‌شود */
  w.commit=async()=>{const q=i.value.trim();if(q.length<2||q===done)return true;
@@ -1099,7 +1136,7 @@ function searchBox(parent,center,pick){
   try{const c=center(),d=await fn({action:"search",term:q,lat:c[0],lng:c[1]});l.textContent=d.items.length?"":"چیزی پیدا نشد";
    d.items.forEach(x=>{const b=document.createElement("button");b.type="button";b.textContent=x.title+" — "+(x.address||"");b.onclick=()=>choose([x.lat,x.lng],x.title);l.appendChild(b)})}
   catch(e){l.textContent="جست‌وجو انجام نشد ("+e.message+")"}};
- w.querySelector("button").onclick=run;i.onkeydown=e=>{if(e.key=="Enter")run()};
+ w.querySelector("button").onclick=()=>bbPick(w,center,choose);i.onkeydown=e=>{if(e.key=="Enter")run()};
  return w}
 async function doc(path,blob){const t=await token(),uid=JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).sub,url=SB+"/storage/v1/object/bb-docs/"+uid+"/"+path,h={apikey:SBKEY,Authorization:"Bearer "+t};
  const r=await fetch(url,{method:"POST",headers:{...h,"Content-Type":"image/jpeg","x-upsert":"true"},body:blob});if(!r.ok&&!(await fetch(url,{headers:h})).ok)throw new Error("آپلود عکس ناموفق بود")}
@@ -1170,6 +1207,8 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
   $("mf").onclick=async()=>{if(mode=="to"&&sbox&&!await sbox.commit())return;setMode("from")};$("mt").onclick=async()=>{if(mode=="from"&&sbox&&!await sbox.commit())return;setMode("to")};
   $("lg").onclick=async()=>{const p=await gps();if(!alive())return;if(!p){ls.innerHTML=note("دسترسی به موقعیت ممکن نشد.",1);return}setMode("from");set(p,"موقعیت من");M&&M.map.setView(p,16)};
  sbox=searchBox($("sb"),()=>M?[M.map.getCenter().lat,M.map.getCenter().lng]:center(),set);
+ sbox.bbTitle=()=>mode=="from"?"مبدأ":mode=="to"?"مقصد":mode=="s"?"توقف":"مقصد بعدی";
+ sbox.bbPoints=()=>[["مبدأ",from,ft],["مقصد",to,tt]].filter(x=>x[1]);
  makeMap(el,set).then(x=>{M=x;draw();big(el,M,$("lf"));watchMe()});
  const inp=$("sb").querySelector("input");
  $("sb").insertAdjacentHTML("beforeend",'<div id="pl"></div><div class="xbar"><button type="button" class="chip" id="x_d">➕ مسیر بعدی</button><button type="button" class="chip" id="x_s">⏸ توقف در مسیر</button><button type="button" class="chip" id="x_r">🔁 رفت و برگشت</button><button type="button" class="chip" id="x_o">👤 برای دیگران</button><button type="button" class="chip" id="x_h">🧾 سفرهای من</button></div><div id="xl"></div><div id="x_ob" style="display:none"><input id="x_ph" inputmode="tel" placeholder="شماره‌ی مسافر (09...)"></div><select id="x_hr"><option value="0">سفر معمولی</option>'+[1,2,3,4,5,6,8,10,12].map(h=>'<option value="'+h+'">تاکسی ساعتی: '+fa(h)+' ساعت</option>').join("")+'</select><div class="xbar"><input id="x_nm" placeholder="نام مکان، مثلاً خونه مجید" style="flex:1"><button type="button" class="chip" id="x_sf">⭐ ذخیره‌ی مبدأ</button><button type="button" class="chip" id="x_st">⭐ ذخیره‌ی مقصد</button></div>');
@@ -2363,6 +2402,23 @@ const sub0=window.sub;window.sub=function(){const m=document.getElementById("m")
 .xmore{margin:6px 0}.xmore summary{list-style:none;cursor:pointer;text-align:center;border:1px solid #f2b84b66;border-radius:12px;padding:11px;background:#171a2b;color:#f2b84b;font:700 14px Vazirmatn,Tahoma,sans-serif}.xmore summary::-webkit-details-marker{display:none}
 .xmore .xg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.xmore .chip{min-height:44px;margin:0}.xmore input,.xmore select{margin:0;width:100%;box-sizing:border-box;min-height:44px}
 .xmore #x_ob,.xmore select,.xmore .xbar,.xmore #x_h{grid-column:1/-1}.xmore .xbar{display:grid;grid-template-columns:1fr 1fr;margin:0}.xmore #x_nm{grid-column:1/-1}
+</style>
+<style id="xpick">
+#bbpk{position:fixed;inset:0;z-index:2500;background:#fff;color:#23253a;display:flex;flex-direction:column;font-family:Vazirmatn,Tahoma,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+#bbpk button,#bbpk input{font-family:inherit;transform:none!important;box-shadow:none!important}
+#bbpk .ph{position:relative;text-align:center;padding:14px;font-size:19px}#bbpk .px{position:absolute;left:8px;top:6px;background:none;border:0;font-size:24px;color:#777;padding:8px 12px;width:auto}
+#bbpk .pq{margin:0 12px 8px;background:#ececf2;color:#23253a;border:0;border-radius:12px;padding:15px;font-size:16px;width:auto}
+#bbpk .pl{flex:1;overflow-y:auto;max-width:720px;width:100%;margin:0 auto}#bbpk .ph2{color:#777;font-size:13px;padding:12px 16px 4px}
+#bbpk .pr{display:flex;border-bottom:1px solid #eee}#bbpk .pm{flex:1;display:flex;gap:12px;align-items:center;background:none;border:0;text-align:right;padding:11px 16px;color:#23253a;min-width:0}
+#bbpk .pm i{font-style:normal;font-size:18px}#bbpk .pm span{display:block;min-width:0}#bbpk .pm b{display:block;font-size:15px}#bbpk .pm small{display:block;color:#777;font-size:12px;margin-top:3px}
+#bbpk .pst{background:none;border:0;font-size:24px;color:#888;padding:0 16px;width:auto}
+#bbpk .pf{border-top:1px solid #ddd;padding:10px 14px;max-width:720px;width:100%;margin:0 auto;box-sizing:border-box}#bbpk .pn{font-weight:700;margin-bottom:8px}
+#bbpk .pok{width:100%;background:#f2b84b;color:#111;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700}
+#bbpk .ps{display:flex;gap:8px;margin-top:8px}#bbpk .ps input{flex:1;min-width:0;background:#ececf2;color:#23253a;border:0;border-radius:10px;padding:10px;font-size:16px;margin:0}#bbpk .ps button{background:#23253a;color:#fff;border:0;border-radius:10px;padding:0 14px;width:auto}
+</style>
+<style id="xav">
+button.av{flex:none!important;width:54px!important;height:54px!important;min-height:0!important;border-radius:50%!important;padding:0!important;border:2px solid #f2b84b!important;background-color:#ececf2!important;background-position:center!important;background-size:cover!important;font-size:20px;align-self:center;margin:4px 8px;color:#23253a}
+#bbpk .ps .av{background-color:#ececf2;margin:0}
 </style>
 </body>
 </html>
