@@ -1312,10 +1312,10 @@ V.drive=function(){hd(window.bbReg?"📝 ثبت‌نام متخصصین":"🚖 �
  const el=$("dm");makeMap(el).then(x=>{DM=x;big(el,x,$("df"));paint()});paint();beat().then(schedule)};
 
 const h0=V.home;V.home=function(){h0.apply(this,arguments);if(S.pm||tab!=="home")return;
- m.insertAdjacentHTML("afterbegin",'<div style="text-align:center;margin-bottom:10px"><button class="btn o s" style="width:auto;min-width:160px" onclick="window.bbReg=1;go(\'drive\')">📝 ثبت‌نام</button></div><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 خودرو آنلاین</button><button class="btn o s" id="wk" onclick="window.bbReg=0;go(\'drive\')">🚖 راننده‌ام</button></div>');workBtn()};
+ m.insertAdjacentHTML("afterbegin",'<div style="text-align:center;margin-bottom:10px"><button class="btn o s" style="width:auto;min-width:160px" onclick="window.bbReg=1;go(\'drive\')">📝 ثبت‌نام</button></div><div class="row" style="margin-bottom:8px"><button class="btn s" onclick="go(\'live\')">🚕 خودرو آنلاین</button><button class="btn o s" id="wk" onclick="go(\'mine\')">🧰 تخصص‌های من</button></div>');workBtn()};
 const JOB=[["پزشک متخصص","🩺 پزشکم"],["ویزیت آنلاین پزشک عمومی","🩺 پزشکم"],["دندانپزشک","🦷 دندانپزشکم"],["روانپزشک","🩺 روانپزشکم"],["روانشناس","🧠 روانشناسم"],["پرستار","💉 پرستارم"],["فیزیوتراپی","🩺 فیزیوتراپم"],["مشاوره تغذیه","🥗 مشاور تغذیه‌ام"],["آزمایشگاه","🔬 آزمایشگاهم"],["دارو","💊 داروخانه‌ام"],["وکالت و پیگیری پرونده","⚖️ وکیلم"],["تنظیم قرارداد و لایحه","⚖️ مشاور حقوقی‌ام"],["مشاوره حقوقی آنلاین","⚖️ مشاور حقوقی‌ام"],["برق‌کار","💡 برق‌کارم"],["لوله‌کش","🔧 لوله‌کشم"],["قفل‌ساز","🔑 قفل‌سازم"]];
 const CAT={"پزشکی و سلامت":"🩺 کادر درمانم","حقوقی و پیگیری مجاز":"⚖️ متخصص حقوقی‌ام","دامپزشک":"🐾 دامپزشکم","خدمات فنی و تعمیرات":"🔧 تعمیرکارم","آموزش":"🎓 مدرسم"};
-async function workBtn(){if(!window.BB||!window.BB.ready()){setTimeout(workBtn,1500);return}try{const[cars,pro]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_pro_mine",{}).catch(()=>[])]);
+async function workBtn(){return;if(!window.BB||!window.BB.ready()){setTimeout(workBtn,1500);return}try{const[cars,pro]=await Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_pro_mine",{}).catch(()=>[])]);
  const b=$("wk");if(!b||(cars||[]).some(r=>r.status==="approved"))return;const p=(pro||[]).find(r=>r.status==="approved");if(!p)return;
  let it=p.items;if(!it)try{it=JSON.parse(localStorage.getItem("bbit:"+p.service))}catch(e){}
  const j=JOB.find(j=>(it||[]).includes(j[0]));b.textContent=j?j[1]:CAT[p.service]||"💼 متخصصم";b.onclick=()=>go("jobs")}catch(e){}}
@@ -2440,6 +2440,42 @@ button.av{flex:none!important;width:54px!important;height:54px!important;min-hei
   var p=String(S.user&&S.user.phone||"").replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)});
   if(sent===S.photo||!/^09\d{9}$/.test(p))return;sent=S.photo;window.BB.rpc("bb_photo_set",{p_phone:p,p_img:S.photo}).catch(function(){sent=""})
  }).observe(m,{childList:true})})();
+</script>
+<script>
+/* تخصص‌های من: همه‌ی تخصص‌ها یک‌جا؛ با زدن هرکدام، درخواست‌های همان تخصص */
+(function(){
+ var m=document.getElementById("m");window.bbSpec=null;
+ var F=window.fetch.bind(window);
+ window.fetch=function(u,o){var p=F(u,o),r=/\/rpc\/(bb_order_mine|bb_order_open|bb_order_jobs|bb_form_mine|bb_form_open|bb_form_jobs)$/.exec(String(u&&u.url||u));
+  if(!r||!window.bbSpec)return p;var s=window.bbSpec,n=r[1];
+  return p.then(function(res){if(!res.ok)return res;return res.clone().json().then(function(a){
+   if(!Array.isArray(a))return res;
+   if(/_mine$/.test(n))a=[];
+   else if(s.service)a=a.filter(function(x){return x.category?x.category===s.service:x.title?x.title===s.service||s.items.indexOf(x.item)>-1:s.items.indexOf(x.item)>-1});
+   return new Response(JSON.stringify(a),{status:res.status,headers:{"Content-Type":"application/json"}})}).catch(function(){return res})})};
+ var KEY=[[/^taxi/,"🚖 راننده‌ی مسافر"],[/^moto/,"🏍 پیک موتوری"],[/^truck/,"🚚 باربری"],[/^driver_/,"🧑‍✈️ راننده برای ماشین مشتری"],[/^roadside/,"🛠 امداد خودرو"],[/^carwash/,"🧽 کارواش"],[/^oil/,"🛢 تعویض روغن"]];
+ var ST={pending:"⏳ منتظر تأیید مدیر",rejected:"رد شده",cancelled:"لغو شده"};
+ function button(box,label,status,fn){var b=document.createElement("button");b.type="button";b.className="btn o";b.style.minHeight="56px";b.textContent=label+(status&&status!=="approved"?" — "+(ST[status]||status):"");
+  if(status&&status!=="approved"){b.disabled=true;b.style.opacity=".6"}else b.onclick=fn;box.appendChild(b)}
+ function jobs(service,items,label){window.bbSpec={service:service,items:items,label:label};go("jobs")}
+ V.mine=function(){hd("🧰 تخصص‌های من");window.bbSpec=null;
+  m.innerHTML='<button class="back" onclick="go(\'home\')">→ بازگشت</button><div id="sp"></div><div class="note" id="spn">در حال دریافت تخصص‌ها...</div><button class="btn" id="spadd">➕ ثبت تخصص جدید</button>';
+  var box=document.getElementById("sp"),note=document.getElementById("spn");
+  document.getElementById("spadd").onclick=function(){window.bbReg=1;go("drive")};
+  button(box,"🚖 پنل راننده (قبول مسافر)","",function(){window.bbReg=0;go("drive")});
+  Promise.all([window.BB.rpc("bb_my_services",{}),window.BB.rpc("bb_pro_mine",{})]).then(function(r){
+   if(!box.isConnected)return;var seen={},n=0;
+   (r[0]||[]).forEach(function(s){var k=KEY.filter(function(k){return k[0].test(s.service)})[0],label=k?k[1]:"💼 "+s.service;
+    if(/^taxi/.test(s.service))return;var id=label+s.status;if(seen[id])return;seen[id]=1;n++;button(box,label,s.status,function(){jobs("",[],label)})});
+   (r[1]||[]).forEach(function(p){var items=Array.isArray(p.items)?p.items:[],label="💼 "+p.service+(items.length?" ("+items.join("، ")+")":"");n++;button(box,label,p.status,function(){jobs(p.service,items,label)})});
+   note.textContent=n?"روی هر تخصص بزن تا درخواست‌هایش را ببینی و قبول کنی.":"هنوز تخصص دیگری ثبت نکرده‌ای."
+  }).catch(function(){note.textContent="دریافت تخصص‌ها انجام نشد؛ اینترنت را بررسی کن."})};
+ new MutationObserver(function(){if(tab!=="jobs"){if(tab!=="mine")window.bbSpec=null;return}var s=window.bbSpec;if(!s)return;
+  if(!document.getElementById("spt")){var d=document.createElement("div");d.id="spt";d.className="note";d.textContent="درخواست‌های: "+s.label;var b=m.querySelector(".back");if(b){b.removeAttribute("onclick");b.onclick=function(){go("mine")};b.after(d)}}
+ }).observe(m,{childList:true,subtree:true});
+ new MutationObserver(function(){if(!window.bbSpec)return;var j=document.getElementById("jm");if(j)j.style.display="none";
+  [].forEach.call(m.querySelectorAll("#fj h3"),function(h){if(h.textContent==="درخواست‌های فرم من"){h.style.display="none";if(h.nextElementSibling&&h.nextElementSibling.className==="mut")h.nextElementSibling.style.display="none"}})}).observe(m,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>
