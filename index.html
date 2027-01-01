@@ -1025,15 +1025,17 @@ function hist(r,status){if(!r||!r.id)return;const L=get("bbx_h");let x=L.find(y=
  ["from_text","to_text","driver_name","driver_phone","driver_photo","plate","price","status"].forEach(k=>{if(r[k]!=null&&r[k]!=="")x[k]=r[k]});if(status)x.status=status;put("bbx_h",L.slice(0,200))}
 const CR=["تمیزی خودرو","رفتار راننده","رانندگی"];
 function stars(box,id){const L=get("bbx_h"),x=L.find(y=>y.id===id);if(!x)return;x.rate=x.rate||[0,0,0];
- box.innerHTML="<b>امتیاز به راننده</b>";CR.forEach((c,i)=>{const r=el("<span>"+c+"</span>","xl"),s=el("","st");s.dir="ltr";for(let n=1;n<=5;n++){const b=document.createElement("button");b.type="button";b.textContent=n<=x.rate[i]?"★":"☆";b.setAttribute("aria-label",c+" "+n);b.onclick=()=>{x.rate[i]=n;put("bbx_h",L);stars(box,id)};s.appendChild(b)}r.appendChild(s);box.appendChild(r)});
- box.appendChild(el("امتیاز فعلاً فقط روی گوشی تو ذخیره می‌شود.","mut"))}
+ box.innerHTML="<b>امتیاز به راننده</b>";CR.forEach((c,i)=>{const r=el("<span>"+c+"</span>","xl"),s=el("","st");s.dir="ltr";for(let n=1;n<=5;n++){const b=document.createElement("button");b.type="button";b.textContent=n<=x.rate[i]?"★":"☆";b.setAttribute("aria-label",c+" "+n);b.onclick=()=>{x.rate[i]=n;x.sent=0;put("bbx_h",L);stars(box,id);if(x.rate.every(v=>v>0))send(box,id)};s.appendChild(b)}r.appendChild(s);box.appendChild(r)});
+ box.appendChild(el(x.sent?"امتیاز برای راننده ثبت شد ✓":x.err||"هر سه مورد را امتیاز بده تا ثبت شود.","mut"))}
+async function send(box,id){let ok=false,msg="";try{const x=get("bbx_h").find(y=>y.id===id);ok=await BB.rpc("bb_rate",{p_ride:id,p_clean:x.rate[0],p_manner:x.rate[1],p_driving:x.rate[2]});if(!ok)msg="امتیاز ثبت نشد؛ بعد از تمام شدن سفر یکی از ستاره‌ها را دوباره بزن."}catch(e){msg="ارسال نشد؛ اینترنت را بررسی کن و یکی از ستاره‌ها را دوباره بزن."}
+ const L=get("bbx_h"),x=L.find(y=>y.id===id);x.sent=ok===true?1:0;x.err=msg;put("bbx_h",L);stars(box,id)}
 const ST={waiting:"در انتظار راننده",accepted:"پذیرفته شد",arrived:"راننده رسید",started:"در سفر",done:"تمام شد",cancelled:"لغو شد"};
 function show(){hd("🧾 سفرهای من");m.innerHTML='<button class="back" onclick="openCars()">→ بازگشت</button>';const L=get("bbx_h");
  if(!L.length){m.appendChild(el("هنوز سفری ثبت نشده است.","note"));return}
  L.forEach(x=>{const d=new Date(x.at),lines=["کد سفر: "+x.id,"تاریخ و ساعت: "+d.toLocaleDateString("fa-IR")+" · "+d.toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"}),"وضعیت: "+(ST[x.status]||x.status||"—"),"مبدأ: "+(x.from_text||"—"),"مقصد: "+(x.to_text||"—"),"راننده: "+(x.driver_name||"—"),"تلفن راننده: "+(x.driver_phone||"—"),"پلاک: "+(x.plate||"—"),"مبلغ: "+(x.price?fa(x.price)+" تومان":"توافقی")];
   const b=el("","box"),ph=el(x.driver_photo?'<img alt="" src="'+esc(x.driver_photo)+'" style="width:56px;height:56px;border-radius:50%">':'<span style="font-size:40px">👤</span>');b.appendChild(ph);lines.forEach(s=>{const q=el("");q.textContent=s;b.appendChild(q)});
   const c=document.createElement("button");c.className="btn o";c.textContent="📋 کپی رسید";c.onclick=()=>navigator.clipboard&&navigator.clipboard.writeText("رسید سفر بزن بریم\n"+lines.join("\n")).then(()=>c.textContent="کپی شد ✓");b.appendChild(c);
-  if(x.status==="done"){const s=el("");b.appendChild(s);m.appendChild(b);stars(s,x.id)}else m.appendChild(b)})}
+  if(x.status==="done"||x.status==="started"){const s=el("");b.appendChild(s);m.appendChild(b);stars(s,x.id)}else m.appendChild(b)})}
 return{use,places,save,hist,stars,show,name}})();
 </script>
 <script>
@@ -1133,7 +1135,8 @@ V.live=function(){hd("🚕 خودرو آنلاین");if(!setup())return;const my
     let dest=tt;const parts=[...ex.filter(e=>e.k=="s").map(e=>"توقف: "+e.t),BBX.name(t,tt),...ex.filter(e=>e.k=="d").map((e,k)=>"مسیر "+fa(k+2)+": "+e.t)];
     if(rt)parts.push("برگشت به مبدأ");if(hrs)parts.push("تاکسی ساعتی "+fa(hrs)+" ساعت");if(other)parts.push("مسافر: "+ph+" (درخواست‌دهنده: "+me+")");
     if(parts.length>1)dest=parts.join(" ← ");
-    try{await rpc(inter||hrs?"bb_request_intercity":vipSel?"bb_request_vip":"bb_request",{p_name:S.user.name,p_phone:ph,p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:dest,p_distance:dist});tick()}
+    const way=[f,...ex.filter(e=>e.k=="s").map(e=>e.p),t,...ex.filter(e=>e.k=="d").map(e=>e.p)];if(rt)way.push(f);const multi=parts.length>1;
+    try{await rpc(multi?"bb_request_multi":inter||hrs?"bb_request_intercity":vipSel?"bb_request_vip":"bb_request",{...(multi?{p_mode:inter||hrs?"intercity":vipSel?"vip":"standard",p_way:way}:{}),p_name:S.user.name,p_phone:ph,p_flat:f[0],p_flng:f[1],p_ftext:ft,p_tlat:t[0],p_tlng:t[1],p_ttext:dest,p_distance:dist});tick()}
    catch(e){this.disabled=false;fail(ls,e)}}}
  const hint=()=>{const i=$("sb").querySelector("input");i.value="";$("sb").querySelector(".bbsl").textContent="";i.placeholder=mode=="from"?"مبدأ را بنویس...":mode=="to"?"مقصد را بنویس...":mode=="s"?"محل توقف را بنویس...":"مقصد بعدی را بنویس..."};
  const list=()=>{const s=$("sel");if(!s)return;const a=[];if(from)a.push("📍 "+BBX.name(from,ft));if(to)a.push("🏁 "+BBX.name(to,tt));s.textContent=a.join("  ←  ");s.style.display=a.length?"":"none";
@@ -1971,6 +1974,14 @@ new MutationObserver(paint).observe(document.documentElement,{childList:true,sub
  document.addEventListener("touchend",function(e){if(!s)return;var p=e.changedTouches[0],b=s.b,ok=Math.abs(p.clientX-s.x)<20&&Math.abs(p.clientY-s.y)<20;s=null;
   if(!ok||!b.isConnected||b.disabled)return;e.preventDefault();b.click()},{capture:true,passive:false});
 })();
+</script>
+<script>
+/* راننده میانگین امتیاز خودش را بالای صفحه‌ی «راننده‌ام» می‌بیند */
+(function(){var m=document.getElementById("m"),txt="",at=0;
+ function paint(){if(tab!=="drive")return;
+  if(Date.now()-at>60000){at=Date.now();BB.rpc("bb_my_rating",{}).then(function(r){txt=r&&r.count?"⭐ امتیاز تو: "+fa(r.avg)+" از ۵ ("+fa(r.count)+" سفر)":"⭐ هنوز امتیازی نداری";paint()}).catch(function(){at=0})}
+  if(!txt)return;var d=document.getElementById("myrate");if(!d){d=document.createElement("div");d.id="myrate";d.className="note";m.insertBefore(d,m.firstChild)}if(d.textContent!==txt)d.textContent=txt}
+ new MutationObserver(paint).observe(m,{childList:true})})();
 </script>
 </body>
 </html>
