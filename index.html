@@ -1026,7 +1026,12 @@ function photo(done){const f=document.createElement("input");f.type="file";f.acc
  f.onchange=()=>{const file=f.files[0];f.remove();if(!file)return;const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const c=document.createElement("canvas"),s=Math.min(im.width,im.height);c.width=c.height=128;c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);URL.revokeObjectURL(u);done(c.toDataURL("image/jpeg",.8))};im.onerror=()=>alert("این عکس باز نشد؛ عکس دیگری انتخاب کن.");im.src=u};f.click()}
 function face(b,img){b.textContent=img?"":"📷";b.style.backgroundImage=img?"url("+img+")":""}
 function setImg(i,img){const L=get("bbx_s");if(L[i]){L[i].img=img;put("bbx_s",L)}}
-function hist(r,status){if(!r||!r.id)return;const L=get("bbx_h");let x=L.find(y=>y.id===r.id);if(!x)L.unshift(x={id:r.id,at:Date.now()});
+const pics={};
+function driverPic(r){const p=r.driver_phone;if(!p||!/accepted|arrived|started/.test(r.status))return;
+ if(!pics[p])pics[p]=window.BB.rpc("bb_photo_of",{p_phone:p}).then(s=>{if(typeof s!=="string"||!s.startsWith("data:image/jpeg;base64,")){delete pics[p];return""}return s}).catch(()=>{delete pics[p];return""});
+ pics[p].then(s=>{if(!s)return;const L=get("bbx_h"),x=L.find(y=>y.id===r.id);if(x&&x.driver_photo!==s){x.driver_photo=s;put("bbx_h",L)}
+  const b=document.getElementById("lx");if(b&&!b.querySelector(".dpic")){const i=document.createElement("img");i.className="dpic";i.alt="عکس راننده";i.src=s;i.style.cssText="display:block;width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #f2b84b;margin:8px auto";b.prepend(i)}})}
+function hist(r,status){if(!r||!r.id)return;setTimeout(()=>driverPic(r),50);const L=get("bbx_h");let x=L.find(y=>y.id===r.id);if(!x)L.unshift(x={id:r.id,at:Date.now()});
  ["from_text","to_text","driver_name","driver_phone","driver_photo","plate","price","status"].forEach(k=>{if(r[k]!=null&&r[k]!=="")x[k]=r[k]});if(status)x.status=status;put("bbx_h",L.slice(0,200))}
 const CR=["تمیزی خودرو","رفتار راننده","رانندگی"];
 function stars(box,id){const L=get("bbx_h"),x=L.find(y=>y.id===id);if(!x)return;x.rate=x.rate||[0,0,0];
@@ -1085,6 +1090,10 @@ const places={
   if(x){x.n++;x.ts=Date.now()}else list.push({p:[+p[0].toFixed(6),+p[1].toFixed(6)],t:name,a:adr,n:1,ts:Date.now()});
   list.sort((a,b)=>(b.n>1)-(a.n>1)||b.ts-a.ts);list.splice(30);save();return name}};
 window.bbPlaces=places;
+const bbNearC={};
+function bbNear(c){const k=c[0].toFixed(2)+","+c[1].toFixed(2);
+ if(!bbNearC[k])bbNearC[k]=Promise.all(["میدان","بیمارستان","بازار","پارک"].map(s=>fn({action:"search",term:s,lat:c[0],lng:c[1]}).then(d=>d.items.slice(0,4)).catch(()=>[]))).then(g=>{const seen={},a=g.flat().filter(x=>places.near(c,[x.lat,x.lng])<5000&&!seen[x.title]&&(seen[x.title]=1)).sort((x,y)=>places.near(c,[x.lat,x.lng])-places.near(c,[y.lat,y.lng])).slice(0,8);if(!a.length)delete bbNearC[k];return a});
+ return bbNearC[k]}
 /* صفحه‌ی جداگانه‌ی انتخاب آدرس */
 function bbPick(w,center,choose){
  if(document.getElementById("bbpk"))return;
@@ -1109,7 +1118,8 @@ function bbPick(w,center,choose){
   const all=S.places||[],often=all.filter(x=>x.n>1).slice(0,6),rec=all.filter(x=>x.n<2).slice(0,8);
   if(often.length){head("پرتکرار");often.forEach(x=>row("🔁",x.t,x.a!==x.t?x.a:"",x.p))}
   if(rec.length){head("جست‌وجوهای اخیر");rec.forEach(x=>row("🕘",x.t,x.a!==x.t?x.a:"",x.p))}
-  if(!l.firstChild)head("اسم خیابان یا مکان را بنویس.")};
+  if(!l.firstChild)head("اسم خیابان یا مکان را بنویس.");
+  const n=seq;bbNear(center()).then(a=>{if(n!==seq||q.value.trim()||!o.isConnected||!a.length||l.querySelector(".near"))return;head("مکان‌های پیشنهادی اطراف");l.lastChild.classList.add("near");a.forEach(x=>row("📌",x.title,x.address||"",[x.lat,x.lng]))})};
  let tm,seq=0;const run=async()=>{const s=q.value.trim(),n=++seq;if(s.length<2)return;l.textContent="در حال جست‌وجو...";
   try{const c=center(),d=await fn({action:"search",term:s,lat:c[0],lng:c[1]});if(n!==seq)return;l.textContent="";if(!d.items.length)head("چیزی پیدا نشد");d.items.forEach(x=>row("📍",x.title,x.address||"",[x.lat,x.lng]))}
   catch(e){if(n===seq)l.textContent="جست‌وجو انجام نشد؛ اینترنت را بررسی کن."}};
@@ -1253,7 +1263,7 @@ async function beat(){const p=online?await gps():null;if(p)pos=p;
  try{data=await rpc("bb_driver_ping",{p_online:online,p_lat:p?p[0]:null,p_lng:p?p[1]:null});window.bbTrip("driver",data&&data.ride||null);err=online&&!p?"موقعیت GPS در دسترس نیست؛ دسترسی موقعیت را روشن کن.":""}catch(e){err="ارتباط با سرور برقرار نشد: "+e.message}
  if(tab==="drive")paint()}
 function schedule(){clearTimeout(loop);if(!online&&tab!=="drive")return;loop=setTimeout(async()=>{await beat();schedule()},5000)}
-let DM=null,sig="";
+let DM=null,sig="",bbWay={id:null,p:[]};
 async function regForm(x,kind,form){const u=S.user||{},vip=kind==="vip";let list=[];
  x.innerHTML='<div class="box" id="dk">در حال دریافت...</div>';
  if(vip)try{list=await rpc("bb_vip_list",{})}catch(e){x.innerHTML=note("دریافت فهرست VIP ممکن نشد: "+esc(e.message),1)+btn("bk","بازگشت",1);$("bk").onclick=()=>{x.innerHTML="";paint()};return}
@@ -1290,6 +1300,8 @@ function paint(){const x=$("dx");if(!x)return;
   if($("rl"))$("rl").onclick=async()=>{if(await bbAsk("انصراف می‌دهی؟"))act("bb_advance",{p_ride:r.id,p_status:"release"})};sig=""}
  if(window.bbNav.isOpen()&&r)window.bbNav.show(r.status=="started"?"به سمت مقصد":"به سمت مسافر",r.status=="started"?r.to_text:r.from_text);
   if(!DM||!pos)return;DM.layer.clearLayers();if(DM.map.follow)DM.map.follow(pos,CAR);else dot(DM,pos,"#4cd98a","من");
+ if(r&&bbWay.id!==r.id){bbWay={id:r.id,p:[]};const w=bbWay;rpc("bb_ride_way",{p_ride:r.id}).then(p=>{w.p=Array.isArray(p)?p:[]}).catch(()=>{if(bbWay===w)bbWay={id:null,p:[]}})}
+ if(r&&bbWay.p.length>2)bbWay.p.slice(1).forEach((p,i)=>dot(DM,p,"#c58bff","نقطه‌ی "+fa(i+1)));
  if(r){const a=[r.from_lat,r.from_lng],b=[r.to_lat,r.to_lng],goal=r.status=="started"?b:a;dot(DM,a,"#5aa9ff","مسافر");dot(DM,b,"#f2b84b","مقصد");
   route(pos,goal).then(t=>{if(!DM)return;window.bbGlow(t.pts).addTo(DM.layer);if(DM.map.heading)DM.map.heading(t.pts);if($("de"))$("de").textContent=info(t);window.bbNav.show(r.status=="started"?"به سمت مقصد":"به سمت مسافر",r.status=="started"?r.to_text:r.from_text,t,r.id+r.status)}).catch(()=>{})}
  else (data.requests||[]).forEach(q=>{const ic=String(q.from_text).startsWith("بین‌شهری");dot(DM,[q.from_lat,q.from_lng],ic?"#c77dff":"#5aa9ff",ic?"بین‌شهری":"داخل شهر")});
@@ -2420,5 +2432,14 @@ const sub0=window.sub;window.sub=function(){const m=document.getElementById("m")
 button.av{flex:none!important;width:54px!important;height:54px!important;min-height:0!important;border-radius:50%!important;padding:0!important;border:2px solid #f2b84b!important;background-color:#ececf2!important;background-position:center!important;background-size:cover!important;font-size:20px;align-self:center;margin:4px 8px;color:#23253a}
 #bbpk .ps .av{background-color:#ececf2;margin:0}
 </style>
+<script>
+/* عکس پروفایل راننده برای مسافرِ همان سفر فرستاده می‌شود */
+(function(){var m=document.getElementById("m"),sent="";
+ new MutationObserver(function(){if(tab!=="drive"||!document.getElementById("dx"))return;
+  if(!S.photo){if(!document.getElementById("nophoto")){var d=document.createElement("div");d.id="nophoto";d.className="note";d.textContent="برای اینکه مسافر عکست را ببیند، در «پروفایل» عکس بگذار.";m.insertBefore(d,m.firstChild)}return}
+  var p=String(S.user&&S.user.phone||"").replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)});
+  if(sent===S.photo||!/^09\d{9}$/.test(p))return;sent=S.photo;window.BB.rpc("bb_photo_set",{p_phone:p,p_img:S.photo}).catch(function(){sent=""})
+ }).observe(m,{childList:true})})();
+</script>
 </body>
 </html>
