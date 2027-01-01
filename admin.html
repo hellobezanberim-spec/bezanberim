@@ -116,7 +116,7 @@ async function renew(){if(!ref||Date.now()<exp)return;
  if(!renewing)renewing=(async()=>{const r=await fetch(SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({refresh_token:ref})});
   if(!r.ok){const e=new Error("JWT");e.status=r.status===400?401:r.status;throw e}keep(await r.json())})().finally(()=>renewing=null);
  return renewing}
-const post=async(path,b)=>{if(!path.startsWith("/auth/"))await renew();const r=await fetch(SB+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",...(tk?{Authorization:"Bearer "+tk}:{})},body:JSON.stringify(b)});const t=await r.text();if(!r.ok){const e=new Error(t);e.status=r.status;throw e}return t?JSON.parse(t):null};
+const post=async(path,b,ms)=>{if(!path.startsWith("/auth/"))await renew();const r=await fetch(SB+path,{signal:ms&&AbortSignal.timeout?AbortSignal.timeout(ms):undefined,method:"POST",headers:{apikey:KEY,"Content-Type":"application/json",...(tk?{Authorization:"Bearer "+tk}:{})},body:JSON.stringify(b)});const t=await r.text();if(!r.ok){const e=new Error(t);e.status=r.status;throw e}return t?JSON.parse(t):null};
 const RPC={car:"bb_car_manage",ads:"bb_ads_manage",drv:"bb_drv_list"};
 const N={hourly:"ساعتی",intercity:"بین‌شهری",monthly:"ماهانه",event:"مراسم",name:"نام",nid:"کد ملی",phone:"موبایل",licence:"گواهینامه",pay:"دریافت دستمزد",sheba:"شبا",re:"املاک",car:"خودرو و کالا"};
 const isNew=(t,r)=>t==="sos"?!r.closed_at&&!r.seen_at:t==="drv"?r.status==="new":t==="pro"?r.status==="pending":!r.approved;
@@ -188,19 +188,22 @@ function card(t,r){const a=el("article"),box=el("div","in");
 function wail(){if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!actx)return;try{actx.resume();const t=actx.currentTime,o=actx.createOscillator();o.type="square";
  for(let i=0;i<4;i++){o.frequency.setValueAtTime(700,t+i*.4);o.frequency.linearRampToValueAtTime(1500,t+i*.4+.3)}o.connect(actx.destination);o.start(t);o.stop(t+1.6)}catch(e){}}
 function alarm(){const n=(data.sos||[]).filter(r=>isNew("sos",r)).length,bar=$("bar");
- bar.hidden=!n&&!sosErr;bar.textContent=sosErr?"⚠️ پایش SOS قطع است: "+sosErr:"🚨 هشدار جدید SOS — ببین";
+ const off=!scode&&!sosErr,mute=scode&&actx&&actx.state!=="running";bar.hidden=!n&&!sosErr&&!off&&!mute;bar.textContent=off?"⚠️ آژیر SOS خاموش است؛ اینجا بزن و روشنش کن":mute?"🔇 صدا بسته است؛ اینجا بزن":sosErr?"⚠️ پایش SOS قطع است: "+sosErr:"🚨 هشدار جدید SOS — ببین";
  if(n||sosErr){if(!siren){wail();siren=setInterval(wail,2000)}}else{clearInterval(siren);siren=null}}
 async function awake(){try{if(scode&&navigator.wakeLock&&document.visibilityState==="visible")lock=await navigator.wakeLock.request("screen")}catch(e){}}
+function ticker(){if(timer)timer.terminate();timer=new Worker(URL.createObjectURL(new Blob(["setInterval(()=>postMessage(0),2000)"])));timer.onmessage=loadSos;return timer}
+let last=0,gap="";
 async function loadSos(){if(!scode||busy)return;busy=true;
- try{data.sos=await post("/rest/v1/rpc/bb_sos_list",{p_code:scode})||[];sosErr="";checked=new Date().toLocaleTimeString("fa-IR")}
- catch(e){if(/bad_code/.test(e.message)){scode="";clearInterval(timer);delete data.sos;sosErr="";codeMsg="رمز اشتباه است."}else sosErr=why(e)}
+ if(last&&Date.now()-last>30000){gap=" — ⚠️ پایش از "+new Date(last).toLocaleTimeString("fa-IR")+" تا الان متوقف بود";wail()}last=Date.now();
+ try{data.sos=await post("/rest/v1/rpc/bb_sos_list",{p_code:scode},8000)||[];sosErr="";checked=new Date().toLocaleTimeString("fa-IR")}
+ catch(e){if(/bad_code/.test(e.message)){scode="";if(timer)timer.terminate();delete data.sos;sosErr="";codeMsg="رمز اشتباه است."}else sosErr=why(e)}
  busy=false;alarm();counts();
- if(tab==="sos"){const k=JSON.stringify([data.sos,!!scode,sosErr]);if(k!==sosKey){sosKey=k;paint()}else if(scode)say("آخرین بررسی: "+checked)}}
+ if(tab==="sos"){const k=JSON.stringify([data.sos,!!scode,sosErr]);if(k!==sosKey){sosKey=k;paint()}else if(scode)say("آخرین بررسی: "+checked+gap)}}
 let codeMsg="";
 function sosForm(){const f=el("form","panel");f.id="cf";const i=el("input");i.type="password";i.autocomplete="off";i.required=true;i.setAttribute("aria-label","رمز پشتیبانی SOS");
  f.append(el("h3","","هشدارهای SOS"),el("div","mut","«رمز پشتیبانی SOS» را بزن. برای شنیدن آژیر، این صفحه باید باز و صفحه گوشی روشن بماند."),i,el("button","","روشن کردن آژیر و پایش"),el("div","mut",codeMsg));
  f.onsubmit=ev=>{ev.preventDefault();scode=i.value;codeMsg="";try{if(navigator.audioSession)navigator.audioSession.type="playback";actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}
-  awake();clearInterval(timer);timer=setInterval(loadSos,5000);sosKey="";loadSos()};return f}
+  awake();ticker();sosKey="";loadSos()};return f}
 function sosCard(r){const fresh=isNew("sos",r),a=el("article",r.closed_at?"":"live"),box=el("div","in");
  box.append(el("span","tag"+(r.closed_at?" ok":" bad"),r.closed_at?"بسته شد":fresh?"🔴 جدید":r.ended_at?"کاربر: امن هستم":"دیده شد"),el("h3","",r.name||"—"),
   el("div","mut",(r.role==="driver"?"راننده":r.role==="rider"?"مسافر":"بدون سفر")+" · "+new Date(r.created_at).toLocaleString("fa-IR")),el("div","mut",r.info||""));
@@ -213,7 +216,7 @@ function sosCard(r){const fresh=isNew("sos",r),a=el("article",r.closed_at?"":"li
  box.append(acts);a.append(box);return a}
 function counts(){for(const b of document.querySelectorAll("[data-tab]")){const t=b.dataset.tab;b.setAttribute("aria-pressed",t===tab);b.firstChild.textContent=data[t]?data[t].filter(r=>isNew(t,r)).length.toLocaleString("fa-IR"):"–";if(t==="sos")b.classList.toggle("hot",!!data.sos&&data.sos.some(r=>!r.closed_at))}}
 function paint(){
- counts();
+ counts();if(tk)alarm();
  for(const b of document.querySelectorAll("[data-f]"))b.classList.toggle("on",b.dataset.f===filter);
  const l=$("l");l.textContent="";
  if(tab==="sos"){if(!scode)return l.append(sosForm());say(sosErr||(checked?"آخرین بررسی: "+checked:"در حال دریافت..."));
@@ -229,7 +232,7 @@ function paint(){
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;say("");paint()});
 document.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{filter=b.dataset.f;paint()});
 $("rf").onclick=()=>{refresh();loadSos()};
-$("bar").onclick=()=>{tab="sos";filter="new";sosKey="";paint()};
+$("bar").onclick=()=>{if(actx)actx.resume();tab="sos";filter="new";sosKey="";paint()};
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&scode){awake();if(actx)actx.resume();loadSos()}});
 $("out").onclick=()=>location.reload();
 $("f").onsubmit=async ev=>{ev.preventDefault();say("در حال ورود...");tk="";const btn=ev.target.querySelector("button");btn.disabled=true;
