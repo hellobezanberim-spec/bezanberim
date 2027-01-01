@@ -13,6 +13,7 @@ jobs:
           node -e "const fs=require('fs');fs.writeFileSync('threeData.js','export default '+JSON.stringify(fs.readFileSync('three.min.js','utf8'))+';')"
           npx create-expo-app@latest app --template blank
           cp *.js app/
+          command -v convert || (sudo apt-get update && sudo apt-get install -y imagemagick)
           convert icon-512.png -resize 700x700 -background black -gravity center -extent 1024x1024 app/icon-fg.png
           cd app
           npx expo install react-native-webview expo-location react-native-safe-area-context
