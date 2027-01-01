@@ -13,9 +13,10 @@ jobs:
           node -e "const fs=require('fs');fs.writeFileSync('threeData.js','export default '+JSON.stringify(fs.readFileSync('three.min.js','utf8'))+';')"
           npx create-expo-app@latest app --template blank
           cp *.js app/
+          convert icon-512.png -resize 700x700 -background black -gravity center -extent 1024x1024 app/icon-fg.png
           cd app
           npx expo install react-native-webview expo-location react-native-safe-area-context
-          node -e "const f=require('./app.json');f.expo.name='بزن بریم';f.expo.icon='../icon-512.png';f.expo.android={package:'com.bezanberim.app',permissions:['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION']};require('fs').writeFileSync('app.json',JSON.stringify(f))"
+          node -e "const f=require('./app.json');f.expo.name='بزن بریم';f.expo.icon='../icon-512.png';f.expo.android={package:'com.bezanberim.app',versionCode:${{ github.run_number }},adaptiveIcon:{foregroundImage:'./icon-fg.png',backgroundColor:'#000000'},permissions:['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION']};require('fs').writeFileSync('app.json',JSON.stringify(f))"
           npx expo prebuild -p android
           cd android && ./gradlew assembleRelease
       - uses: actions/upload-artifact@v4
